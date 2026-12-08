@@ -51,19 +51,6 @@
       image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; cursor: grab;
     }
     canvas:active { cursor: grabbing; }
-    .zoom-controls {
-      position: absolute; right: 10px; bottom: 10px; z-index: 15;
-      display: flex; flex-direction: column; gap: 4px;
-    }
-    .zoom-btn {
-      font-family: inherit; font-size: 13px; font-weight: bold;
-      width: 32px; height: 32px; border-radius: 6px; cursor: pointer;
-      background: rgba(36, 31, 27, 0.9); color: #ffcf6e; border: 2px solid #5e5146;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.45);
-    }
-    .zoom-btn:hover { background: #3d352e; }
-    .zoom-btn.fit { font-size: 10px; }
     .footer-bar {
       flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 6px 10px; padding: 6px 12px; padding-bottom: calc(6px + env(safe-area-inset-bottom));
@@ -153,8 +140,6 @@
       .mono-num { min-width: 50px; }
       .stat-chip { font-size: 10px; padding: 2px 4px; min-width: 48px; }
       .drawer { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; max-width: none; padding: 10px 12px; max-height: 62dvh; }
-      .zoom-controls { right: 8px; bottom: 8px; }
-      .zoom-btn { width: 28px; height: 28px; font-size: 12px; }
     }
   </style>
 </head>
@@ -190,11 +175,6 @@
 
   <main class="stage-wrap">
     <canvas id="worldCanvas"></canvas>
-    <div class="zoom-controls">
-      <button class="zoom-btn" id="zoomInBtn" title="확대">+</button>
-      <button class="zoom-btn" id="zoomOutBtn" title="축소">-</button>
-      <button class="zoom-btn fit" id="zoomFitBtn" title="전체 맞춤">전체</button>
-    </div>
     <aside class="drawer" id="infoDrawer">
       <div class="drawer-head">
         <span class="drawer-title" id="drawerTitle">정보</span>
@@ -715,8 +695,7 @@ function getCharacterSprite(char, poseKey) {
 const WORLD_W = 660;
 const WORLD_H = 420;
 function isMobileScreen() { return window.innerWidth < 760; }
-let zoomScale = isMobileScreen() ? 2 : 3;
-function getPixelScale() { return zoomScale; }
+function getPixelScale() { return isMobileScreen() ? 2 : 3; }
 
 const ROOM_CENTERS = {
   center: { x: 330, y: 210 }, room1: { x: 112, y: 115 }, room2: { x: 330, y: 115 },
@@ -920,22 +899,6 @@ function clampCamera() {
     camera.y = Math.max(halfViewH - 15, Math.min(WORLD_H - halfViewH + 15, camera.y));
     camera.targetY = Math.max(halfViewH - 15, Math.min(WORLD_H - halfViewH + 15, camera.targetY));
   }
-}
-
-function setZoom(nextScale) {
-  zoomScale = Math.max(1.0, Math.min(5.0, Number(nextScale.toFixed(2))));
-  clampCamera();
-}
-
-function fitWholeWorld() {
-  const cw = canvas.clientWidth || window.innerWidth || 390;
-  const ch = canvas.clientHeight || window.innerHeight || 600;
-  const fitScale = Math.min(cw / (WORLD_W + 20), ch / (WORLD_H + 20));
-  zoomScale = Math.max(0.8, Math.min(4.0, fitScale));
-  camera.manual = false;
-  camera.targetX = WORLD_W / 2;
-  camera.targetY = WORLD_H / 2;
-  clampCamera();
 }
 
 function panToRoom(key) {
@@ -2071,9 +2034,8 @@ function drawPixelCharactersOnBuffer() {
     pctx.fillStyle = isGhost ? "rgba(165, 243, 252, 0.25)" : "rgba(0,0,0,0.36)";
     pctx.fillRect(px - 5, Math.round(a.y) + 3, 10, 2);
 
-    // 책상에 앉아있을 때는 하체를 클리핑해 자연스럽게 책상 뒤에 앉은 느낌 구현
     if (poseKey === "sit_up") {
-      pctx.drawImage(sprite, 0, 0, 16, 17, px - 8, py - 18, 16, 17);
+      pctx.drawImage(sprite, 0, 0, 16, 18, px - 8, py - 15, 16, 18);
     } else {
       pctx.drawImage(sprite, px - 8, py - 18);
     }
