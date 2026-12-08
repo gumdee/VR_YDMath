@@ -369,7 +369,6 @@ const DEFAULT_ACADEMY_DATA = {
   ]
 };
 
-// 정확한 요일/시간대별 강의실·자습실·고정자습 편성
 const SESSION_CONFIGS = {
   mon: {
     name: "월요일", short: "월",
@@ -898,7 +897,6 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
   if (allAttendMode) activeLectureRooms = ["room1", "room2", "room3"];
   lectureIdx = 0;
 
-  // 1) 정규/특강 수업 대상자 & 고정 자습 대상자 판별
   const regularIds = new Set();
   const fixedSelfIds = new Set();
   agents.forEach(a => {
@@ -908,7 +906,6 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
     else if (cfg.fixedSelf && cfg.fixedSelf[a.id]) fixedSelfIds.add(a.id);
   });
 
-  // 2) 그 외 학생 중 랜덤 자습생 결정 (자습실에 배정!)
   const randomCandidates = agents.filter(a => a.role === "student" && !regularIds.has(a.id) && !fixedSelfIds.has(a.id));
   const shuffled = [...randomCandidates].sort(() => Math.random() - 0.5);
   const pickCount = allAttendMode ? randomCandidates.length : Math.min(shuffled.length, 2 + Math.floor(Math.random() * 3));
@@ -916,7 +913,6 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
 
   const claimedDesks = new Set();
 
-  // 먼저 수업생 & 고정자습생 좌석 확보
   agents.forEach(a => {
     if (a.role !== "student") return;
     if (!allAttendMode && !regularIds.has(a.id) && !fixedSelfIds.has(a.id)) return;
@@ -937,7 +933,6 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
     a.present = true;
   });
 
-  // 랜덤 자습생 -> 반드시 오늘의 자습실(studyRooms) 빈 책상에 배정!
   agents.forEach(a => {
     if (a.role !== "student") return;
     if (regularIds.has(a.id) || fixedSelfIds.has(a.id)) return;
@@ -953,8 +948,6 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
     if (!allAttendMode && currentStudyRooms.length) {
       targetRoom = currentStudyRooms[Math.floor(Math.random() * currentStudyRooms.length)];
     }
-
-    // 만약 자습생의 원래 교실이 오늘 자습실 중 하나라면 본인 교실 우선
     if (!allAttendMode && currentStudyRooms.includes(a.room)) targetRoom = a.room;
 
     let seatIdx = (targetRoom === a.room && !claimedDesks.has(`${targetRoom}_${a.baseDeskIndex}`)) ? a.baseDeskIndex : -1;
@@ -965,7 +958,6 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
       }
       if (empties.length) seatIdx = empties[Math.floor(Math.random() * empties.length)];
       else {
-        // 해당 자습실이 꽉 찼으면 다른 자습실 탐색
         for (const sr of currentStudyRooms) {
           for (let k = 0; k < DESKS[sr].length; k++) {
             if (!claimedDesks.has(`${sr}_${k}`)) { targetRoom = sr; seatIdx = k; break; }
@@ -984,7 +976,6 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
     a.present = true;
   });
 
-  // 등원 동선 세팅
   agents.forEach(a => {
     if (a.role !== "student" || !a.present) return;
     a.raisingHand = false;
@@ -1119,7 +1110,8 @@ function reviveAllGhosts() {
 function triggerDirectorJoke() {
   const dir = agents.find(a => a.role === "director");
   if (!dir) return;
-  const j = DIRECTOR_JOKES[Math.floor(Math.random() * DIRECTOR_JOKES.length)];
+  const jokePool = (academyData.directorJokes && academyData.directorJokes.length) ? academyData.directorJokes : DIRECTOR_JOKES;
+  const j = jokePool[Math.floor(Math.random() * jokePool.length)];
   triggerBubble(dir, j.setup, 5.4, true);
   addFloatingEffect(dir.x, dir.y - 24, "😂 아재개그 발사!", "#e9d5ff");
   const nearby = agents.filter(a => isAgentVisible(a) && a.role === "student")
@@ -1253,7 +1245,8 @@ function askStudentsQuestion() {
   if (!dir) return;
   let targetRoom = getCurrentLectureRoom() || "room3";
   if (academyPhase !== "lecture") targetRoom = dir.x < 220 ? "room1" : dir.x < 440 ? "room2" : "room3";
-  triggerBubble(dir, DIRECTOR_QUESTIONS[Math.floor(Math.random() * DIRECTOR_QUESTIONS.length)], 5.6, true);
+  const qPool = (academyData.directorQuestions && academyData.directorQuestions.length) ? academyData.directorQuestions : DIRECTOR_QUESTIONS;
+  triggerBubble(dir, qPool[Math.floor(Math.random() * qPool.length)], 5.6, true);
   addFloatingEffect(dir.x, dir.y - 26, "💬 선생님 질문 타임!", "#fde047");
   if (academyPhase !== "test") {
     const aisleKey = targetRoom === "room1" ? "r1_aisle" : targetRoom === "room2" ? "r2_aisle" : "r3_aisle";
