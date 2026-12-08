@@ -70,8 +70,8 @@
       ]
     },
     {
-      "id": "eunsu",
-      "name": "은*",
+      "id": "stu_01",
+      "name": "ㅇ*",
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
@@ -79,7 +79,7 @@
       "room": "room1",
       "deskIndex": 1,
       "classGroup": "중3A",
-      "school": "불*중3",
+      "school": "중3",
       "colors": {
         "hair": "#3b2924",
         "shirt": "#7582db",
@@ -102,8 +102,8 @@
       ]
     },
     {
-      "id": "gayoung",
-      "name": "가*",
+      "id": "stu_02",
+      "name": "ㄱ*",
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
@@ -111,7 +111,7 @@
       "room": "room1",
       "deskIndex": 4,
       "classGroup": "중3A",
-      "school": "구*중3",
+      "school": "중3",
       "colors": {
         "hair": "#543222",
         "shirt": "#f26b52",
@@ -135,8 +135,8 @@
       ]
     },
     {
-      "id": "juha",
-      "name": "주*",
+      "id": "stu_03",
+      "name": "ㅈ*",
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
@@ -144,7 +144,7 @@
       "room": "room1",
       "deskIndex": 5,
       "classGroup": "중3A",
-      "school": "구*중3",
+      "school": "중3",
       "colors": {
         "hair": "#261e1c",
         "shirt": "#63c25b",
@@ -167,8 +167,8 @@
       ]
     },
     {
-      "id": "seojeong",
-      "name": "서*",
+      "id": "stu_04",
+      "name": "ㅅ*",
       "gender": "F",
       "role": "student",
       "hairStyle": "f_bob",
@@ -176,7 +176,7 @@
       "room": "room2",
       "deskIndex": 1,
       "classGroup": "고2A",
-      "school": "불*고2",
+      "school": "고2",
       "colors": {
         "hair": "#543224",
         "shirt": "#f25574",
@@ -196,13 +196,13 @@
         "일대일대! 응?",
         "선생님! 아 적분을 안 했네 ㅋㅋㅋ",
         "쌤~ 3차함수 접선 기울기 최소는 항상 변곡접선!",
-        "여*아~ 겨울방학 공식 프린트 잠깐만!",
+        "ㅇ*아~ 겨울방학 공식 프린트 잠깐만!",
         "닫힌구간 양 끝점이랑 절댓값 절대 안 빼먹는다!"
       ]
     },
     {
-      "id": "esther",
-      "name": "에**",
+      "id": "stu_05",
+      "name": "ㅇ**",
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
@@ -210,7 +210,7 @@
       "room": "room2",
       "deskIndex": 4,
       "classGroup": "고2A",
-      "school": "낙*고2",
+      "school": "고2",
       "colors": {
         "hair": "#2b2020",
         "shirt": "#5b89c4",
@@ -235,8 +235,8 @@
       ]
     },
     {
-      "id": "yeoseon",
-      "name": "여*",
+      "id": "stu_06",
+      "name": "ㅇ*",
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
@@ -244,7 +244,7 @@
       "room": "room2",
       "deskIndex": 5,
       "classGroup": "고2A",
-      "school": "불*고2",
+      "school": "고2",
       "colors": {
         "hair": "#261d1c",
         "shirt": "#e6cfa8",
@@ -268,8 +268,8 @@
       ]
     },
     {
-      "id": "doyun",
-      "name": "도*",
+      "id": "stu_07",
+      "name": "ㄷ*",
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
@@ -277,7 +277,7 @@
       "room": "room3",
       "deskIndex": 0,
       "classGroup": "고1A",
-      "school": "불*고1",
+      "school": "고1",
       "colors": {
         "hair": "#1f1b18",
         "shirt": "#45997a",
@@ -300,8 +300,8 @@
       ]
     },
     {
-      "id": "sein",
-      "name": "세*",
+      "id": "stu_08",
+      "name": "ㅅ*",
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
@@ -309,7 +309,7 @@
       "room": "room3",
       "deskIndex": 2,
       "classGroup": "고1A",
-      "school": "불*고1",
+      "school": "고1",
       "colors": {
         "hair": "#4a2a20",
         "shirt": "#e35b84",
@@ -333,8 +333,8 @@
       ]
     },
     {
-      "id": "seungyeon",
-      "name": "승*",
+      "id": "stu_09",
+      "name": "ㅅ*",
       "gender": "F",
       "role": "student",
       "hairStyle": "f_bob",
@@ -342,7 +342,7 @@
       "room": "room3",
       "deskIndex": 4,
       "classGroup": "고1A",
-      "school": "불*고1",
+      "school": "고1",
       "colors": {
         "hair": "#2e201b",
         "shirt": "#f09b37",
@@ -365,8 +365,8 @@
       ]
     },
     {
-      "id": "gyojun",
-      "name": "교*",
+      "id": "stu_10",
+      "name": "ㄱ*",
       "gender": "M",
       "role": "student",
       "hairStyle": "m_part",
@@ -374,7 +374,7 @@
       "room": "room3",
       "deskIndex": 1,
       "classGroup": "중3B",
-      "school": "불*중3",
+      "school": "중3",
       "colors": {
         "hair": "#1a1b20",
         "shirt": "#64748b",
@@ -397,8 +397,8 @@
       ]
     },
     {
-      "id": "hyojeong",
-      "name": "효*",
+      "id": "stu_11",
+      "name": "ㅎ*",
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
@@ -406,7 +406,7 @@
       "room": "room3",
       "deskIndex": 2,
       "classGroup": "중3B",
-      "school": "구*중3",
+      "school": "중3",
       "colors": {
         "hair": "#3a241f",
         "shirt": "#b277e0",
@@ -430,8 +430,8 @@
       ]
     },
     {
-      "id": "jeyeon",
-      "name": "제*",
+      "id": "stu_12",
+      "name": "ㅈ*",
       "gender": "M",
       "role": "student",
       "hairStyle": "m_short",
@@ -439,7 +439,7 @@
       "room": "room3",
       "deskIndex": 5,
       "classGroup": "중3B",
-      "school": "불*중3",
+      "school": "중3",
       "colors": {
         "hair": "#1c1d22",
         "shirt": "#3b7dd4",
@@ -461,8 +461,8 @@
       ]
     },
     {
-      "id": "taemin",
-      "name": "태*",
+      "id": "stu_13",
+      "name": "ㅌ*",
       "gender": "M",
       "role": "student",
       "hairStyle": "m_short",
@@ -470,7 +470,7 @@
       "room": "room3",
       "deskIndex": 8,
       "classGroup": "중3B",
-      "school": "불*중3",
+      "school": "중3",
       "colors": {
         "hair": "#29221d",
         "shirt": "#2bb593",
@@ -493,8 +493,8 @@
       ]
     },
     {
-      "id": "ghost1",
-      "name": "준*",
+      "id": "ghost_01",
+      "name": "ㅈ*",
       "gender": "M",
       "role": "ghost",
       "hairStyle": "ghost",
@@ -514,8 +514,8 @@
       ]
     },
     {
-      "id": "ghost2",
-      "name": "하*",
+      "id": "ghost_02",
+      "name": "ㅎ*",
       "gender": "F",
       "role": "ghost",
       "hairStyle": "ghost",
@@ -536,7 +536,7 @@
     },
     {
       "id": "sp_1796706136140",
-      "name": "서*",
+      "name": "ㅅ*",
       "gender": "F",
       "role": "graduate",
       "hairStyle": "f_long",
@@ -558,7 +558,7 @@
     },
     {
       "id": "sp_1796706243086",
-      "name": "윤*",
+      "name": "ㅇ*",
       "gender": "M",
       "role": "graduate",
       "hairStyle": "m_short",
