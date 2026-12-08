@@ -2071,9 +2071,8 @@ function drawPixelCharactersOnBuffer() {
     pctx.fillStyle = isGhost ? "rgba(165, 243, 252, 0.25)" : "rgba(0,0,0,0.36)";
     pctx.fillRect(px - 5, Math.round(a.y) + 3, 10, 2);
 
-    // 책상에 앉아있을 때는 하체를 클리핑해 자연스럽게 책상 뒤에 앉은 느낌 구현
     if (poseKey === "sit_up") {
-      pctx.drawImage(sprite, 0, 0, 16, 17, px - 8, py - 18, 16, 17);
+      pctx.drawImage(sprite, 0, 0, 16, 18, px - 8, py - 15, 16, 18);
     } else {
       pctx.drawImage(sprite, px - 8, py - 18);
     }
