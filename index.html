@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>예들수학 2D 픽셀 스터디룸</title>
-  <meta property="og:title" content="예들수학 2D 픽셀 스터디룸" />
-  <meta property="og:description" content="예들수학 가상 강의실 · 실시간 수업/시험/자습 픽셀 시뮬레이션" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -79,7 +77,7 @@
       font-family: ui-monospace, Consolas, 'Courier New', monospace; font-variant-numeric: tabular-nums;
       font-size: 15px; color: #ffcf6e; font-weight: bold; letter-spacing: 0.5px; display: inline-block; width: 78px;
     }
-    .footer-right { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 11px; color: #d6cbbd; }
+    .footer-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: #d6cbbd; }
     .stat-chip {
       background: #332c26; padding: 3px 6px; border-radius: 5px; border: 1px solid #52463b;
       font-size: 11px; min-width: 62px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -124,12 +122,7 @@
     @media (max-width: 759px) {
       .topbar { padding: 6px 8px; gap: 5px; }
       .brand { font-size: 12px; order: 1; }
-      .controls-group {
-        order: 2; width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none;
-        padding-right: 16px;
-        -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%);
-        mask-image: linear-gradient(to right, #000 92%, transparent 100%);
-      }
+      .controls-group { order: 2; width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
       .controls-group::-webkit-scrollbar { display: none; }
       .tabs-scroll { order: 3; width: 100%; }
       .tab-btn, .speed-btn, .ask-btn, .joke-btn, .tt-btn { font-size: 11px; padding: 4px 7px; }
@@ -166,7 +159,6 @@
       <button id="qnaBtn" class="speed-btn">🙋질문풀이</button>
       <button id="breakBtn" class="speed-btn">🍬휴식</button>
       <button id="lectureBtn" class="speed-btn">🧑‍🏫수업</button>
-      <button id="labelsBtn" class="speed-btn active" title="시설 안내 라벨 표시">🏷️안내</button>
       <button id="soundBtn" class="speed-btn active" title="8비트 미스터 샌드맨 전화벨">🔔벨소리</button>
       <button id="speedBtn" class="speed-btn">1x</button>
       <button id="ghostBtn" class="speed-btn active">👻·🎓</button>
@@ -189,18 +181,15 @@
 
   <footer class="footer-bar">
     <div class="footer-left">
-      <div class="pill-status" id="phaseBadge"><span id="phaseLabel">🙋 질문·문제풀이</span> (<span class="mono-num" id="phaseTime">02:00:00</span>)</div>
+      <div class="pill-status" id="phaseBadge">🙋 질문·문제풀이 (<span class="mono-num">02:00:00</span>)</div>
       <span class="date-chip" id="dayChip">화요일 수업</span>
       <div class="clock-box">
         <span class="clock-label">현재 시각</span>
         <span class="clock-val" id="hudClock">00:00:00</span>
       </div>
     </div>
-    <div class="footer-right" id="hudStats">
-      <span class="stat-chip">등원 <b id="statActive">0</b></span>
-      <span class="stat-chip">자습 <b id="statSelf">0</b></span>
-      <span class="stat-chip">칠판 <b id="statBoard">0</b></span>
-      <span class="stat-chip">질문 <b id="statQna">0</b></span>
+    <div class="footer-right">
+      <span id="hudStats" style="display:flex;gap:5px;flex-wrap:wrap;"></span>
     </div>
   </footer>
 </div>
@@ -582,7 +571,7 @@ const TEMPLATES = {
 };
 
 function shadeHex(hex, amount) {
-  let c = (hex || "#64748b").replace("#", "");
+  let c = hex.replace("#", "");
   if (c.length === 3) c = c.split("").map(x => x + x).join("");
   const num = parseInt(c, 16);
   const r = Math.min(255, Math.max(0, ((num >> 16) & 255) + amount));
@@ -807,8 +796,8 @@ function findPath(sx, sy, tx, ty, agent = { role: "director" }) {
 }
 
 function calcDays(startDateStr, refDateStr) {
-  const s = new Date((startDateStr || "2026-01-01") + "T00:00:00");
-  const r = new Date((refDateStr || "2026-12-08") + "T00:00:00");
+  const s = new Date(startDateStr + "T00:00:00");
+  const r = new Date(refDateStr + "T00:00:00");
   return Math.max(1, Math.floor((r - s) / 86400000) + 1);
 }
 
@@ -843,12 +832,6 @@ pixCanvas.width = WORLD_W; pixCanvas.height = WORLD_H;
 const pctx = pixCanvas.getContext("2d");
 pctx.imageSmoothingEnabled = false;
 
-// 정적 배경 캐시 캔버스
-const bgCanvas = document.createElement("canvas");
-bgCanvas.width = WORLD_W; bgCanvas.height = WORLD_H;
-const bgCtx = bgCanvas.getContext("2d");
-let bgDirty = true;
-
 let academyData = DEFAULT_ACADEMY_DATA;
 let agents = [];
 let floatingEffects = [];
@@ -856,9 +839,7 @@ let particles = [];
 let delayedActions = [];
 let simSpeed = 1;
 let showSpecial = true;
-let showLabels = true;
 let selectedAgentId = null;
-let drawerMode = null; // "agent" | "chalkboard" | "timetable" | null
 
 let selectedSession = getInitialSessionKey();
 let allAttendMode = false;
@@ -907,14 +888,8 @@ function panToRoom(key) {
   clampCamera();
 }
 
-function clearChalkboards() {
-  for (const cb of Object.values(CHALKBOARDS)) cb.occupant = null;
-}
-
 function applySessionSchedule(sessionKey, animateArrival = true) {
   selectedSession = sessionKey;
-  clearChalkboards();
-
   const cfg = SESSION_CONFIGS[sessionKey] || SESSION_CONFIGS.tue;
   const classByGroup = new Map(cfg.classes.map(c => [c.group, c]));
   activeLectureRooms = cfg.classes.map(c => c.room);
@@ -933,69 +908,70 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
 
   const randomCandidates = agents.filter(a => a.role === "student" && !regularIds.has(a.id) && !fixedSelfIds.has(a.id));
   const shuffled = [...randomCandidates].sort(() => Math.random() - 0.5);
-  const pickCount = Math.min(shuffled.length, 2 + Math.floor(Math.random() * 3));
+  const pickCount = allAttendMode ? randomCandidates.length : Math.min(shuffled.length, 2 + Math.floor(Math.random() * 3));
   const randomSelfSet = new Set(shuffled.slice(0, pickCount).map(a => a.id));
 
   const claimedDesks = new Set();
-
-  function findEmptyDesk(preferredRoom, preferredIdx) {
-    if (preferredIdx >= 0 && DESKS[preferredRoom][preferredIdx] && !claimedDesks.has(`${preferredRoom}_${preferredIdx}`)) {
-      return { room: preferredRoom, idx: preferredIdx };
-    }
-    const empties = [];
-    for (let k = 0; k < DESKS[preferredRoom].length; k++) {
-      if (!claimedDesks.has(`${preferredRoom}_${k}`)) empties.push(k);
-    }
-    if (empties.length) {
-      return { room: preferredRoom, idx: empties[Math.floor(Math.random() * empties.length)] };
-    }
-    for (const rKey of ["room1", "room2", "room3"]) {
-      for (let k = 0; k < DESKS[rKey].length; k++) {
-        if (!claimedDesks.has(`${rKey}_${k}`)) return { room: rKey, idx: k };
-      }
-    }
-    return { room: preferredRoom, idx: 0 };
-  }
 
   agents.forEach(a => {
     if (a.role !== "student") return;
     if (!allAttendMode && !regularIds.has(a.id) && !fixedSelfIds.has(a.id)) return;
 
     a.isSelfStudy = !allAttendMode && fixedSelfIds.has(a.id);
-    const desiredRoom = a.isSelfStudy ? cfg.fixedSelf[a.id] : a.room;
-    const seat = findEmptyDesk(desiredRoom, a.baseDeskIndex);
+    a.activeRoom = a.isSelfStudy ? cfg.fixedSelf[a.id] : a.room;
 
-    claimedDesks.add(`${seat.room}_${seat.idx}`);
-    a.activeRoom = seat.room;
-    a.deskIndex = seat.idx;
-    const d = DESKS[seat.room][seat.idx] || DESKS[seat.room][0];
+    let seatIdx = a.baseDeskIndex;
+    if (claimedDesks.has(`${a.activeRoom}_${seatIdx}`)) {
+      for (let k = 0; k < DESKS[a.activeRoom].length; k++) {
+        if (!claimedDesks.has(`${a.activeRoom}_${k}`)) { seatIdx = k; break; }
+      }
+    }
+    claimedDesks.add(`${a.activeRoom}_${seatIdx}`);
+    a.deskIndex = seatIdx;
+    const d = DESKS[a.activeRoom][seatIdx] || DESKS[a.activeRoom][0];
     a.homeX = d.x; a.homeY = d.y; a.sitDir = d.dir;
     a.present = true;
   });
 
   agents.forEach(a => {
     if (a.role !== "student") return;
-    if (allAttendMode || regularIds.has(a.id) || fixedSelfIds.has(a.id)) return;
+    if (regularIds.has(a.id) || fixedSelfIds.has(a.id)) return;
 
-    if (!randomSelfSet.has(a.id)) {
+    if (!allAttendMode && !randomSelfSet.has(a.id)) {
       a.present = false; a.isSelfStudy = false; a.activeRoom = a.room;
       a.state = "away"; a.path = []; a.bubble = null;
       return;
     }
 
-    a.isSelfStudy = true;
+    a.isSelfStudy = !allAttendMode;
     let targetRoom = a.room;
-    if (currentStudyRooms.length) {
-      targetRoom = currentStudyRooms.includes(a.room)
-        ? a.room
-        : currentStudyRooms[Math.floor(Math.random() * currentStudyRooms.length)];
+    if (!allAttendMode && currentStudyRooms.length) {
+      targetRoom = currentStudyRooms[Math.floor(Math.random() * currentStudyRooms.length)];
     }
+    if (!allAttendMode && currentStudyRooms.includes(a.room)) targetRoom = a.room;
 
-    const seat = findEmptyDesk(targetRoom, targetRoom === a.room ? a.baseDeskIndex : -1);
-    claimedDesks.add(`${seat.room}_${seat.idx}`);
-    a.activeRoom = seat.room;
-    a.deskIndex = seat.idx;
-    const d = DESKS[seat.room][seat.idx] || DESKS[seat.room][0];
+    let seatIdx = (targetRoom === a.room && !claimedDesks.has(`${targetRoom}_${a.baseDeskIndex}`)) ? a.baseDeskIndex : -1;
+    if (seatIdx === -1) {
+      const empties = [];
+      for (let k = 0; k < DESKS[targetRoom].length; k++) {
+        if (!claimedDesks.has(`${targetRoom}_${k}`)) empties.push(k);
+      }
+      if (empties.length) seatIdx = empties[Math.floor(Math.random() * empties.length)];
+      else {
+        for (const sr of currentStudyRooms) {
+          for (let k = 0; k < DESKS[sr].length; k++) {
+            if (!claimedDesks.has(`${sr}_${k}`)) { targetRoom = sr; seatIdx = k; break; }
+          }
+          if (seatIdx !== -1) break;
+        }
+      }
+    }
+    if (seatIdx === -1) seatIdx = 0;
+
+    claimedDesks.add(`${targetRoom}_${seatIdx}`);
+    a.activeRoom = targetRoom;
+    a.deskIndex = seatIdx;
+    const d = DESKS[targetRoom][seatIdx] || DESKS[targetRoom][0];
     a.homeX = d.x; a.homeY = d.y; a.sitDir = d.dir;
     a.present = true;
   });
@@ -1018,11 +994,11 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
   document.getElementById("dayChip").textContent = allAttendMode
     ? `전원 등원 모드${brText}`
     : `${cfg.name} (${cfg.classes.length ? cfg.classes.map(c => c.group).join("·") : "자습"}${studyTxt ? " / " + studyTxt : ""})${brText}`;
-  updatePhaseUI(true);
+  updatePhaseUI();
 }
 
 function initAgents() {
-  agents = (academyData.characters || DEFAULT_ACADEMY_DATA.characters).map((c, idx) => {
+  agents = academyData.characters.map((c, idx) => {
     const badge = getGrowthBadge(c, academyData.updatedAt);
     let homeX = 498, homeY = 312, sitDir = "down";
     const baseDesk = c.deskIndex !== undefined ? c.deskIndex : 0;
@@ -1037,17 +1013,15 @@ function initAgents() {
       homeX = 120 + (idx * 190) % 440; homeY = 70 + (idx * 140) % 270;
     }
 
-    const safeColors = c.colors || { hair: "#262322", shirt: "#64748b", pants: "#1f2937", skin: "#f5cba7" };
     const vestPool = c.vestColors || ["#2563eb", "#dc2626"];
     const vestColor = c.role === "director" ? vestPool[Math.floor(Math.random() * vestPool.length)] : null;
-    const baseColors = c.role === "director" ? { ...safeColors, hair: "#9ca3af", shirt: "#d6d3d1" } : safeColors;
+    const baseColors = c.role === "director" ? { ...c.colors, hair: "#9ca3af", shirt: "#d6d3d1" } : c.colors;
 
     let fixedHair = c.hairStyle;
     if (c.gender === "F") {
       fixedHair = (c.hairStyle === "f_bob" || c.id === "stu_04" || c.id === "stu_09") ? "f_bob" : "f_long";
     }
-    const rawQuotes = Array.isArray(c.quotes) && c.quotes.length ? c.quotes : ["열심히 공부 중입니다!"];
-    const sanitizedQuotes = rawQuotes.map(q => c.role === "student" ? q.replace(/원장님/g, "선생님") : q);
+    const sanitizedQuotes = (c.quotes || []).map(q => c.role === "student" ? q.replace(/원장님/g, "선생님") : q);
 
     return {
       ...c, hairStyle: fixedHair, colors: baseColors, vestColor, quotes: sanitizedQuotes,
@@ -1100,9 +1074,9 @@ function clearQuestionFlags() {
 
 function triggerConvenienceStoreRun() {
   if (academyPhase === "test") return;
-  const st9 = agents.find(a => a.id === "stu_09" && a.present && a.state !== "leaving_home");
-  const st7 = agents.find(a => a.id === "stu_07" && a.present && a.state !== "leaving_home");
-  const st8 = agents.find(a => a.id === "stu_08" && a.present && a.state !== "leaving_home");
+  const st9 = agents.find(a => a.id === "stu_09" && a.present);
+  const st7 = agents.find(a => a.id === "stu_07" && a.present);
+  const st8 = agents.find(a => a.id === "stu_08" && a.present);
   const runners = [st9, st7].filter(Boolean);
   if (st8 && Math.random() < 0.72) runners.push(st8);
   else if (st8) triggerBubble(st8, "난 문제 마저 풀게~ 내 몫까지 초스피드로 사와!", 4.5, true);
@@ -1142,10 +1116,8 @@ function triggerDirectorJoke() {
   addFloatingEffect(dir.x, dir.y - 24, "😂 아재개그 발사!", "#e9d5ff");
   const nearby = agents.filter(a => isAgentVisible(a) && a.role === "student")
     .sort((a, b) => Math.hypot(a.x - dir.x, a.y - dir.y) - Math.hypot(b.x - dir.x, b.y - dir.y)).slice(0, 3);
-  delayedActions = delayedActions.filter(d => d.tag !== "joke");
   nearby.forEach((st, idx) => {
     delayedActions.push({
-      tag: "joke",
       delay: 1.1 + idx * 0.9,
       fn: () => {
         const isLaugh = j.type === "funny" || Math.random() < 0.45;
@@ -1159,7 +1131,8 @@ function triggerDirectorJoke() {
 
 function startTestMode() {
   academyPhase = "test"; phaseRealTimer = 36; phaseVirtualSec = 3600; phaseVirtualRate = 3600 / 36;
-  preArrivalTriggered = false; clearQuestionFlags(); clearChalkboards();
+  preArrivalTriggered = false; clearQuestionFlags();
+  for (const cb of Object.values(CHALKBOARDS)) cb.occupant = null;
   for (const a of agents) {
     a.snack = null; a.speedBoost = 1;
     if (a.role === "director") {
@@ -1167,7 +1140,7 @@ function startTestMode() {
       a.path = findPath(a.x, a.y, NAV_NODES.r2_board.x, NAV_NODES.r2_board.y, a);
       triggerBubble(a, "시험 시간 시작! 집중해서 끝까지 풀자!", 5.2, true);
       addFloatingEffect(a.x, a.y - 24, "📝 시험 1시간 시작!", "#fca5a5");
-    } else if (a.role === "student" && a.present && a.state !== "leaving_home") {
+    } else if (a.role === "student" && a.present) {
       if (Math.hypot(a.x - a.homeX, a.y - a.homeY) < 6) {
         a.x = a.homeX; a.y = a.homeY; a.dir = a.sitDir; a.state = "studying"; a.path = [];
       } else {
@@ -1176,31 +1149,27 @@ function startTestMode() {
       a.timer = 999; a.bubbleCooldown = 4 + Math.random() * 6;
     }
   }
-  updatePhaseUI(true);
+  updatePhaseUI();
 }
 
 function startQnaMode() {
   academyPhase = "qna"; phaseRealTimer = 48; phaseVirtualSec = 7200; phaseVirtualRate = 7200 / 48;
-  preArrivalTriggered = false; qnaSpawnCooldown = 2.0; clearQuestionFlags(); clearChalkboards();
+  preArrivalTriggered = false; qnaSpawnCooldown = 2.0; clearQuestionFlags();
   for (const a of agents) {
     a.snack = null; a.speedBoost = 1;
     if (a.role === "director") {
       a.state = "wandering"; a.timer = 1.8;
       triggerBubble(a, "질문·문제 풀이 시간! 막히면 바로 손 들어~", 5.2, true);
       addFloatingEffect(a.x, a.y - 24, "🙋 질문 풀이 2시간!", "#fdba74");
-    } else if (a.role === "student" && a.present && a.state !== "leaving_home") {
-      if (a.state === "board_work" || a.targetAfterWalk === "board_work") {
-        a.state = "walking"; a.targetAfterWalk = "studying"; a.path = findPath(a.x, a.y, a.homeX, a.homeY, a);
-      }
-      a.timer = 12 + Math.random() * 14;
-    }
+    } else if (a.role === "student" && a.present) a.timer = 12 + Math.random() * 14;
   }
-  updatePhaseUI(true);
+  updatePhaseUI();
 }
 
 function startBreakMode() {
   academyPhase = "break"; phaseRealTimer = 22; phaseVirtualSec = 600; phaseVirtualRate = 600 / 22;
-  preArrivalTriggered = false; clearQuestionFlags(); clearChalkboards();
+  preArrivalTriggered = false; clearQuestionFlags();
+  for (const cb of Object.values(CHALKBOARDS)) cb.occupant = null;
   const brDay = isBaskinRobbinsDay();
   const snackKeys = brDay ? ["br31"] : ["bouchard_mint", "bouchard_red", "haribo_mini"];
   const breakSpots = ["lobby_table", "lobby_water", "lobby_trash", "corr_r1", "corr_r2", "corr_r3"];
@@ -1213,7 +1182,7 @@ function startBreakMode() {
       a.path = findPath(a.x, a.y, NAV_NODES.r3_aisle.x, NAV_NODES.r3_aisle.y, a);
       triggerBubble(a, brDay ? "31일이다! 베스킨라빈스 이달의 맛 먹자 🍨" : "하리보 통에 초콜릿·젤리 담아왔다! 10분 쉬어~", 5.2, true);
       addFloatingEffect(a.x, a.y - 24, brDay ? "🍨 31일 베라 휴식!" : "🍬 10분 휴식 시작!", "#5eead4");
-    } else if ((a.role === "student" && a.present && a.state !== "leaving_home") || a.role === "graduate") {
+    } else if ((a.role === "student" && a.present) || a.role === "graduate") {
       a.snack = snackKeys[Math.floor(Math.random() * snackKeys.length)];
       if (a.role === "student") {
         const roll = Math.random();
@@ -1232,7 +1201,7 @@ function startBreakMode() {
       addFloatingEffect(a.x, a.y - 20, brDay ? "+베라31 🍨" : "+간식 🍫", "#fde047");
     }
   }
-  updatePhaseUI(true);
+  updatePhaseUI();
 }
 
 function getCurrentLectureRoom() {
@@ -1257,7 +1226,7 @@ function startLectureMode(advanceRotation = true) {
       a.path = findPath(a.x, a.y, node.x, node.y, a);
       triggerBubble(a, `${ROOM_LABEL[activeRoom]} 칠판 앞 집중! 4색 분필 나간다~`, 5.2, true);
       addFloatingEffect(a.x, a.y - 24, `🧑‍🏫 ${ROOM_LABEL[activeRoom]} 수업!`, "#93c5fd");
-    } else if (a.role === "student" && a.present && a.state !== "leaving_home") {
+    } else if (a.role === "student" && a.present) {
       if ((a.activeRoom || a.room) === activeRoom) {
         if (Math.hypot(a.x - a.homeX, a.y - a.homeY) < 6) {
           a.x = a.homeX; a.y = a.homeY; a.dir = a.sitDir; a.state = "studying"; a.path = [];
@@ -1268,7 +1237,7 @@ function startLectureMode(advanceRotation = true) {
       } else a.timer = 10 + Math.random() * 10;
     }
   }
-  updatePhaseUI(true);
+  updatePhaseUI();
 }
 
 function askStudentsQuestion() {
@@ -1285,10 +1254,9 @@ function askStudentsQuestion() {
     dir.path = findPath(dir.x, dir.y, NAV_NODES[aisleKey].x, NAV_NODES[aisleKey].y, dir);
   }
   const responders = agents.filter(a => isAgentVisible(a) && a.role === "student" && (a.activeRoom || a.room) === targetRoom);
-  delayedActions = delayedActions.filter(d => d.tag !== "ask");
+  delayedActions = [];
   responders.slice(0, 4).forEach((st, idx) => {
     delayedActions.push({
-      tag: "ask",
       delay: 1.0 + idx * 1.1,
       fn: () => {
         triggerBubble(st, st.askReply || st.quotes[0], 4.8, true);
@@ -1299,31 +1267,24 @@ function askStudentsQuestion() {
   });
 }
 
-let lastPhaseKey = "";
-function updatePhaseUI(force = false) {
-  const r = getCurrentLectureRoom() || "room3";
-  const phaseKey = `${academyPhase}_${r}_${isBaskinRobbinsDay()}`;
-  document.getElementById("phaseTime").textContent = formatCountdown(phaseVirtualSec);
-  if (!force && phaseKey === lastPhaseKey) return;
-  lastPhaseKey = phaseKey;
-
+function updatePhaseUI() {
   const badge = document.getElementById("phaseBadge");
-  const labelEl = document.getElementById("phaseLabel");
   const btns = {
     test: document.getElementById("testBtn"), qna: document.getElementById("qnaBtn"),
     break: document.getElementById("breakBtn"), lecture: document.getElementById("lectureBtn")
   };
   Object.values(btns).forEach(b => b.classList.remove("test-active", "qna-active", "break-active", "lecture-active"));
   badge.classList.remove("phase-test", "phase-qna", "phase-break", "phase-lecture");
-
+  const tHtml = `<span class="mono-num">${formatCountdown(phaseVirtualSec)}</span>`;
   if (academyPhase === "test") {
-    badge.classList.add("phase-test"); labelEl.textContent = "📝 시험 시간"; btns.test.classList.add("test-active");
+    badge.classList.add("phase-test"); badge.innerHTML = `📝 시험 시간 (${tHtml})`; btns.test.classList.add("test-active");
   } else if (academyPhase === "qna") {
-    badge.classList.add("phase-qna"); labelEl.textContent = "🙋 질문·문제풀이"; btns.qna.classList.add("qna-active");
+    badge.classList.add("phase-qna"); badge.innerHTML = `🙋 질문·문제풀이 (${tHtml})`; btns.qna.classList.add("qna-active");
   } else if (academyPhase === "break") {
-    badge.classList.add("phase-break"); labelEl.textContent = isBaskinRobbinsDay() ? "🍨 31일 베라" : "🍬 10분 휴식"; btns.break.classList.add("break-active");
+    badge.classList.add("phase-break"); badge.innerHTML = isBaskinRobbinsDay() ? `🍨 31일 베라 (${tHtml})` : `🍬 10분 휴식 (${tHtml})`; btns.break.classList.add("break-active");
   } else {
-    badge.classList.add("phase-lecture"); labelEl.textContent = `🧑‍🏫 ${ROOM_LABEL[r]} 수업`; btns.lecture.classList.add("lecture-active");
+    const r = getCurrentLectureRoom() || "room3";
+    badge.classList.add("phase-lecture"); badge.innerHTML = `🧑‍🏫 ${ROOM_LABEL[r]} 수업 (${tHtml})`; btns.lecture.classList.add("lecture-active");
   }
 }
 
@@ -1376,21 +1337,6 @@ function sendStudentHome(a) {
   a.raisingHand = false; a.state = "leaving_home";
   a.path = findPath(a.x, a.y, NAV_NODES.outside.x, NAV_NODES.outside.y, a);
   triggerBubble(a, "선생님 안녕히 계세요~ 하원합니다! 👋", 4.5, true);
-}
-
-function reviveAwayStudents() {
-  let count = 0;
-  agents.forEach(a => {
-    if (a.role === "student" && !a.present) {
-      count++;
-      a.present = true;
-      a.x = NAV_NODES.outside.x; a.y = NAV_NODES.outside.y;
-      a.state = "going_stamp";
-      a.path = findPath(a.x, a.y, NAV_NODES.lobby_stamp.x, NAV_NODES.lobby_stamp.y, a);
-      a.arrivalQuote = "다시 등원했어요! ✏️";
-    }
-  });
-  return count;
 }
 
 function requestDirectorHelp(student) {
@@ -1566,7 +1512,7 @@ function updateSimulation(dt) {
             const grad = agents.find(o => o.role === "graduate" && isAgentVisible(o) && Math.hypot(o.x - NAV_NODES.dir_table.x, o.y - NAV_NODES.dir_table.y) < 35);
             if (grad) {
               triggerBubble(a, `${grad.name}야! 요즘 학교생활 어때?`, 4.6, true);
-              delayedActions.push({ tag: "chat", delay: 1.3, fn: () => triggerBubble(grad, "원장님~ 덕분에 수학 걱정 없이 지내요! ㅋㅋ", 4.5, true) });
+              delayedActions.push({ delay: 1.3, fn: () => triggerBubble(grad, "원장님~ 덕분에 수학 걱정 없이 지내요! ㅋㅋ", 4.5, true) });
             }
           } else if (a.targetAfterWalk === "answer_qna") {
             a.state = "wandering"; a.timer = 3.5;
@@ -1574,7 +1520,7 @@ function updateSimulation(dt) {
             if (st) {
               st.raisingHand = false; addFloatingEffect(st.x, st.y - 22, "💡 질문 해결!", "#fde047");
               triggerBubble(a, a.quotes[Math.floor(Math.random() * a.quotes.length)], 4.8, true);
-              delayedActions.push({ tag: "qna", delay: 1.2, fn: () => triggerBubble(st, "아~ 선생님 이제 이해됐어요! 감사합니다!", 4.0) });
+              delayedActions.push({ delay: 1.2, fn: () => triggerBubble(st, "아~ 선생님 이제 이해됐어요! 감사합니다!", 4.0) });
             }
             a.targetStudentId = null;
           } else {
@@ -1798,44 +1744,41 @@ function drawPixelFloor(x, y, w, h, isClassroom) {
   pxRect(x, y, w, 3, "rgba(18, 12, 8, 0.25)");
 }
 
-// 정적 책상 프레임(최초 1회 bgCanvas에 그림)
-function drawStaticDesk(d) {
+function drawPixelDesk(d, student) {
   const { x, y, num } = d;
+  const occupied = !!student;
+  const auraType = student && academyPhase !== "break" && student.state === "studying"
+    ? (academyPhase === "test" ? "dual" : student.focusAura) : null;
+  const nowTick = Math.floor(performance.now() / 160);
+
   pxRect(x - 13, y - 13, 27, 19, "rgba(0,0,0,0.26)");
   pxBox(x - 13, y - 15, 26, 14, "#c58b52", "#1a120e");
   pxRect(x - 12, y - 14, 24, 2, "#e5b27b");
   pxRect(x - 12, y - 4, 24, 2, "#8f5b31");
 
-  pxBox(x - 6, y - 13, 12, 8, "#f8fafc", "#1e293b");
-  pxRect(x, y - 12, 1, 6, "#94a3b8"); pxRect(x - 4, y - 11, 3, 1, "#64748b");
-  pxRect(x - 4, y - 9, 3, 1, "#3b82f6"); pxRect(x + 2, y - 11, 3, 1, "#ef4444");
-  pxBox(x + 7, y - 14, 5, 4, "#fef08a", "#52525b");
+  if (academyPhase === "test" && occupied) {
+    pxBox(x - 7, y - 13, 14, 9, "#ffffff", "#1e293b");
+    pxRect(x - 5, y - 12, 10, 2, "#ef4444"); pxRect(x - 5, y - 9, 8, 1, "#475569"); pxRect(x - 5, y - 7, 6, 1, "#475569");
+  } else {
+    pxBox(x - 6, y - 13, 12, 8, "#f8fafc", "#1e293b");
+    pxRect(x, y - 12, 1, 6, "#94a3b8"); pxRect(x - 4, y - 11, 3, 1, "#64748b");
+    pxRect(x - 4, y - 9, 3, 1, "#3b82f6"); pxRect(x + 2, y - 11, 3, 1, "#ef4444");
+    pxBox(x + 7, y - 14, 5, 4, "#fef08a", "#52525b");
+  }
+
+  if ((academyPhase === "break" || (student && student.snack === "conv_kimbap")) && student && student.snack) {
+    drawSnackPixel(student.snack, x + 5, y - 11);
+  }
+  if (student && student.state === "break_phone") {
+    pxBox(x - 3, y - 12, 5, 6, "#0f172a", "#020617"); pxRect(x - 2, y - 11, 3, 4, "#38bdf8");
+  }
 
   drawTinyNum(num, x - 11, y - 13, "#3f2e21");
   pxBox(x - 6, y + 2, 12, 7, "#835535", "#1a120e");
   pxRect(x - 5, y + 3, 10, 2, "#a8724a");
-}
+  if (occupied) pxBox(x - 8, y + 4, 3, 4, shadeHex(student.colors.shirt || "#3b82f6", -20), "#111");
 
-// 동적 책상 소품·오라(매 프레임 필요한 책상만 덧그림)
-function drawDynamicDeskExtras(d, student, nowTick) {
-  if (!student) return;
-  const { x, y, num } = d;
-  const auraType = academyPhase !== "break" && student.state === "studying"
-    ? (academyPhase === "test" ? "dual" : student.focusAura) : null;
-
-  if (academyPhase === "test") {
-    pxBox(x - 7, y - 13, 14, 9, "#ffffff", "#1e293b");
-    pxRect(x - 5, y - 12, 10, 2, "#ef4444"); pxRect(x - 5, y - 9, 8, 1, "#475569"); pxRect(x - 5, y - 7, 6, 1, "#475569");
-  }
-  if ((academyPhase === "break" || student.snack === "conv_kimbap") && student.snack) {
-    drawSnackPixel(student.snack, x + 5, y - 11);
-  }
-  if (student.state === "break_phone") {
-    pxBox(x - 3, y - 12, 5, 6, "#0f172a", "#020617"); pxRect(x - 2, y - 11, 3, 4, "#38bdf8");
-  }
-  pxBox(x - 8, y + 4, 3, 4, shadeHex(student.colors.shirt || "#3b82f6", -20), "#111");
-
-  if (auraType) {
+  if (occupied && auraType) {
     const f = (nowTick + num) % 3;
     const fxL = x - 12, fxR = x + 9, fy = y - 2;
     pxRect(fxL, fy - 4 - f, 3, 6 + f, "#f97316"); pxRect(fxR, fy - 5 + (f % 2), 3, 6, "#f97316");
@@ -1858,7 +1801,7 @@ function drawTeacherDesk(x, y) {
   pxBox(x + 35, y + 4, 5, 5, "#f59e0b", "#78350f");
 }
 
-function drawStaticChalkboard(cb) {
+function drawPixelChalkboard(cb, roomKey) {
   pxBox(cb.x, cb.y, cb.w, cb.h, "#7a4e2c", "#231814");
   pxRect(cb.x + 3, cb.y + 3, cb.w - 6, cb.h - 6, "#1f5137");
   pxRect(cb.x + 4, cb.y + 4, cb.w - 8, 2, "#296948");
@@ -1868,21 +1811,20 @@ function drawStaticChalkboard(cb) {
   pxRect(cb.x + 26, cb.y + cb.h - 3, 3, 2, "#facc15");
   pxRect(cb.x + 31, cb.y + cb.h - 3, 3, 2, "#3b82f6");
   pxRect(cb.x + 37, cb.y + cb.h - 3, 7, 2, "#22c55e");
-}
 
-function drawDynamicChalkboard(cb, roomKey) {
-  if (academyPhase !== "qna" && academyPhase !== "lecture") return;
   const isLectureRoom = academyPhase === "lecture" && roomKey === getCurrentLectureRoom();
-  const cols = isLectureRoom ? ["#ffffff", "#ef4444", "#facc15", "#3b82f6"] : ["#fef08a", "#93c5fd", "#fbcfe8", "#ffffff"];
-  const lines = Math.max(1, Math.ceil(4 * cb.progress));
-  for (let i = 0; i < lines; i++) {
-    pxRect(cb.x + 7, cb.y + 6 + i * 5, 3, 2, cols[i]);
-    pxRect(cb.x + 13, cb.y + 6 + i * 5, 22 + (i * 7) % 24, 2, isLectureRoom ? cols[i] : "#e2e8f0");
+  if (academyPhase === "qna" || academyPhase === "lecture") {
+    const cols = isLectureRoom ? ["#ffffff", "#ef4444", "#facc15", "#3b82f6"] : ["#fef08a", "#93c5fd", "#fbcfe8", "#ffffff"];
+    const lines = Math.max(1, Math.ceil(4 * cb.progress));
+    for (let i = 0; i < lines; i++) {
+      pxRect(cb.x + 7, cb.y + 6 + i * 5, 3, 2, cols[i]);
+      pxRect(cb.x + 13, cb.y + 6 + i * 5, 22 + (i * 7) % 24, 2, isLectureRoom ? cols[i] : "#e2e8f0");
+    }
+    const gx = cb.x + cb.w - 32, gy = cb.y + 5;
+    pxRect(gx, gy + 10, 24, 1, "rgba(255,255,255,0.45)"); pxRect(gx + 12, gy + 2, 1, 16, "rgba(255,255,255,0.45)");
+    pctx.strokeStyle = isLectureRoom ? "#ef4444" : "#fde047"; pctx.lineWidth = 1;
+    pctx.beginPath(); pctx.moveTo(gx + 2, gy + 15); pctx.quadraticCurveTo(gx + 12, gy + 2, gx + 22, gy + 15); pctx.stroke();
   }
-  const gx = cb.x + cb.w - 32, gy = cb.y + 5;
-  pxRect(gx, gy + 10, 24, 1, "rgba(255,255,255,0.45)"); pxRect(gx + 12, gy + 2, 1, 16, "rgba(255,255,255,0.45)");
-  pctx.strokeStyle = isLectureRoom ? "#ef4444" : "#fde047"; pctx.lineWidth = 1;
-  pctx.beginPath(); pctx.moveTo(gx + 2, gy + 15); pctx.quadraticCurveTo(gx + 12, gy + 2, gx + 22, gy + 15); pctx.stroke();
 }
 
 function drawClock(cx, cy, rimColor = "#4b382a") {
@@ -1890,14 +1832,14 @@ function drawClock(cx, cy, rimColor = "#4b382a") {
   pxRect(cx - 3, cy - 3, 7, 7, "#f8fafc"); pxRect(cx, cy - 2, 1, 3, "#111"); pxRect(cx, cy, 2, 1, "#dc2626");
 }
 
-function drawStaticClassroom(rx, ry, rw, rh, roomKey, tDeskX) {
+function drawClassroom(rx, ry, rw, rh, roomKey, tDeskX) {
   drawPixelFloor(rx, ry + 44, rw, rh - 44, true);
   drawPixelBrickWall(rx, ry, rw, 44);
   drawPixelWindow(rx + 4, ry + 5);
   if (roomKey === "room3") { drawPixelWindow(rx + rw - 28, ry + 5); drawClock(rx + 156, ry + 13, "#dc2626"); }
   else drawClock(rx + 156, ry + 13, "#4b382a");
 
-  drawStaticChalkboard(CHALKBOARDS[roomKey]);
+  drawPixelChalkboard(CHALKBOARDS[roomKey], roomKey);
   drawTeacherDesk(tDeskX, ry + 52);
   pxBox(rx + rw - 38, ry + 26, 30, 8, "#f8fafc", "#334155"); pxRect(rx + rw - 35, ry + 30, 24, 2, "#94a3b8");
 
@@ -1905,18 +1847,19 @@ function drawStaticClassroom(rx, ry, rw, rh, roomKey, tDeskX) {
     pxBox(622, 212, 26, 21, "#cbb298", "#231814"); pxBox(627, 216, 16, 13, "#3f3f46", "#18181b");
     pxRect(626, 200, 18, 17, "#14532d"); pxRect(628, 198, 14, 14, "#16a34a"); pxRect(631, 201, 7, 7, "#4ade80");
   }
-  DESKS[roomKey].forEach(d => drawStaticDesk(d));
+  const occByDesk = new Map();
+  for (const a of agents) if (isAgentVisible(a) && (a.activeRoom || a.room) === roomKey && a.role === "student") occByDesk.set(a.deskIndex, a);
+  DESKS[roomKey].forEach((d, idx) => drawPixelDesk(d, occByDesk.get(idx) || null));
 }
 
 function drawDoorH(x, y, w) { pxBox(x, y, w, 8, "#8c5630", "#231814"); pxRect(x + 5, y + 2, w - 10, 3, "#bae6fd"); pxRect(x + w - 6, y + 3, 2, 2, "#facc15"); }
 function drawDoorV(x, y, h) { pxBox(x, y, 8, h, "#8c5630", "#231814"); pxRect(x + 2, y + 5, 3, h - 10, "#bae6fd"); pxRect(x + 3, y + h - 6, 2, 2, "#facc15"); }
 
-// 정적 월드 전체를 1회만 베이킹
-function bakeStaticWorld() {
+function drawWorldPixelArt() {
   pxRect(0, 0, WORLD_W, WORLD_H, "#26201a");
-  drawStaticClassroom(6, 6, 212, 200, "room1", 154);
-  drawStaticClassroom(224, 6, 212, 200, "room2", 372);
-  drawStaticClassroom(442, 6, 212, 234, "room3", 590);
+  drawClassroom(6, 6, 212, 200, "room1", 154);
+  drawClassroom(224, 6, 212, 200, "room2", 372);
+  drawClassroom(442, 6, 212, 234, "room3", 590);
 
   drawPixelFloor(6, 206, 430, 36, false);
   drawPixelFloor(6, 242, 430, 172, false);
@@ -1990,27 +1933,6 @@ function bakeStaticWorld() {
     else for (let py = by + 3; py < by + bh - 4; py += 4) pxRect(bx + 3, py, bw - 6, 3, cols[py % cols.length]);
   };
   drawShelf(444, 294, 16, 114); drawShelf(460, 392, 188, 16);
-
-  bgCtx.drawImage(pixCanvas, 0, 0);
-  bgDirty = false;
-}
-
-function drawWorldPixelArt() {
-  if (bgDirty) bakeStaticWorld();
-  pctx.drawImage(bgCanvas, 0, 0);
-
-  for (const [rKey, cb] of Object.entries(CHALKBOARDS)) {
-    drawDynamicChalkboard(cb, rKey);
-  }
-
-  const nowTick = Math.floor(performance.now() / 160);
-  for (const rKey of ["room1", "room2", "room3"]) {
-    const occByDesk = new Map();
-    for (const a of agents) {
-      if (isAgentVisible(a) && (a.activeRoom || a.room) === rKey && a.role === "student") occByDesk.set(a.deskIndex, a);
-    }
-    DESKS[rKey].forEach((d, idx) => drawDynamicDeskExtras(d, occByDesk.get(idx) || null, nowTick));
-  }
 }
 
 function drawPixelCharactersOnBuffer() {
@@ -2033,13 +1955,7 @@ function drawPixelCharactersOnBuffer() {
     if (isGhost && a.bonesBuried) { pxRect(px - 2, py - 24, 5, 22, "rgba(254, 240, 138, 0.3)"); pxRect(px - 4, py - 21, 8, 2, "#fde047"); }
     pctx.fillStyle = isGhost ? "rgba(165, 243, 252, 0.25)" : "rgba(0,0,0,0.36)";
     pctx.fillRect(px - 5, Math.round(a.y) + 3, 10, 2);
-
-    if (poseKey === "sit_up") {
-      pctx.drawImage(sprite, 0, 0, 16, 18, px - 8, py - 15, 16, 18);
-    } else {
-      pctx.drawImage(sprite, px - 8, py - 18);
-    }
-
+    pctx.drawImage(sprite, px - 8, py - 18);
     if (a.hidesNote && a.state === "studying") pxRect(px - 5, py - 6, 3, 2, a.colors.skin);
     if ((academyPhase === "break" || a.snack === "conv_kimbap") && a.snack) drawSnackPixel(a.snack, px + 7, py - 10);
     else if (academyPhase === "test" && a.role === "director") { pxBox(px + 6, py - 10, 6, 7, "#ffffff", "#1e293b"); pxRect(px + 7, py - 9, 4, 2, "#ef4444"); }
@@ -2060,7 +1976,7 @@ function getRoomTag(roomKey) {
 }
 
 function drawCrispScreenOverlays(cw, ch, scale) {
-  const mob = scale <= 2.2;
+  const mob = scale === 2;
   ctx.textAlign = "center";
   for (const [rKey, cb] of Object.entries(CHALKBOARDS)) {
     const sp = worldToScreen(cb.x + cb.w / 2, cb.y + cb.h / 2, cw, ch, scale);
@@ -2116,7 +2032,6 @@ function drawCrispScreenOverlays(cw, ch, scale) {
   ];
 
   for (const lb of labels) {
-    if (lb.sub && !showLabels) continue;
     const sp = worldToScreen(lb.x, lb.y, cw, ch, scale);
     if (sp.x < -80 || sp.x > cw + 80 || sp.y < -30 || sp.y > ch + 30) continue;
     ctx.font = lb.sub ? (mob ? "9px Galmuri11, sans-serif" : "11px Galmuri11, sans-serif") : (mob ? "bold 10px Galmuri11, sans-serif" : "bold 12px Galmuri11, sans-serif");
@@ -2221,15 +2136,8 @@ function screenToWorld(sx, sy) {
   return { x: (sx - canvas.clientWidth / 2) / scale + camera.x, y: (sy - canvas.clientHeight / 2) / scale + camera.y };
 }
 
-function closeDrawer() {
-  selectedAgentId = null;
-  drawerMode = null;
-  document.getElementById("infoDrawer").classList.remove("open");
-}
-
 function openTimetableDrawer() {
   selectedAgentId = null;
-  drawerMode = "timetable";
   document.getElementById("drawerTitle").textContent = "📅 예들수학 강의실·자습실 시간표";
   document.getElementById("drawerMeta").innerHTML = `자습생은 랜덤으로 결정되어 오늘의 <b>자습실</b> 빈 좌석에 배정됩니다.`;
   document.getElementById("drawerQuote").innerHTML = `
@@ -2264,13 +2172,6 @@ function openTimetableDrawer() {
   bAll.textContent = "👥 전원 등원";
   bAll.onclick = () => { allAttendMode = !allAttendMode; applySessionSchedule(selectedSession, true); openTimetableDrawer(); };
 
-  if (agents.some(a => a.role === "student" && !a.present)) {
-    const bComeback = document.createElement("button");
-    bComeback.className = "action-btn"; bComeback.textContent = "🎒 결석·하원생 소환";
-    bComeback.onclick = () => { reviveAwayStudents(); openTimetableDrawer(); };
-    actEl.appendChild(bComeback);
-  }
-
   const bConv = document.createElement("button");
   bConv.className = "action-btn"; bConv.textContent = "⚡ 고1A 편의점!";
   bConv.onclick = () => { triggerConvenienceStoreRun(); };
@@ -2278,13 +2179,7 @@ function openTimetableDrawer() {
   const bBr = document.createElement("button");
   bBr.className = "action-btn purple";
   bBr.textContent = isBaskinRobbinsDay() ? "🍨 31일 베라 ON" : "🍨 31일 베라 체험";
-  bBr.onclick = () => {
-    br31Override = !br31Override;
-    bgDirty = true;
-    applySessionSchedule(selectedSession, false);
-    if (br31Override) startBreakMode();
-    openTimetableDrawer();
-  };
+  bBr.onclick = () => { br31Override = !br31Override; applySessionSchedule(selectedSession, false); if (br31Override) startBreakMode(); openTimetableDrawer(); };
 
   if (agents.some(a => a.role === "ghost" && a.ascended)) {
     const bRev = document.createElement("button");
@@ -2299,13 +2194,12 @@ function openTimetableDrawer() {
 
 function openAgentDrawer(a) {
   selectedAgentId = a.id;
-  drawerMode = "agent";
   const genderLabel = a.gender === "F" ? "여" : "남";
   const curRoom = a.activeRoom || a.room;
   document.getElementById("drawerTitle").textContent = `${a.badge.icon} ${a.name} (${a.badge.label})`;
   document.getElementById("drawerMeta").innerHTML =
     `구분: ${a.school} (${genderLabel}) · 학습: ${a.subject}<br>특징: ${a.habit}` +
-    (a.role === "student" ? `<br>위치: ${ROOM_LABEL[curRoom]} ${a.deskIndex + 1}번${a.isSelfStudy ? " (자습실)" : ""} · 공부: <b class="mono-num" id="drawerStudyTime">${formatSec(a.studySeconds)}</b>` : "");
+    (a.role === "student" ? `<br>위치: ${ROOM_LABEL[curRoom]} ${a.deskIndex + 1}번${a.isSelfStudy ? " (자습실)" : ""} · 공부: <b class="mono-num">${formatSec(a.studySeconds)}</b>` : "");
   document.getElementById("drawerQuote").textContent = `"${a.bubble || a.quotes[Math.floor(Math.random() * a.quotes.length)]}"`;
 
   const tagsEl = document.getElementById("drawerTags");
@@ -2330,7 +2224,7 @@ function openAgentDrawer(a) {
     const bTrash = document.createElement("button"); bTrash.className = "action-btn"; bTrash.textContent = "♻️ 쓰레기 버리기";
     bTrash.onclick = () => { sendToTrash(a); openAgentDrawer(a); };
     const bHome = document.createElement("button"); bHome.className = "action-btn amber"; bHome.textContent = "👋 하원하기";
-    bHome.onclick = () => { sendStudentHome(a); closeDrawer(); };
+    bHome.onclick = () => { sendStudentHome(a); document.getElementById("infoDrawer").classList.remove("open"); };
     actEl.append(bAsk, bBoard, bRest, bTrash, bHome);
   } else if (a.role === "director") {
     const bAskAll = document.createElement("button"); bAskAll.className = "action-btn"; bAskAll.textContent = "💬 학생들에게 질문";
@@ -2338,7 +2232,7 @@ function openAgentDrawer(a) {
     const bJoke = document.createElement("button"); bJoke.className = "action-btn purple"; bJoke.textContent = "😂 아재개그 하기";
     bJoke.onclick = () => { triggerDirectorJoke(); openAgentDrawer(a); };
     const bBell = document.createElement("button"); bBell.className = "action-btn amber"; bBell.textContent = "📞 8비트 전화벨";
-    bBell.onclick = () => { soundEnabled = true; document.getElementById("soundBtn").classList.add("active"); document.getElementById("soundBtn").textContent = "🔔벨소리"; playMrSandman8Bit(); openAgentDrawer(a); };
+    bBell.onclick = () => { soundEnabled = true; document.getElementById("soundBtn").classList.add("active"); playMrSandman8Bit(); openAgentDrawer(a); };
     const bVest = document.createElement("button"); bVest.className = "action-btn"; bVest.textContent = "🧥 조끼 갈아입기";
     bVest.onclick = () => {
       a.vestColor = a.vestColor === "#2563eb" ? "#dc2626" : "#2563eb";
@@ -2356,8 +2250,6 @@ function openAgentDrawer(a) {
 }
 
 function openChalkboardDrawer(roomKey) {
-  selectedAgentId = null;
-  drawerMode = "chalkboard";
   const cb = CHALKBOARDS[roomKey];
   const names = { room1: "제1강의실 칠판", room2: "제2강의실 칠판", room3: "제3강의실 칠판" };
   const occ = agents.find(a => a.id === cb.occupant);
@@ -2380,40 +2272,12 @@ function openChalkboardDrawer(roomKey) {
   document.getElementById("infoDrawer").classList.add("open");
 }
 
-// 패닝 & 멀티터치 핀치 줌 처리
-const activePointers = new Map();
 let dragging = false, moved = false, dragStart = { x: 0, y: 0 }, camStart = { x: 0, y: 0 };
-let pinchStartDist = 0, pinchStartZoom = zoomScale;
-
 canvas.addEventListener("pointerdown", e => {
   ensureAudio();
-  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (activePointers.size === 2) {
-    const pts = [...activePointers.values()];
-    pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
-    pinchStartZoom = zoomScale;
-    dragging = false;
-    moved = true;
-  } else if (activePointers.size === 1) {
-    dragging = true; moved = false;
-    dragStart = { x: e.clientX, y: e.clientY };
-    camStart = { x: camera.x, y: camera.y };
-  }
+  dragging = true; moved = false; dragStart = { x: e.clientX, y: e.clientY }; camStart = { x: camera.x, y: camera.y };
 });
-
 window.addEventListener("pointermove", e => {
-  if (!activePointers.has(e.pointerId)) return;
-  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-  if (activePointers.size === 2) {
-    const pts = [...activePointers.values()];
-    const curDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    if (pinchStartDist > 0) {
-      camera.manual = true;
-      setZoom(pinchStartZoom * (curDist / pinchStartDist));
-    }
-    return;
-  }
   if (!dragging) return;
   const scale = getPixelScale(), dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
   if (Math.hypot(dx, dy) > 6) {
@@ -2421,12 +2285,8 @@ window.addEventListener("pointermove", e => {
     camera.x = camStart.x - dx / scale; camera.y = camStart.y - dy / scale; clampCamera();
   }
 });
-
-function handlePointerEnd(e) {
-  const wasDragging = dragging && activePointers.size === 1;
-  activePointers.delete(e.pointerId);
-  if (activePointers.size < 2) pinchStartDist = 0;
-  if (!wasDragging) return;
+window.addEventListener("pointerup", e => {
+  if (!dragging) return;
   dragging = false;
   if (!moved) {
     const r = canvas.getBoundingClientRect(), w = screenToWorld(e.clientX - r.left, e.clientY - r.top);
@@ -2441,36 +2301,22 @@ function handlePointerEnd(e) {
       if (w.x >= cb.x && w.x <= cb.x + cb.w && w.y >= cb.y && w.y <= cb.y + cb.h + 10) { openChalkboardDrawer(rKey); return; }
     }
     if (w.x >= 240 && w.x <= 320 && w.y >= 230 && w.y <= 252) { openTimetableDrawer(); return; }
-    closeDrawer();
+    selectedAgentId = null; document.getElementById("infoDrawer").classList.remove("open");
   }
-}
-window.addEventListener("pointerup", handlePointerEnd);
-window.addEventListener("pointercancel", handlePointerEnd);
-
+});
 canvas.addEventListener("wheel", e => {
   e.preventDefault(); camera.manual = true;
-  if (e.ctrlKey || e.metaKey) {
-    setZoom(zoomScale - e.deltaY * 0.005);
-  } else {
-    if (e.shiftKey) camera.x += e.deltaY * 0.25;
-    else { camera.x += e.deltaX * 0.25; camera.y += e.deltaY * 0.25; }
-    clampCamera();
-  }
+  if (e.shiftKey) camera.x += e.deltaY * 0.25; else { camera.x += e.deltaX * 0.25; camera.y += e.deltaY * 0.25; }
+  clampCamera();
 }, { passive: false });
 
-document.getElementById("drawerClose").onclick = closeDrawer;
+document.getElementById("drawerClose").onclick = () => { selectedAgentId = null; document.getElementById("infoDrawer").classList.remove("open"); };
 document.querySelectorAll("#roomTabs .tab-btn").forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll("#roomTabs .tab-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    if (btn.dataset.room === "center" && zoomScale < 1.5) zoomScale = isMobileScreen() ? 2 : 3;
-    panToRoom(btn.dataset.room);
+    btn.classList.add("active"); panToRoom(btn.dataset.room);
   };
 });
-
-document.getElementById("zoomInBtn").onclick = () => setZoom(zoomScale + 0.5);
-document.getElementById("zoomOutBtn").onclick = () => setZoom(zoomScale - 0.5);
-document.getElementById("zoomFitBtn").onclick = fitWholeWorld;
 
 document.getElementById("timetableBtn").onclick = openTimetableDrawer;
 document.getElementById("askBtn").onclick = askStudentsQuestion;
@@ -2479,11 +2325,6 @@ document.getElementById("testBtn").onclick = startTestMode;
 document.getElementById("qnaBtn").onclick = startQnaMode;
 document.getElementById("breakBtn").onclick = startBreakMode;
 document.getElementById("lectureBtn").onclick = () => startLectureMode(true);
-document.getElementById("labelsBtn").onclick = e => {
-  showLabels = !showLabels;
-  e.target.classList.toggle("active", showLabels);
-  e.target.textContent = showLabels ? "🏷️안내" : "🏷️안내 OFF";
-};
 document.getElementById("soundBtn").onclick = e => {
   soundEnabled = !soundEnabled;
   e.target.classList.toggle("active", soundEnabled);
@@ -2500,23 +2341,18 @@ window.addEventListener("resize", clampCamera);
 
 function updateHUD() {
   document.getElementById("hudClock").textContent = new Date().toTimeString().slice(0, 8);
-  updatePhaseUI(false);
-
+  updatePhaseUI();
   const vis = agents.filter(isAgentVisible);
-  document.getElementById("statActive").textContent = vis.filter(a => a.role === "student").length;
-  document.getElementById("statSelf").textContent = vis.filter(a => a.role === "student" && a.isSelfStudy).length;
-  document.getElementById("statBoard").textContent = vis.filter(a => a.state === "board_work").length;
-  document.getElementById("statQna").textContent = vis.filter(a => a.raisingHand).length;
-
-  // 학생/원장 정보창이 열려 있으면 공부시간/대사 실시간 반영
-  if (drawerMode === "agent" && selectedAgentId) {
-    const a = agents.find(o => o.id === selectedAgentId);
-    if (a) {
-      const stEl = document.getElementById("drawerStudyTime");
-      if (stEl) stEl.textContent = formatSec(a.studySeconds);
-      if (a.bubble) document.getElementById("drawerQuote").textContent = `"${a.bubble}"`;
-    }
-  }
+  const activeCnt = vis.filter(a => a.role === "student").length;
+  const selfCnt = vis.filter(a => a.role === "student" && a.isSelfStudy).length;
+  const boardCnt = vis.filter(a => a.state === "board_work").length;
+  const qnaCnt = vis.filter(a => a.raisingHand).length;
+  document.getElementById("hudStats").innerHTML = `
+    <span class="stat-chip">등원 ${activeCnt}</span>
+    <span class="stat-chip">자습 ${selfCnt}</span>
+    <span class="stat-chip">칠판 ${boardCnt}</span>
+    <span class="stat-chip">질문 ${qnaCnt}</span>
+  `;
 }
 
 async function boot() {
@@ -2531,7 +2367,7 @@ async function boot() {
   camera.x = camera.targetX; camera.y = camera.targetY;
 
   let last = performance.now();
-  setInterval(updateHUD, 300); updateHUD();
+  setInterval(updateHUD, 400); updateHUD();
   function loop(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     updateSimulation(dt); render(); requestAnimationFrame(loop);
