@@ -57,251 +57,19 @@
       ],
       "glasses": true,
       "subject": "전 학년 수학 지도",
-      "habit": "회색 머리 · 안경 · 파랑/빨강 패딩조끼 · 울버린 4색 분필 판서",
+      "habit": "공식 암기나 해설지 의존을 엄격히 경계하고 정의, 작도, 진리표, 기하적 보조선, ",
       "quotes": [
         "문제 설명~",
         "왜?",
-        "질문 완전 환영! 왜 그 그래프지?",
-        "넓이를 구하래?! 조건부터 다시 보자",
-        "0은 왜 비교를 안 했어?",
-        "해설지 보지 말고 정의부터 설명해봐!",
-        "좋은 질문이다! 단원 자체가 어려워진 거란다",
-        "그래프 개형 먼저 그려보자!"
-      ]
-    },
-    {
-      "id": "stu_01",
-      "name": "ㅇ*",
-      "gender": "F",
-      "role": "student",
-      "hairStyle": "f_long",
-      "startDate": "2026-08-28",
-      "room": "room1",
-      "deskIndex": 1,
-      "classGroup": "중3A",
-      "school": "중3",
-      "colors": {
-        "hair": "#3b2924",
-        "shirt": "#7582db",
-        "pants": "#312e4a",
-        "skin": "#fad9bf",
-        "acc": "#fbcfe8"
-      },
-      "subject": "공수1 복습 · 공수2 진도",
-      "habit": "깔끔한 필기 정리 · 두 원의 교점 방정식",
-      "boardFormula": [
-        "C₁ - mC₂ = 0",
-        "(1-m) 나누기!"
-      ],
-      "askReply": "(1-m)으로 나눠서 최고차항 계수 1 맞추면 돼요!",
-      "quotes": [
-        "쌤~ 정석 3-2 14번 질문 있어요!",
-        "상단에 문제 적고 아래에 풀어야 깔끔하죠",
-        "(1-m)으로 나눠서 최고차항 계수 1 맞추기!",
-        "ㅎㅎ 선생님 농담 재밌어요"
-      ]
-    },
-    {
-      "id": "stu_02",
-      "name": "ㄱ*",
-      "gender": "F",
-      "role": "student",
-      "hairStyle": "f_long",
-      "startDate": "2026-08-10",
-      "room": "room1",
-      "deskIndex": 4,
-      "classGroup": "중3A",
-      "school": "중3",
-      "colors": {
-        "hair": "#543222",
-        "shirt": "#f26b52",
-        "pants": "#374151",
-        "skin": "#f9d5b7",
-        "acc": "#fde047"
-      },
-      "focusAura": "fire",
-      "subject": "공수1 복습 · 공수2 진도",
-      "habit": "밝고 명랑한 리액션 · 매개변수 t 넓이 변화 훈련",
-      "boardFormula": [
-        "P(2t, t)",
-        "넓이 S = f(t)"
-      ],
-      "askReply": "에?! t가 고정값이 아니라 변하는 거였어요?!",
-      "quotes": [
-        "에?! 선생님 답이 이게 아니었어요?!",
-        "아, 이렇게 t에 따라 넓이가 바뀌는 거구나!",
-        "네 쌤~ 겨울방학엔 국어 다독도 챙길게요!",
-        "오답 다 풀고 공수1 정석 꺼내야지~"
-      ]
-    },
-    {
-      "id": "stu_03",
-      "name": "ㅈ*",
-      "gender": "F",
-      "role": "student",
-      "hairStyle": "f_long",
-      "startDate": "2026-12-02",
-      "room": "room1",
-      "deskIndex": 5,
-      "classGroup": "중3A",
-      "school": "중3",
-      "colors": {
-        "hair": "#261e1c",
-        "shirt": "#63c25b",
-        "pants": "#2f3e46",
-        "skin": "#fbe1c9",
-        "acc": "#fef08a"
-      },
-      "subject": "공수1 · 공수2 복습",
-      "habit": "새싹 신입생 · 끝까지 숫자로 검증하는 끈기",
-      "boardFormula": [
-        "A = BQ + R",
-        "0 ≤ R차 < B차"
-      ],
-      "askReply": "아! 숫자 직접 넣어보니까 항등식 이해돼요!",
-      "quotes": [
-        "쌤~ 이해를 못 했어요... 어떻게 해야 될지",
-        "아! ÷ 기호 대신 A = BQ + R 항등식이구나!",
-        "n=3, 4, 5, 6 직접 넣어보니 확실히 알겠어요",
-        "카톡 오답 1장 1문제씩 깔끔하게 찍어야지!"
-      ]
-    },
-    {
-      "id": "stu_04",
-      "name": "ㅅ*",
-      "gender": "F",
-      "role": "student",
-      "hairStyle": "f_bob",
-      "startDate": "2025-10-20",
-      "room": "room2",
-      "deskIndex": 1,
-      "classGroup": "고2A",
-      "school": "고2",
-      "colors": {
-        "hair": "#543224",
-        "shirt": "#f25574",
-        "pants": "#2b2d42",
-        "skin": "#fad7ba",
-        "acc": "#fda4af"
-      },
-      "focusAura": "dual",
-      "subject": "미적분1 내신대비",
-      "habit": "쾌활하고 빠른 감각 · 토 오후 2관 고정 자습",
-      "boardFormula": [
-        "∫ v(t) dt",
-        "t³-12t²+45t"
-      ],
-      "askReply": "선생님! 변곡점에서 접선 기울기 최소 맞죠 ㅋㅋ",
-      "quotes": [
-        "일대일대! 응?",
-        "선생님! 아 적분을 안 했네 ㅋㅋㅋ",
-        "쌤~ 3차함수 접선 기울기 최소는 항상 변곡접선!",
-        "ㅇ*아~ 겨울방학 공식 프린트 잠깐만!",
-        "닫힌구간 양 끝점이랑 절댓값 절대 안 빼먹는다!"
-      ]
-    },
-    {
-      "id": "stu_05",
-      "name": "ㅇ**",
-      "gender": "F",
-      "role": "student",
-      "hairStyle": "f_long",
-      "startDate": "2025-12-05",
-      "room": "room2",
-      "deskIndex": 4,
-      "classGroup": "고2A",
-      "school": "고2",
-      "colors": {
-        "hair": "#2b2020",
-        "shirt": "#5b89c4",
-        "pants": "#1f2937",
-        "skin": "#f8d4b6",
-        "acc": "#93c5fd"
-      },
-      "focusAura": "fire",
-      "subject": "미적분1 내신대비",
-      "habit": "혼잣말 추론 · 월/수/금/토오후 2관 고정 자습",
-      "boardFormula": [
-        "y = x + t 접선",
-        "S=1/12(3α)⁴"
-      ],
-      "askReply": "잠깐만요 쌤! t가 접점이 아니라 y절편이잖아요!",
-      "quotes": [
-        "예들~",
-        "쌤! 뭐야? 내가 뭘 한 거야 ㅠㅠ",
-        "아니네 내가 잘못 봤네 ㅋㅋㅋ",
-        "정보가 없는 거 같아... 아 t가 y절편이었구나!",
-        "삼차함수 먼저 그려서 직선이랑 교점 확인!"
-      ]
-    },
-    {
-      "id": "stu_06",
-      "name": "ㅇ*",
-      "gender": "F",
-      "role": "student",
-      "hairStyle": "f_long",
-      "startDate": "2026-03-03",
-      "room": "room2",
-      "deskIndex": 5,
-      "classGroup": "고2A",
-      "school": "고2",
-      "colors": {
-        "hair": "#261d1c",
-        "shirt": "#e6cfa8",
-        "pants": "#3f3a36",
-        "skin": "#fad9c1",
-        "acc": "#fed7aa"
-      },
-      "hasCold": true,
-      "subject": "미적분1 내신대비",
-      "habit": "차분한 개념 질문 · 공식 프린트 깔끔 보관",
-      "boardFormula": [
-        "첨점 ≠ 극값?",
-        "적분상수 C 소거"
-      ],
-      "askReply": "선생님~ 첨점도 좌우 부호가 바뀌면 극값 될 수 있죠!",
-      "quotes": [
-        "선생님~ 첨점은 미분이 안 돼도 극값이 될 수 있나요?",
-        "구간별 적분상수 C가 다를 수도 있는데...",
-        "(콜록) 컨디션 관리하면서 숙제 밀리지 말자!",
-        "작년 겨울방학 공식 프린트 여기 잘 있네~"
-      ]
-    },
-    {
-      "id": "stu_07",
-      "name": "ㄷ*",
-      "gender": "F",
-      "role": "student",
-      "hairStyle": "f_long",
-      "startDate": "2026-07-15",
-      "room": "room3",
-      "deskIndex": 0,
-      "classGroup": "고1A",
-      "school": "고1",
-      "colors": {
-        "hair": "#1f1b18",
-        "shirt": "#45997a",
-        "pants": "#293241",
-        "skin": "#f8d4b6",
-        "acc": "#a7f3d0"
-      },
-      "focusAura": "dual",
-      "subject": "공수2 내신대비",
-      "habit": "소음에 흔들리지 않는 초집중 자습 · 차분한 설명",
-      "boardFormula": [
-        "기출 오답 정리",
-        "함수 그래프 개형"
-      ],
-      "askReply": "선생님, 제가 푼 순서대로 먼저 설명드려도 될까요?",
-      "quotes": [
-        "쌤~ 지금 저 아직 받은 프린트를 다 못 풀어서...",
-        "선생님, 제가 푼 순서대로 먼저 설명드려도 될까요?",
-        "주변이 시끄러워도 내 프린트에 집중!"
+        "맞춘 문제는 풀이를 꼭 읽으세요!",
+        "왜 반지름이 금기어야?",
+        "계수의 총합이 10이래, 그게 왜 10제곱이랑 연결돼?",
+        "저 교점이 2는 맞아?"
       ]
     },
     {
       "id": "stu_08",
-      "name": "ㅅ*",
+      "name": "SI",
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
@@ -318,23 +86,22 @@
         "acc": "#fde047"
       },
       "focusAura": "dual",
-      "subject": "공수2 내신대비",
-      "habit": "빠른 말투 · 대칭성/출제 허점 분석 · 직관 추론",
+      "subject": "2학기 기말(공수2) 내신대비",
+      "habit": "문항 조건 오류와 출제 허점을 날카롭게 찾아내며, 대칭성, 표 작성, 조합, 객관식",
       "boardFormula": [
-        "f(x)=(x-4)²",
-        "PQRS=12√10"
+        "2학기 기말(공수2) 내신",
+        "핵심 개념 정리"
       ],
       "askReply": "쌤~ 대칭성 쓰면 교점이 바로 나오거든요!",
       "quotes": [
-        "선생님 제가요~ 이거 조건 오류 아니에요?",
-        "귀찮아서 직관으로 풀었는데 다시 검증할게요!",
-        "진짜 이상해요 쌤! 정의역이랑 치역이 충돌해요",
-        "대칭성 쓰면 교점이 바로 나오거든요~"
+        "선생님 제가요~",
+        "귀찮아서...",
+        "진짜 이상해요"
       ]
     },
     {
       "id": "stu_09",
-      "name": "ㅅ*",
+      "name": "SY",
       "gender": "F",
       "role": "student",
       "hairStyle": "f_bob",
@@ -350,23 +117,213 @@
         "skin": "#f8d3b4",
         "acc": "#f43f5e"
       },
-      "subject": "공수2 내신대비",
-      "habit": "솔직한 리액션 · 점근선/절댓값 정의 복기중",
+      "subject": "2학기 기말(공수2) 내신대비",
+      "habit": "좌표를 대입하거나 공식을 쓰기 전에 지레짐작하거나, 조합(`5C3`)과 순열(`60",
       "boardFormula": [
-        "y=k/(x-p)+4",
-        "|x| < a 범위"
+        "2학기 기말(공수2) 내신",
+        "핵심 개념 정리"
       ],
       "askReply": "쌤~ 다 까먹었어요 ㅠㅠ 점근선 y=4 맞죠?!",
       "quotes": [
-        "쌤~ 이거 잘 모르겠어요 ㅠㅠ",
-        "다 까먹었어요... 선생님 다시 설명해주세요!",
-        "대박이네! 점근선이 y=4라서 안 되는 거였구나!",
-        "어려운데요~ 그래도 해설지 안 보고 해볼게요"
+        "대박이네!",
+        "어려운데요~",
+        "쌤~",
+        "잘 모르겠어요",
+        "다 까먹었어요",
+        "속도가 좀 붙었네"
+      ]
+    },
+    {
+      "id": "stu_07",
+      "name": "DY",
+      "gender": "F",
+      "role": "student",
+      "hairStyle": "f_long",
+      "startDate": "2026-07-15",
+      "room": "room3",
+      "deskIndex": 0,
+      "classGroup": "고1A",
+      "school": "고1",
+      "colors": {
+        "hair": "#1f1b18",
+        "shirt": "#45997a",
+        "pants": "#293241",
+        "skin": "#f8d4b6",
+        "acc": "#a7f3d0"
+      },
+      "focusAura": "fire",
+      "subject": "2학기 기말(공수2) 내신대비",
+      "habit": "주변 강의실 소음에 흔들리지 않고 본인 자습에 묵묵히 몰입하는 집중력이 뛰어남",
+      "boardFormula": [
+        "2학기 기말(공수2) 내신",
+        "핵심 개념 정리"
+      ],
+      "askReply": "선생님, 제가 푼 순서대로 먼저 설명드려도 될까요?",
+      "quotes": [
+        "이해가 잘 안 가요",
+        "뭘 해야 될지 모르겠어요"
+      ]
+    },
+    {
+      "id": "stu_01",
+      "name": "ES",
+      "gender": "F",
+      "role": "student",
+      "hairStyle": "f_long",
+      "startDate": "2026-08-28",
+      "room": "room1",
+      "deskIndex": 1,
+      "classGroup": "중3A",
+      "school": "중3",
+      "colors": {
+        "hair": "#3b2924",
+        "shirt": "#7582db",
+        "pants": "#312e4a",
+        "skin": "#fad9bf",
+        "acc": "#fbcfe8"
+      },
+      "subject": "공수1 복습, 공수2 진도",
+      "habit": "연습장 상단에 문제를 적고 하단에 풀이를 정리하는 깔끔한 필기 방식을 지녔으나, 기",
+      "boardFormula": [
+        "공수1 복습, 공수2 진도",
+        "핵심 개념 정리"
+      ],
+      "askReply": "(1-m)으로 나눠서 최고차항 계수 1 맞추면 돼요!",
+      "quotes": [
+        "공수1 복습, 공수2 진도 핵심 정리하는 중!",
+        "쌤~ 오늘 목표 문제집 끝까지 풀게요!"
+      ]
+    },
+    {
+      "id": "stu_02",
+      "name": "GY",
+      "gender": "F",
+      "role": "student",
+      "hairStyle": "f_long",
+      "startDate": "2026-08-10",
+      "room": "room1",
+      "deskIndex": 4,
+      "classGroup": "중3A",
+      "school": "중3",
+      "colors": {
+        "hair": "#543222",
+        "shirt": "#f26b52",
+        "pants": "#374151",
+        "skin": "#f9d5b7",
+        "acc": "#fde047"
+      },
+      "subject": "공수1 복습, 공수2 진도",
+      "habit": "중등기하, 공수1, 공수2를 병행하며 도형, 좌표 문제에서 배운 공식(세 점 좌표 ",
+      "boardFormula": [
+        "공수1 복습, 공수2 진도",
+        "핵심 개념 정리"
+      ],
+      "askReply": "에?! t가 고정값이 아니라 변하는 거였어요?!",
+      "quotes": [
+        "에?!",
+        "네?",
+        "아, 이렇게요?",
+        "다리가 아파요"
+      ]
+    },
+    {
+      "id": "stu_03",
+      "name": "JH",
+      "gender": "F",
+      "role": "student",
+      "hairStyle": "f_long",
+      "startDate": "2026-12-02",
+      "room": "room1",
+      "deskIndex": 5,
+      "classGroup": "중3A",
+      "school": "중3",
+      "colors": {
+        "hair": "#261e1c",
+        "shirt": "#63c25b",
+        "pants": "#2f3e46",
+        "skin": "#fbe1c9",
+        "acc": "#fef08a"
+      },
+      "subject": "공수1 복습, 공수2 복습",
+      "habit": "다항식 나눗셈에서 나누는 식의 차수가 커지면 나머지가 작아질 거라는 직관적 오개념이",
+      "boardFormula": [
+        "공수1 복습, 공수2 복습",
+        "핵심 개념 정리"
+      ],
+      "askReply": "아! 숫자 직접 넣어보니까 항등식 이해돼요!",
+      "quotes": [
+        "이해를 못 했어요",
+        "어떻게 해야 될지..."
+      ]
+    },
+    {
+      "id": "stu_12",
+      "name": "JY",
+      "gender": "M",
+      "role": "student",
+      "hairStyle": "m_short",
+      "startDate": "2026-04-01",
+      "room": "room3",
+      "deskIndex": 5,
+      "classGroup": "중3B",
+      "school": "중3",
+      "colors": {
+        "hair": "#1c1d22",
+        "shirt": "#3b7dd4",
+        "pants": "#1e293b",
+        "skin": "#f2c39e"
+      },
+      "focusAura": "dual",
+      "subject": "공수1 복습, 공수2 진도",
+      "habit": "논리력과 탐구력이 뛰어나며, 가정의 진리집합이 공집합인 경우의 명제 참, 거짓까지 ",
+      "boardFormula": [
+        "\\sqrt{2}",
+        "p \\land \\sim q"
+      ],
+      "askReply": "선생님, 가정이 공집합일 때도 따져봐야 하죠!",
+      "quotes": [
+        "어, 이거~",
+        "여기서~",
+        "저번에~",
+        "요거",
+        "여기가 3/2이고...",
+        "각을 하나 찾아봤거든요"
+      ]
+    },
+    {
+      "id": "stu_13",
+      "name": "TM",
+      "gender": "M",
+      "role": "student",
+      "hairStyle": "m_short",
+      "startDate": "2026-06-12",
+      "room": "room3",
+      "deskIndex": 8,
+      "classGroup": "중3B",
+      "school": "중3",
+      "colors": {
+        "hair": "#29221d",
+        "shirt": "#2bb593",
+        "pants": "#1f2937",
+        "skin": "#f4c8a4"
+      },
+      "focusAura": "dual",
+      "subject": "공수1 복습, 공수2 복습",
+      "habit": "기하, 다항식 등에서 응용 사고력이 좋으며 새 클리닉 시스템에도 전 유형을 5개씩 ",
+      "boardFormula": [
+        "공수1 복습, 공수2 복습",
+        "핵심 개념 정리"
+      ],
+      "askReply": "쌤~ 실수 찾았어요! 조건 하나만 더 보면 돼요!",
+      "quotes": [
+        "잘 안 나와요",
+        "실수 찾았어요!",
+        "말이 안 돼요"
       ]
     },
     {
       "id": "stu_10",
-      "name": "ㄱ*",
+      "name": "GJ",
       "gender": "M",
       "role": "student",
       "hairStyle": "m_part",
@@ -382,23 +339,22 @@
         "skin": "#f0c09b"
       },
       "hidesNote": true,
-      "subject": "공수1 · 공수2 복습",
-      "habit": "노트 손으로 가리며 설명 · 연습장 풀이 연습중",
+      "focusAura": "dual",
+      "subject": "공수1 복습, 공수2 복습",
+      "habit": "집에서 테스트 오답을 100% 해올 만큼 성실하나 시험지 미지참, 연습장 미사용 습",
       "boardFormula": [
-        "f(α), f(β)",
-        "등변사다리꼴"
+        "\\sqrt{2}",
+        "p \\land \\sim q"
       ],
       "askReply": "선생님, 대변 두 개 길이 같을 때 등변사다리꼴 맞나요?",
       "quotes": [
-        "선생님 질문 있는데요, 두 변 길이가 같으면 무조건...",
-        "앗 쌤, 책 여백 말고 연습장에 풀어야죠!",
-        "대칭식 치환해서 x²-3x+1=0 인수 연결!",
-        "공수1이랑 공수2 완성도부터 단단히 잡아야지"
+        "선생님 질문 있는데요",
+        "그래서..."
       ]
     },
     {
       "id": "stu_11",
-      "name": "ㅎ*",
+      "name": "HJ",
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
@@ -414,87 +370,125 @@
         "skin": "#f9d6ba",
         "acc": "#f9a8d4"
       },
-      "focusAura": "fire",
-      "subject": "공수1 진도 · 중3 복습",
-      "habit": "하루 5시간 수학 의지 · 결론부터 정리해 질문하기",
+      "focusAura": "dual",
+      "subject": "공수1 진도, 중3 복습",
+      "habit": "진도 단축 의지가 강하고 성실하나, 질문 시 문제 구조, 구하는 값, 막힌 지점을 ",
       "boardFormula": [
-        "(x+2)² 나머지",
-        "내심 보조선"
+        "), 복소수(수 체계, ",
+        ", 순허수, "
       ],
       "askReply": "아니 근데... 선생님! 이차식 나머지는 1차죠!",
       "quotes": [
-        "아니 근데... 선생님! 이건 왜 0이 안 나와요?",
-        "오늘도 하루 5시간 수학 공부 채운다!",
-        "쌤~ 결론이랑 막힌 지점부터 정리해서 여쭤볼게요",
-        "정석 복소수 단원도 얼른 예습하고 싶어요"
+        "선생님",
+        "아니 근데...",
+        "근데요",
+        "있잖아요",
+        "SJ야↔HJ야"
       ]
     },
     {
-      "id": "stu_12",
-      "name": "ㅈ*",
-      "gender": "M",
+      "id": "stu_04",
+      "name": "SJ",
+      "gender": "F",
       "role": "student",
-      "hairStyle": "m_short",
-      "startDate": "2026-04-01",
-      "room": "room3",
-      "deskIndex": 5,
-      "classGroup": "중3B",
-      "school": "중3",
+      "hairStyle": "f_bob",
+      "startDate": "2025-10-20",
+      "room": "room2",
+      "deskIndex": 1,
+      "classGroup": "고2A",
+      "school": "고2",
       "colors": {
-        "hair": "#1c1d22",
-        "shirt": "#3b7dd4",
-        "pants": "#1e293b",
-        "skin": "#f2c39e"
+        "hair": "#543224",
+        "shirt": "#f25574",
+        "pants": "#2b2d42",
+        "skin": "#fad7ba",
+        "acc": "#fda4af"
       },
-      "subject": "공수1 복습 · 공수2 진도",
-      "habit": "깊은 논리 탐구 · 미활용 조건 스스로 되짚기",
+      "focusAura": "dual",
+      "subject": "2학기 기말(미적분1) 내신대비",
+      "habit": "계산 감각과 조건 해석이 빠른 상위권이나, 40문항 풀이에 1시간 40분이 걸릴 만",
       "boardFormula": [
-        "p⇒q (P=∅)",
-        "넓이 비 1 : 3"
+        "f(x)g(x)",
+        "y=x"
       ],
-      "askReply": "선생님, 가정이 공집합일 때도 따져봐야 하죠!",
+      "askReply": "선생님! 변곡점에서 접선 기울기 최소 맞죠 ㅋㅋ",
       "quotes": [
-        "어, 이거~ 이용을 안 한 게 뭐가 있을까 생각해보니...",
-        "쌤~ 가정이 공집합일 때 명제 참 거짓은 어떻게 돼요?",
-        "여기가 3/2이고 꼭짓점 부호가 음수거든요",
-        "동아리 마감했으니 이제 숙제 100% 채우자!"
+        "일대일대! 응?",
+        "선생님!",
+        "우와, 헐~",
+        "아 진짜!",
+        "SJ야",
+        "HJ야"
       ]
     },
     {
-      "id": "stu_13",
-      "name": "ㅌ*",
-      "gender": "M",
+      "id": "stu_05",
+      "name": "ED",
+      "gender": "F",
       "role": "student",
-      "hairStyle": "m_short",
-      "startDate": "2026-06-12",
-      "room": "room3",
-      "deskIndex": 8,
-      "classGroup": "중3B",
-      "school": "중3",
+      "hairStyle": "f_long",
+      "startDate": "2025-12-05",
+      "room": "room2",
+      "deskIndex": 4,
+      "classGroup": "고2A",
+      "school": "고2",
       "colors": {
-        "hair": "#29221d",
-        "shirt": "#2bb593",
+        "hair": "#2b2020",
+        "shirt": "#5b89c4",
         "pants": "#1f2937",
-        "skin": "#f4c8a4"
+        "skin": "#f8d4b6",
+        "acc": "#93c5fd"
       },
       "focusAura": "fire",
-      "subject": "공수1 · 공수2 복습",
-      "habit": "응용 사고력 · 면접준비(화목) 병행",
+      "subject": "2학기 기말(미적분1) 내신대비",
+      "habit": "정적분, 미분 고난도 문항을 끈기 있게 끝까지 풀어나가나, 절댓값 정적분 함수의 파",
       "boardFormula": [
-        "고쟁이 #349",
-        "5분 구술 정리"
+        "2학기 기말(미적분1) 내",
+        "핵심 개념 정리"
       ],
-      "askReply": "쌤~ 실수 찾았어요! 조건 하나만 더 보면 돼요!",
+      "askReply": "잠깐만요 쌤! t가 접점이 아니라 y절편이잖아요!",
       "quotes": [
-        "쌤~ 실수 찾았어요! 식을 이렇게 세우면 되네요",
-        "말이 안 돼요! 조건 하나가 더 있을 텐데...",
-        "새 클리닉 전 유형 5개씩 다 풀고 싶어요!",
-        "면접 제시문 읽고 5분 발표 연습도 해야지"
+        "예들~",
+        "뭐야?",
+        "뭘 한 거야",
+        "정보가 없는 거 같아",
+        "아니네 내가 잘못 봤네"
+      ]
+    },
+    {
+      "id": "stu_06",
+      "name": "YS",
+      "gender": "F",
+      "role": "student",
+      "hairStyle": "f_long",
+      "startDate": "2026-03-03",
+      "room": "room2",
+      "deskIndex": 5,
+      "classGroup": "고2A",
+      "school": "고2",
+      "colors": {
+        "hair": "#261d1c",
+        "shirt": "#e6cfa8",
+        "pants": "#3f3a36",
+        "skin": "#fad9c1",
+        "acc": "#fed7aa"
+      },
+      "hasCold": true,
+      "subject": "2학기 기말(미적분1) 내신대비",
+      "habit": "겨울방학 공식 프린트를 잘 보관하고 있을 만큼 자료 관리는 성실하나, 미분불가능한 ",
+      "boardFormula": [
+        "2학기 기말(미적분1) 내",
+        "핵심 개념 정리"
+      ],
+      "askReply": "선생님~ 첨점도 좌우 부호가 바뀌면 극값 될 수 있죠!",
+      "quotes": [
+        "첨점은 극값이 아닌데요?",
+        "적분상수가 다를 수도 있는데..."
       ]
     },
     {
       "id": "ghost_01",
-      "name": "ㅈ*",
+      "name": "JG",
       "gender": "M",
       "role": "ghost",
       "hairStyle": "ghost",
@@ -515,7 +509,7 @@
     },
     {
       "id": "ghost_02",
-      "name": "ㅎ*",
+      "name": "HG",
       "gender": "F",
       "role": "ghost",
       "hairStyle": "ghost",
@@ -536,7 +530,7 @@
     },
     {
       "id": "sp_1796706136140",
-      "name": "ㅅ*",
+      "name": "ST",
       "gender": "F",
       "role": "graduate",
       "hairStyle": "f_long",
@@ -558,7 +552,7 @@
     },
     {
       "id": "sp_1796706243086",
-      "name": "ㅇ*",
+      "name": "YS",
       "gender": "M",
       "role": "graduate",
       "hairStyle": "m_short",
