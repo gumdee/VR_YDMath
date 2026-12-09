@@ -529,28 +529,6 @@
       ]
     },
     {
-      "id": "sp_1796706136140",
-      "name": "ST",
-      "gender": "F",
-      "role": "graduate",
-      "hairStyle": "f_long",
-      "startDate": "2024-03-01",
-      "room": "lobby",
-      "school": "졸업생 · 자연대",
-      "colors": {
-        "hair": "#262322",
-        "shirt": "#991b1b",
-        "pants": "#1e293b",
-        "skin": "#f5cba7"
-      },
-      "subject": "자연대",
-      "habit": "원장실 원탁 대화 선배",
-      "quotes": [
-        "과외로 첫 월급 받았어요~",
-        "두세르 케잌 사왔어요~"
-      ]
-    },
-    {
       "id": "sp_1796706243086",
       "name": "YS",
       "gender": "M",
@@ -568,8 +546,30 @@
       "subject": "의예과",
       "habit": "원장실 원탁 대화 선배",
       "quotes": [
-        "방문했어요!",
-        "군대가요ㅜㅜ 가기 전에 뵈러 왔어요!"
+        "군대가요ㅜㅜ 가기 전에 뵈러 왔어요!",
+        "후배들은 잘 하나요?"
+      ]
+    },
+    {
+      "id": "sp_1796803763710",
+      "name": "SW",
+      "gender": "F",
+      "role": "graduate",
+      "hairStyle": "f_long",
+      "startDate": "2024-03-01",
+      "room": "lobby",
+      "school": "졸업생 · 화학과",
+      "colors": {
+        "hair": "#262322",
+        "shirt": "#991b1b",
+        "pants": "#1e293b",
+        "skin": "#f5cba7"
+      },
+      "subject": "화학과",
+      "habit": "원장실 원탁 대화 선배",
+      "quotes": [
+        "과외로 첫 월급 받았어요!",
+        "두세르 케잌 사왔어요~"
       ]
     }
   ]
