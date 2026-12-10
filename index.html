@@ -125,6 +125,8 @@
     .action-btn:hover { background: #31634c; }
     .action-btn.purple { border-color: #c084fc; background: #581c87; color: #faf5ff; }
     .action-btn.amber { border-color: #fbbf24; background: #78350f; color: #fef3c7; }
+    .action-btn.red { border-color: #f87171; background: #7f1d1d; color: #fee2e2; }
+    .action-btn.cyan { border-color: #38bdf8; background: #0c4a6e; color: #e0f2fe; }
     .tt-table { width: 100%; border-collapse: collapse; font-size: 10px; margin: 6px 0; }
     .tt-table th, .tt-table td { border: 1px solid #4a3f35; padding: 3px; text-align: center; }
     .tt-table th { background: #3b2d22; color: #ffcf6e; }
@@ -185,6 +187,7 @@
       <button id="soundBtn" class="speed-btn active" title="8비트 미스터 샌드맨 전화벨">🔔벨소리</button>
       <button id="speedBtn" class="speed-btn">1x</button>
       <button id="ghostBtn" class="speed-btn active">👻·🎓</button>
+      <button id="robotBtn" class="speed-btn active" title="AI로봇 숨기기/보이기">🤖로봇</button>
     </div>
   </header>
 
@@ -227,7 +230,7 @@
 
 <script>
 const DEFAULT_ACADEMY_DATA = {
-  updatedAt: "2026-12-08",
+  updatedAt: "2026-12-09",
   academyName: "예들수학",
   characters: [
     {
@@ -396,6 +399,27 @@ const DEFAULT_ACADEMY_DATA = {
       colors: { body: "#e9d5ff", shade: "#c4b5fd", outline: "#6d28d9" },
       subject: "공수1 복습 유령", habit: "칠판 앞에서 후배들 풀이 구경하기 좋아함",
       quotes: ["어? 누가 칠판에 나보다 잘 푸네~ 👻", "감기 조심하고 열공해라 후배들아!", "예들수학에 뼈 묻으면 성불할 수 있을까 🦴"]
+    },
+    {
+      id: "robot_01", name: "에이~아임돠", gender: "M", role: "robot", hairStyle: "robot",
+      startDate: "2026-01-01", room: "lobby", school: "클리닉 AI 도우미",
+      colors: { walle: "#eab308", eve: "#f8fafc", mo: "#e2e8f0", visor: "#0f172a", accent: "#38bdf8" },
+      subject: "딱딱이·말랑이 클리닉 배부 및 수거",
+      habit: "배부(월E·친절) ↔ 수거(이브·신속) ↔ 지각독촉(모·경광등) 3단 변신 · 원장님께 보고",
+      quotes: [
+        "에이~아임돠! 오늘도 클리닉 풀기 딱 좋은 날이네요~ 🤖",
+        "딱딱이 받으세요~ 천천히 꼼꼼히 풀어봐요!",
+        "말랑이 받으세요~ 기본기 튼튼히 다져요!",
+        "이브 모드! 제때 제출 감사합니다~ 슈웅! ✨",
+        "삐용삐용! 클리닉 제출이 늦었습니다! 얼른 내세요! 🚨",
+        "원장님! 오늘 클리닉 배부·수거 결과 보고드립니다! 📋"
+      ],
+      modeQuotes: {
+        walle: ["딱딱이 받으세요~ 친절한 월E 모드입니다! 🤖📄", "말랑이 받으세요~ 막히면 원장님께 바로 질문해요! 📄", "에이~아임돠! 따끈한 클리닉 시험지 배달 왔어요~"],
+        eve: ["이브 모드 전환! 제때 풀어주셔서 신속 회수합니다! ✨", "스캔 완료! 완벽 제출 확인, 빛의 속도로 수거! 🛸"],
+        mo: ["삐용삐용! 모 모드 발동! 제출 시간이 지났습니다! 🚨", "모 모드 화남! 클리닉 시험지 지금 바로 제출하세요! 💢"],
+        report: ["원장님! 딱딱이·말랑이 수거 현황 보고드립니다! 📊", "원장님! 전원 클리닉 점검 완료했습니다! 🫡"]
+      }
     }
   ]
 };
@@ -598,6 +622,30 @@ const TEMPLATES = {
     ".KBBBEKBBKEBBBK.",".KBBBEKBBKEBBBK.",".KBBBBBBBBBBBBK.",".KBBssBBBBssBBK.",
     ".KBBBBBBBBBBBBK.",".KBBBBBBBBBBBBK.",".KBBBBbBBbBBBBK.",".KBBBBbBBbBBBBK.",
     ".KBBBBBBBBBBBBK.",".KBBKBBKKBBKBBK.","..KK.KK..KK.KK..","................"
+  ],
+  robot_walle: [
+    "................","...KKKK..KKKK...","..KVVVVK.KVVVVK.","..KVEEVK.KVEEVK.",
+    "..KVVVVKKKVVVVK.","...KKKKSSKKKKK..","......KSSK......","..KKKKYYYYKKKK..",
+    ".KSSKyyyyyyKSSK.",".KSKYySSSSyYKSK.",".KSKYYSEESYYKSK.",".KKKYYYYYYYYKKW.",
+    "..KddddddddddKW.","..KTTTTKKTTTTK..",".KTTTTTKKTTTTTK.",".KTtTtTKKTtTtTK.",
+    ".KTTTTTKKTTTTTK.","..KKKKK..KKKKK..","................","................",
+    "................","................"
+  ],
+  robot_eve: [
+    ".....KKKKKK.....","...KKWWWWWWKK...","..KWWWWWWWWWWK..",".KWWKVVVVVVKWWK.",
+    ".KWKVEEVVEEVKWK.",".KWKVEEVVEEVKWK.",".KWWKVVVVVVKWWK.","..KWWSSSSSSWWK..",
+    "...KKKKKKKKKK...","..KWWWWWWWWWWK..",".KWKWWWWWWWWKWK.",".KWKWWWEWWWWKWK.",
+    ".KWKWWWWWWWWKWK.",".KKKWWWWWWWWKKK.","...KWWSSSSWWK...","...KWWWWWWWWK...",
+    "....KWWSSWWK....",".....KKKKKK.....","......EEEE......","................",
+    "................","................"
+  ],
+  robot_mo: [
+    "......KRRK......",".....KRRRRK.....","....KKKKKKKK....","...KMMMMMMMMK...",
+    "..KMMVVVVVVMMK..","..KMVRRVVRRVMK..","..KMMVVVVVVMMK..","..KMMSSSSSSMMK..",
+    "..KMMYYYYYYMMK..","..KMMMMMMMMMMK..",".KKMMYYYYYYMMKK.",".KSMMMMMMMMMMSK.",
+    ".KKMMMMMMMMMMKK.","..KSSSSSSSSSSK..","..KTTTTKKTTTTK..","..KTTTTKKTTTTK..",
+    "...KKKK..KKKK...","................","................","................",
+    "................","................"
   ]
 };
 
@@ -619,6 +667,33 @@ function getCharacterSprite(char, poseKey) {
   const off = document.createElement("canvas");
   off.width = 16; off.height = 22;
   const octx = off.getContext("2d");
+
+  if (char.role === "robot") {
+    const rGrid = TEMPLATES[poseKey] || TEMPLATES.robot_walle;
+    const rc = char.colors || {};
+    const pal = {
+      K: "#18181b",
+      V: rc.visor || "#0f172a",
+      E: rc.accent || "#38bdf8",
+      Y: rc.walle || "#eab308",
+      y: "#fef08a",
+      d: "#b45309",
+      W: rc.eve || "#f8fafc",
+      M: rc.mo || "#e2e8f0",
+      S: "#94a3b8",
+      T: "#334155",
+      t: "#64748b",
+      R: "#ef4444"
+    };
+    for (let y = 0; y < rGrid.length; y++) {
+      for (let x = 0; x < rGrid[y].length; x++) {
+        const ch = rGrid[y][x];
+        if (ch !== "." && pal[ch]) { octx.fillStyle = pal[ch]; octx.fillRect(x, y, 1, 1); }
+      }
+    }
+    SPRITE_CACHE.set(key, off);
+    return off;
+  }
 
   if (char.role === "ghost") {
     const gGrid = TEMPLATES.ghost;
@@ -829,12 +904,13 @@ function findPath(sx, sy, tx, ty, agent = { role: "director" }) {
 
 function calcDays(startDateStr, refDateStr) {
   const s = new Date((startDateStr || "2026-01-01") + "T00:00:00");
-  const r = new Date((refDateStr || "2026-12-08") + "T00:00:00");
+  const r = new Date((refDateStr || "2026-12-09") + "T00:00:00");
   return Math.max(1, Math.floor((r - s) / 86400000) + 1);
 }
 
 function getGrowthBadge(char, refDateStr) {
   if (char.role === "director") return { icon: "👑", label: "원장님", color: "#ffcf6e" };
+  if (char.role === "robot") return { icon: "🤖", label: "AI도우미", color: "#38bdf8" };
   if (char.role === "ghost") return { icon: "👻", label: "유령", color: "#a5f3fc" };
   if (char.role === "graduate") return { icon: "🎓", label: "졸업생", color: "#fde047" };
   const days = calcDays(char.startDate, refDateStr);
@@ -864,7 +940,6 @@ pixCanvas.width = WORLD_W; pixCanvas.height = WORLD_H;
 const pctx = pixCanvas.getContext("2d");
 pctx.imageSmoothingEnabled = false;
 
-// 정적 배경 캐시 캔버스
 const bgCanvas = document.createElement("canvas");
 bgCanvas.width = WORLD_W; bgCanvas.height = WORLD_H;
 const bgCtx = bgCanvas.getContext("2d");
@@ -877,9 +952,10 @@ let particles = [];
 let delayedActions = [];
 let simSpeed = 1;
 let showSpecial = true;
+let showRobot = true;
 let showLabels = true;
 let selectedAgentId = null;
-let drawerMode = null; // "agent" | "chalkboard" | "timetable" | null
+let drawerMode = null;
 
 let selectedSession = getInitialSessionKey();
 let allAttendMode = false;
@@ -996,6 +1072,7 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
 
   agents.forEach(a => {
     if (a.role !== "student") return;
+    a.clinicPaper = null; a.clinicStatus = null; a.clinicDueTimer = 0;
     if (!allAttendMode && !regularIds.has(a.id) && !fixedSelfIds.has(a.id)) return;
 
     a.isSelfStudy = !allAttendMode && fixedSelfIds.has(a.id);
@@ -1064,7 +1141,7 @@ const ID_TO_INITIAL_MAP = {
   stu_05: "ED", stu_06: "YS", stu_07: "DY", stu_08: "SI",
   stu_09: "SY", stu_10: "GJ", stu_11: "HJ", stu_12: "JY",
   stu_13: "TM", grad_01: "MS", grad_02: "JW", grad_03: "HS",
-  ghost_01: "JG", ghost_02: "HG"
+  ghost_01: "JG", ghost_02: "HG", robot_01: "에이~아임돠"
 };
 const LEGACY_ID_NORM = {
   eunsu: "stu_01", gayoung: "stu_02", juha: "stu_03", seojeong: "stu_04",
@@ -1091,14 +1168,18 @@ function normalizeQuoteLegacy(q) {
 }
 
 function initAgents() {
+  const defRobot = DEFAULT_ACADEMY_DATA.characters.find(c => c.role === "robot");
   agents = (academyData.characters || DEFAULT_ACADEMY_DATA.characters).map((c, idx) => {
     const normId = LEGACY_ID_NORM[c.id] || c.id;
+    const isRobot = c.role === "robot" || normId === "robot_01";
     const isLegacyMask = /[ㄱ-ㅎ]\*+/.test(c.name || "");
-    const safeName = (ID_TO_INITIAL_MAP[normId] && (isLegacyMask || /^[가-힣]\*+$/.test(c.name || "")))
-      ? ID_TO_INITIAL_MAP[normId]
-      : (c.name || ID_TO_INITIAL_MAP[normId] || "ST");
+    const safeName = isRobot
+      ? (c.name || "에이~아임돠")
+      : ((ID_TO_INITIAL_MAP[normId] && (isLegacyMask || /^[가-힣]\*+$/.test(c.name || "")))
+        ? ID_TO_INITIAL_MAP[normId]
+        : (c.name || ID_TO_INITIAL_MAP[normId] || "ST"));
 
-    const badge = getGrowthBadge({ ...c, id: normId }, academyData.updatedAt);
+    const badge = getGrowthBadge({ ...c, id: normId, role: isRobot ? "robot" : c.role }, academyData.updatedAt);
     let homeX = 498, homeY = 312, sitDir = "down";
     const baseDesk = c.deskIndex !== undefined ? c.deskIndex : 0;
     if (c.role === "student" && DESKS[c.room] && DESKS[c.room][baseDesk]) {
@@ -1110,33 +1191,38 @@ function initAgents() {
       homeX = gs.x; homeY = gs.y;
     } else if (c.role === "ghost") {
       homeX = 120 + (idx * 190) % 440; homeY = 70 + (idx * 140) % 270;
+    } else if (isRobot) {
+      homeX = NAV_NODES.lobby_printer.x; homeY = NAV_NODES.lobby_printer.y;
     }
 
-    const safeColors = c.colors || { hair: "#262322", shirt: "#64748b", pants: "#1f2937", skin: "#f5cba7" };
+    const safeColors = c.colors || (isRobot ? defRobot.colors : { hair: "#262322", shirt: "#64748b", pants: "#1f2937", skin: "#f5cba7" });
     const vestPool = c.vestColors || ["#2563eb", "#dc2626"];
     const vestColor = c.role === "director" ? vestPool[Math.floor(Math.random() * vestPool.length)] : null;
     const baseColors = c.role === "director" ? { ...safeColors, hair: "#9ca3af", shirt: "#d6d3d1" } : safeColors;
 
     let fixedHair = c.hairStyle;
-    if (c.gender === "F") {
+    if (c.gender === "F" && !isRobot) {
       fixedHair = (c.hairStyle === "f_bob" || normId === "stu_04" || normId === "stu_09") ? "f_bob" : "f_long";
     }
-    const rawQuotes = Array.isArray(c.quotes) && c.quotes.length ? c.quotes : ["열심히 공부 중입니다!"];
+    const rawQuotes = Array.isArray(c.quotes) && c.quotes.length ? c.quotes : (isRobot ? defRobot.quotes : ["열심히 공부 중입니다!"]);
     const sanitizedQuotes = rawQuotes.map(q => {
       const cleaned = normalizeQuoteLegacy(q);
       return c.role === "student" ? cleaned.replace(/원장님/g, "선생님") : cleaned;
     });
 
     return {
-      ...c, id: normId, name: safeName, hairStyle: fixedHair, colors: baseColors, vestColor, quotes: sanitizedQuotes,
+      ...c, id: normId, role: isRobot ? "robot" : c.role, name: safeName, hairStyle: fixedHair, colors: baseColors, vestColor, quotes: sanitizedQuotes,
+      ...(isRobot ? { modeQuotes: c.modeQuotes || JSON.parse(JSON.stringify(defRobot.modeQuotes)) } : {}),
       baseDeskIndex: baseDesk, activeRoom: c.room, present: true, isSelfStudy: false, snack: null,
+      clinicPaper: null, clinicStatus: null, clinicDueTimer: 0, clinicWillBeLate: false,
+      robotMode: "walle", robotQueue: [], clinicStats: { onTime: 0, late: 0 }, clinicPickToggle: false,
       raisingHand: false, targetStudentId: null, phoneRingTimer: 0,
       bonesBuried: false, ascended: false, ascendOffset: 0, speedBoost: 1,
       badge, x: homeX, y: homeY, homeX, homeY, sitDir, dir: sitDir,
       state: c.role === "student" ? "studying" : "wandering", path: [], targetAfterWalk: null,
-      timer: c.role === "graduate" ? 2 + (idx % 3) * 2 : 12 + (idx * 3.1) % 14,
+      timer: isRobot ? 2.5 : c.role === "graduate" ? 2 + (idx % 3) * 2 : 12 + (idx * 3.1) % 14,
       animFrame: 0, studySeconds: c.role === "student" ? (2410 + idx * 1317) : 0,
-      bubble: null, bubbleTimer: 0, bubbleCooldown: c.role === "graduate" ? 2 + idx : 3 + (idx * 2.1) % 7,
+      bubble: null, bubbleTimer: 0, bubbleCooldown: isRobot ? 2.0 : c.role === "graduate" ? 2 + idx : 3 + (idx * 2.1) % 7,
       ghostPhase: idx * 2.1
     };
   });
@@ -1145,6 +1231,7 @@ function initAgents() {
 function isAgentVisible(a) {
   if (a.role === "student" && !a.present) return false;
   if ((a.role === "ghost" || a.role === "graduate") && !showSpecial) return false;
+  if (a.role === "robot" && !showRobot) return false;
   if (a.role === "ghost" && a.ascended) return false;
   if (a.state === "conv_outside" || a.state === "restroom_outside") return false;
   return true;
@@ -1153,7 +1240,7 @@ function isAgentVisible(a) {
 function triggerBubble(a, text, duration = 4.6, force = false) {
   if (!text || !isAgentVisible(a)) return;
   const activeBubbles = agents.filter(o => o.bubble && o.bubbleTimer > 0).length;
-  if (!force && activeBubbles >= 5 && duration < 5) return;
+  if (!force && activeBubbles >= 6 && duration < 5) return;
   a.bubble = text; a.bubbleTimer = duration;
 }
 
@@ -1174,6 +1261,82 @@ function spawnChalkParticles(x, y, multiColor = false) {
 
 function clearQuestionFlags() {
   for (const a of agents) { a.raisingHand = false; a.targetStudentId = null; }
+}
+
+function getRobotModeQuote(robot, modeKey, fallback) {
+  const arr = robot && robot.modeQuotes && robot.modeQuotes[modeKey];
+  if (Array.isArray(arr) && arr.length) return arr[Math.floor(Math.random() * arr.length)];
+  return fallback;
+}
+
+function getClinicEligibleStudents() {
+  return agents.filter(st => {
+    if (!isAgentVisible(st) || st.role !== "student") return false;
+    if (st.state === "leaving_home" || st.state === "conv_out" || st.state === "conv_return" || st.state === "restroom_out") return false;
+    if (st.clinicPaper) return false;
+    if (academyPhase === "lecture" && (st.activeRoom || st.room) === getCurrentLectureRoom()) return false;
+    return true;
+  });
+}
+
+function commandRobotAction(action) {
+  const r = agents.find(a => a.role === "robot");
+  if (!r) return;
+  if (!showRobot) {
+    showRobot = true;
+    const btn = document.getElementById("robotBtn");
+    btn.classList.add("active"); btn.textContent = "🤖로봇";
+  }
+  r.targetStudentId = null;
+  if (action === "distribute") {
+    r.robotMode = "walle"; r.speedBoost = 1.25;
+    const pool = getClinicEligibleStudents().sort(() => Math.random() - 0.5);
+    if (!pool.length) {
+      r.state = "walking"; r.targetAfterWalk = "robot_print";
+      r.path = findPath(r.x, r.y, NAV_NODES.lobby_printer.x, NAV_NODES.lobby_printer.y, r);
+      triggerBubble(r, "지금은 자습 중인 학생이 없어 프린터 대기합니다~ 🤖", 4.0, true);
+      return;
+    }
+    r.robotQueue = pool.slice(0, 3).map(s => s.id);
+    const first = agents.find(s => s.id === r.robotQueue.shift());
+    if (first) {
+      r.targetStudentId = first.id; r.state = "walking"; r.targetAfterWalk = "robot_give";
+      r.path = findPath(r.x, r.y, first.x, first.y + 12, r);
+      triggerBubble(r, getRobotModeQuote(r, "walle", "딱딱이·말랑이 받으세요~ 🤖"), 4.2, true);
+    }
+  } else if (action === "collect_eve") {
+    r.robotMode = "eve"; r.speedBoost = 1.85;
+    const readySt = agents.find(s => isAgentVisible(s) && s.role === "student" && (s.clinicStatus === "ready" || s.clinicPaper));
+    if (readySt) {
+      readySt.clinicStatus = "ready";
+      r.targetStudentId = readySt.id; r.state = "walking"; r.targetAfterWalk = "robot_collect";
+      r.path = findPath(r.x, r.y, readySt.x, readySt.y + 12, r);
+      triggerBubble(r, getRobotModeQuote(r, "eve", "이브 모드! 신속 수거 출동합니다! 🛸"), 4.2, true);
+    } else {
+      r.state = "wandering"; r.timer = 3.5;
+      triggerBubble(r, getRobotModeQuote(r, "eve", "이브 모드! 스캔 완료, 수거할 시험지 확인중! ✨"), 4.2, true);
+    }
+  } else if (action === "scold_mo") {
+    r.robotMode = "mo"; r.speedBoost = 1.45;
+    const lateSt = agents.find(s => isAgentVisible(s) && s.role === "student" && (s.clinicStatus === "late" || s.clinicPaper))
+      || agents.find(s => isAgentVisible(s) && s.role === "student");
+    if (lateSt) {
+      if (!lateSt.clinicPaper) lateSt.clinicPaper = Math.random() < 0.5 ? "딱딱이" : "말랑이";
+      lateSt.clinicStatus = "late";
+      r.targetStudentId = lateSt.id; r.state = "walking"; r.targetAfterWalk = "robot_collect";
+      r.path = findPath(r.x, r.y, lateSt.x, lateSt.y + 12, r);
+      triggerBubble(r, getRobotModeQuote(r, "mo", "삐용삐용! 제출이 늦었습니다! 🚨"), 4.5, true);
+      addFloatingEffect(r.x, r.y - 22, "🚨 삐용삐용!", "#ef4444");
+    }
+  } else if (action === "report") {
+    const dir = agents.find(a => a.role === "director");
+    if (dir) {
+      r.robotMode = "report"; r.speedBoost = 1.3;
+      r.state = "walking"; r.targetAfterWalk = "robot_report";
+      r.path = findPath(r.x, r.y, dir.x + 14, dir.y + 6, r);
+      triggerBubble(r, "원장님께 클리닉 현황 보고하러 갑니다! 📋", 3.8, true);
+    }
+  }
 }
 
 function triggerConvenienceStoreRun() {
@@ -1245,6 +1408,11 @@ function startTestMode() {
       a.path = findPath(a.x, a.y, NAV_NODES.r2_board.x, NAV_NODES.r2_board.y, a);
       triggerBubble(a, "시험 시간 시작! 집중해서 끝까지 풀자!", 5.2, true);
       addFloatingEffect(a.x, a.y - 24, "📝 시험 1시간 시작!", "#fca5a5");
+    } else if (a.role === "robot") {
+      a.robotMode = "walle"; a.targetStudentId = null; a.robotQueue = [];
+      a.state = "walking"; a.targetAfterWalk = "robot_test_wait";
+      a.path = findPath(a.x, a.y, NAV_NODES.lobby_printer.x, NAV_NODES.lobby_printer.y, a);
+      triggerBubble(a, "시험 시간! 프린터 앞에서 조용히 출력 대기합니다~ 🖨️", 4.5, true);
     } else if (a.role === "student" && a.present && a.state !== "leaving_home") {
       if (Math.hypot(a.x - a.homeX, a.y - a.homeY) < 6) {
         a.x = a.homeX; a.y = a.homeY; a.dir = a.sitDir; a.state = "studying"; a.path = [];
@@ -1266,6 +1434,8 @@ function startQnaMode() {
       a.state = "wandering"; a.timer = 1.8;
       triggerBubble(a, "질문·문제 풀이 시간! 막히면 바로 손 들어~", 5.2, true);
       addFloatingEffect(a.x, a.y - 24, "🙋 질문 풀이 2시간!", "#fdba74");
+    } else if (a.role === "robot") {
+      a.robotMode = "walle"; a.state = "wandering"; a.timer = 1.5;
     } else if (a.role === "student" && a.present && a.state !== "leaving_home") {
       if (a.state === "board_work" || a.targetAfterWalk === "board_work") {
         a.state = "walking"; a.targetAfterWalk = "studying"; a.path = findPath(a.x, a.y, a.homeX, a.homeY, a);
@@ -1291,6 +1461,11 @@ function startBreakMode() {
       a.path = findPath(a.x, a.y, NAV_NODES.r3_aisle.x, NAV_NODES.r3_aisle.y, a);
       triggerBubble(a, brDay ? "31일이다! 베스킨라빈스 이달의 맛 먹자 🍨" : "하리보 통에 초콜릿·젤리 담아왔다! 10분 쉬어~", 5.2, true);
       addFloatingEffect(a.x, a.y - 24, brDay ? "🍨 31일 베라 휴식!" : "🍬 10분 휴식 시작!", "#5eead4");
+    } else if (a.role === "robot") {
+      a.robotMode = "walle"; a.targetStudentId = null;
+      a.state = "walking"; a.targetAfterWalk = "wandering";
+      a.path = findPath(a.x, a.y, NAV_NODES.lobby_desk_front.x, NAV_NODES.lobby_desk_front.y, a);
+      triggerBubble(a, "휴식 시간! 에이~아임돠도 로비에서 배터리 충전중~ 🔋", 4.2, true);
     } else if ((a.role === "student" && a.present && a.state !== "leaving_home") || a.role === "graduate") {
       a.snack = snackKeys[Math.floor(Math.random() * snackKeys.length)];
       if (a.role === "student") {
@@ -1335,8 +1510,12 @@ function startLectureMode(advanceRotation = true) {
       a.path = findPath(a.x, a.y, node.x, node.y, a);
       triggerBubble(a, `${ROOM_LABEL[activeRoom]} 칠판 앞 집중! 4색 분필 나간다~`, 5.2, true);
       addFloatingEffect(a.x, a.y - 24, `🧑‍🏫 ${ROOM_LABEL[activeRoom]} 수업!`, "#93c5fd");
+    } else if (a.role === "robot") {
+      a.robotMode = "walle"; a.targetStudentId = null; a.robotQueue = [];
+      a.state = "wandering"; a.timer = 2.0;
     } else if (a.role === "student" && a.present && a.state !== "leaving_home") {
       if ((a.activeRoom || a.room) === activeRoom) {
+        a.clinicPaper = null; a.clinicStatus = null;
         if (Math.hypot(a.x - a.homeX, a.y - a.homeY) < 6) {
           a.x = a.homeX; a.y = a.homeY; a.dir = a.sitDir; a.state = "studying"; a.path = [];
         } else {
@@ -1451,6 +1630,7 @@ function sendStudentHome(a) {
   const r = a.activeRoom || a.room;
   if (a.role !== "student" || !a.present) return;
   if (CHALKBOARDS[r] && CHALKBOARDS[r].occupant === a.id) CHALKBOARDS[r].occupant = null;
+  a.clinicPaper = null; a.clinicStatus = null;
   a.raisingHand = false; a.state = "leaving_home";
   a.path = findPath(a.x, a.y, NAV_NODES.outside.x, NAV_NODES.outside.y, a);
   triggerBubble(a, "선생님 안녕히 계세요~ 하원합니다! 👋", 4.5, true);
@@ -1481,6 +1661,186 @@ function requestDirectorHelp(student) {
     dir.targetStudentId = student.id; dir.state = "walking"; dir.targetAfterWalk = "answer_qna";
     dir.path = findPath(dir.x, dir.y, student.x, student.y + 14, dir);
   }
+}
+
+function updateRobotArrived(a) {
+  if (a.targetAfterWalk === "robot_test_wait") {
+    a.robotMode = "walle"; a.state = "wandering"; a.timer = 6.0;
+    return;
+  }
+  if (a.targetAfterWalk === "robot_print") {
+    a.robotMode = "walle";
+    const pool = getClinicEligibleStudents().sort(() => Math.random() - 0.5);
+    a.robotQueue = pool.slice(0, 3).map(s => s.id);
+    if (a.robotQueue.length) {
+      addFloatingEffect(a.x, a.y - 20, "🖨️ 클리닉 출력!", "#38bdf8");
+      triggerBubble(a, "딱딱이·말랑이 출력 완료! 배부하러 갑니다~ 🤖", 4.0);
+    }
+    a.state = "wandering"; a.timer = a.robotQueue.length ? 1.2 : 4.5;
+    return;
+  }
+  if (a.targetAfterWalk === "robot_give") {
+    const st = agents.find(o => o.id === a.targetStudentId);
+    a.targetStudentId = null;
+    if (st && isAgentVisible(st) && st.role === "student") {
+      a.clinicPickToggle = !a.clinicPickToggle;
+      const cType = Math.random() < 0.3 ? (Math.random() < 0.5 ? "딱딱이" : "말랑이") : (a.clinicPickToggle ? "딱딱이" : "말랑이");
+      st.clinicPaper = cType;
+      st.clinicStatus = "working";
+      st.clinicDueTimer = 13 + Math.random() * 9;
+      st.clinicWillBeLate = Math.random() < 0.38;
+      const line = Math.random() < 0.6
+        ? `${cType} 받으세요~ 친절한 월E 모드! 🤖📄`
+        : getRobotModeQuote(a, "walle", `${cType} 받으세요~ 🤖`);
+      triggerBubble(a, line, 4.4, true);
+      addFloatingEffect(st.x, st.y - 22, `+${cType} 📄`, cType === "딱딱이" ? "#fb923c" : "#6ee7b7");
+      delayedActions.push({
+        tag: "robot",
+        delay: 1.0,
+        fn: () => {
+          if (isAgentVisible(st)) triggerBubble(st, `${cType} 받았어요! 열심히 풀어볼게요~`, 3.6);
+        }
+      });
+    }
+    a.state = "wandering"; a.timer = 1.4;
+    return;
+  }
+  if (a.targetAfterWalk === "robot_collect") {
+    const st = agents.find(o => o.id === a.targetStudentId);
+    a.targetStudentId = null;
+    if (st && isAgentVisible(st)) {
+      const cType = st.clinicPaper || "클리닉";
+      const isLate = st.clinicStatus === "late";
+      st.clinicPaper = null; st.clinicStatus = null; st.clinicDueTimer = 0;
+      if (isLate) {
+        a.clinicStats.late++;
+        triggerBubble(a, getRobotModeQuote(a, "mo", `삐용삐용! ${st.name}님 ${cType} 제출이 늦었습니다! 🚨`), 4.6, true);
+        addFloatingEffect(st.x, st.y - 22, "🚨 삐용삐용! 지각!", "#ef4444");
+        delayedActions.push({
+          tag: "robot",
+          delay: 0.9,
+          fn: () => { if (isAgentVisible(st)) triggerBubble(st, "으악! 방금 다 썼어요 여기 제출할게요! 💦", 3.8, true); }
+        });
+      } else {
+        a.clinicStats.onTime++;
+        triggerBubble(a, getRobotModeQuote(a, "eve", `이브 모드! ${st.name}님 ${cType} 신속 회수 완료! ✨`), 4.4, true);
+        addFloatingEffect(st.x, st.y - 22, "🛸 신속수거!", "#38bdf8");
+        delayedActions.push({
+          tag: "robot",
+          delay: 0.9,
+          fn: () => { if (isAgentVisible(st)) triggerBubble(st, "다 풀었어요~ 수고해요 에이~아임돠!", 3.6); }
+        });
+      }
+    }
+    a.state = "wandering"; a.timer = 1.6;
+    return;
+  }
+  if (a.targetAfterWalk === "robot_report") {
+    a.robotMode = "report";
+    const dir = agents.find(o => o.role === "director");
+    const onT = a.clinicStats.onTime, lt = a.clinicStats.late;
+    const summary = (onT + lt > 0)
+      ? `원장님! 클리닉 보고: 제때 ${onT}명, 지각 ${lt}명입니다! 📊`
+      : getRobotModeQuote(a, "report", "원장님! 클리닉 현황 보고드립니다! 📋");
+    triggerBubble(a, summary, 5.0, true);
+    addFloatingEffect(a.x, a.y - 22, "📋 원장님 보고!", "#fde047");
+    a.clinicStats = { onTime: 0, late: 0 };
+    if (dir) {
+      delayedActions.push({
+        tag: "robot",
+        delay: 1.3,
+        fn: () => {
+          triggerBubble(dir, lt > 0
+            ? "고생했다 에이~아임돠! 지각생은 내가 1:1 체크할게!"
+            : "오~ 전원 제때 제출! 에이~아임돠 최고다 👍", 4.6, true);
+        }
+      });
+    }
+    a.state = "wandering"; a.timer = 3.2;
+    return;
+  }
+  a.state = "wandering"; a.timer = 2.2;
+}
+
+function updateRobotIdle(a) {
+  if (academyPhase === "test") {
+    a.robotMode = "walle"; a.speedBoost = 1;
+    if (Math.hypot(a.x - NAV_NODES.lobby_printer.x, a.y - NAV_NODES.lobby_printer.y) > 12) {
+      a.state = "walking"; a.targetAfterWalk = "robot_test_wait";
+      a.path = findPath(a.x, a.y, NAV_NODES.lobby_printer.x, NAV_NODES.lobby_printer.y, a);
+    } else a.timer = 4.0;
+    return;
+  }
+  if (academyPhase === "break") {
+    a.robotMode = "walle"; a.speedBoost = 1;
+    const bSpots = ["lobby_printer", "lobby_desk_front", "dir_table", "corr_mid"];
+    const pick = NAV_NODES[bSpots[Math.floor(Math.random() * bSpots.length)]];
+    a.state = "walking"; a.targetAfterWalk = "wandering";
+    a.path = findPath(a.x, a.y, pick.x + (Math.random()-0.5)*10, pick.y + (Math.random()-0.5)*8, a);
+    if (a.bubbleCooldown <= 0) {
+      triggerBubble(a, a.quotes[Math.floor(Math.random() * a.quotes.length)], 4.0);
+      a.bubbleCooldown = 7;
+    }
+    return;
+  }
+
+  const lateSt = agents.find(s => isAgentVisible(s) && s.role === "student" && s.clinicStatus === "late");
+  if (lateSt) {
+    a.robotMode = "mo"; a.speedBoost = 1.45;
+    a.targetStudentId = lateSt.id; a.state = "walking"; a.targetAfterWalk = "robot_collect";
+    a.path = findPath(a.x, a.y, lateSt.x, lateSt.y + 12, a);
+    triggerBubble(a, `삐용삐용! ${lateSt.name}님 제출 지연! 🚨`, 3.6);
+    addFloatingEffect(a.x, a.y - 20, "🚨 삐용삐용!", "#ef4444");
+    return;
+  }
+
+  const readySt = agents.find(s => isAgentVisible(s) && s.role === "student" && s.clinicStatus === "ready");
+  if (readySt) {
+    a.robotMode = "eve"; a.speedBoost = 1.85;
+    a.targetStudentId = readySt.id; a.state = "walking"; a.targetAfterWalk = "robot_collect";
+    a.path = findPath(a.x, a.y, readySt.x, readySt.y + 12, a);
+    triggerBubble(a, `이브 모드! ${readySt.name}님 시험지 회수하러 갑니다~ 🛸`, 3.4);
+    return;
+  }
+
+  while (a.robotQueue.length) {
+    const nid = a.robotQueue.shift();
+    const nxt = agents.find(s => s.id === nid && isAgentVisible(s) && s.role === "student" && !s.clinicPaper && !(academyPhase === "lecture" && (s.activeRoom || s.room) === getCurrentLectureRoom()));
+    if (nxt) {
+      a.robotMode = "walle"; a.speedBoost = 1.15;
+      a.targetStudentId = nxt.id; a.state = "walking"; a.targetAfterWalk = "robot_give";
+      a.path = findPath(a.x, a.y, nxt.x, nxt.y + 12, a);
+      return;
+    }
+  }
+
+  const workingCount = agents.filter(s => isAgentVisible(s) && s.role === "student" && s.clinicPaper).length;
+  if ((a.clinicStats.onTime + a.clinicStats.late >= 2) && workingCount === 0) {
+    const dir = agents.find(o => o.role === "director");
+    if (dir) {
+      a.robotMode = "report"; a.speedBoost = 1.25;
+      a.state = "walking"; a.targetAfterWalk = "robot_report";
+      a.path = findPath(a.x, a.y, dir.x + 14, dir.y + 6, a);
+      return;
+    }
+  }
+
+  if (workingCount > 0) {
+    a.robotMode = "walle"; a.speedBoost = 1.0;
+    const pSpots = ["corr_r1", "corr_r2", "corr_r3", "lobby_desk_front"];
+    const pick = NAV_NODES[pSpots[Math.floor(Math.random() * pSpots.length)]];
+    a.state = "walking"; a.targetAfterWalk = "wandering";
+    a.path = findPath(a.x, a.y, pick.x, pick.y, a);
+    if (a.bubbleCooldown <= 0) {
+      triggerBubble(a, a.quotes[Math.floor(Math.random() * a.quotes.length)], 4.2);
+      a.bubbleCooldown = 6.5;
+    }
+    return;
+  }
+
+  a.robotMode = "walle"; a.speedBoost = 1.1;
+  a.state = "walking"; a.targetAfterWalk = "robot_print";
+  a.path = findPath(a.x, a.y, NAV_NODES.lobby_printer.x, NAV_NODES.lobby_printer.y, a);
 }
 
 function updateSimulation(dt) {
@@ -1553,6 +1913,14 @@ function updateSimulation(dt) {
   for (const a of agents) {
     if (a.phoneRingTimer > 0) a.phoneRingTimer -= sDt;
 
+    if (a.role === "student" && isAgentVisible(a) && a.clinicPaper && a.clinicStatus === "working" && academyPhase !== "test" && academyPhase !== "break" && showRobot) {
+      a.clinicDueTimer -= sDt;
+      if (a.clinicDueTimer <= 0) {
+        a.clinicStatus = a.clinicWillBeLate ? "late" : "ready";
+        addFloatingEffect(a.x, a.y - 20, a.clinicStatus === "late" ? "⏰ 제출 지연!" : "📄 풀기 완료!", a.clinicStatus === "late" ? "#f87171" : "#38bdf8");
+      }
+    }
+
     if (a.role === "ghost" && a.bonesBuried && !a.ascended) {
       a.ascendOffset += 26 * sDt;
       if (Math.random() < sDt * 10) {
@@ -1602,12 +1970,14 @@ function updateSimulation(dt) {
 
     if (a.path && a.path.length > 0) {
       const target = a.path[0], dx = target.x - a.x, dy = target.y - a.y, dist = Math.hypot(dx, dy);
-      const speed = (a.role === "director" ? 44 : 38) * (a.speedBoost || 1);
+      const speed = (a.role === "director" ? 44 : a.role === "robot" ? 42 : 38) * (a.speedBoost || 1);
       if (dist <= speed * sDt + 1.5) {
         a.x = target.x; a.y = target.y; a.path.shift();
         if (a.path.length === 0) {
           a.speedBoost = 1;
-          if (a.state === "conv_out") { a.state = "conv_outside"; a.timer = 2.0; }
+          if (a.role === "robot") {
+            updateRobotArrived(a);
+          } else if (a.state === "conv_out") { a.state = "conv_outside"; a.timer = 2.0; }
           else if (a.state === "restroom_out") { a.state = "restroom_outside"; a.timer = 2.4; }
           else if (a.state === "conv_return") {
             a.state = "studying"; a.dir = a.sitDir; a.timer = 14 + Math.random() * 10;
@@ -1672,6 +2042,11 @@ function updateSimulation(dt) {
     }
 
     a.timer -= sDt;
+    if (a.role === "robot") {
+      if (a.timer <= 0) updateRobotIdle(a);
+      continue;
+    }
+
     if (a.state === "errand_wait" && a.timer <= 0) {
       a.state = "walking"; a.targetAfterWalk = "studying";
       a.path = findPath(a.x, a.y, a.homeX, a.homeY, a); continue;
@@ -1790,7 +2165,6 @@ function updateSimulation(dt) {
     camera.y += (camera.targetY - camera.y) * Math.min(1, dt * 8);
   }
 }
-
 function pxRect(x, y, w, h, c) { pctx.fillStyle = c; pctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
 function pxBox(x, y, w, h, fill, border = "#1f1713") { pxRect(x, y, w, h, border); pxRect(x + 1, y + 1, w - 2, h - 2, fill); }
 
@@ -1876,7 +2250,6 @@ function drawPixelFloor(x, y, w, h, isClassroom) {
   pxRect(x, y, w, 3, "rgba(18, 12, 8, 0.25)");
 }
 
-// 정적 책상 프레임(최초 1회 bgCanvas에 그림)
 function drawStaticDesk(d) {
   const { x, y, num } = d;
   pxRect(x - 13, y - 13, 27, 19, "rgba(0,0,0,0.26)");
@@ -1894,7 +2267,6 @@ function drawStaticDesk(d) {
   pxRect(x - 5, y + 3, 10, 2, "#a8724a");
 }
 
-// 동적 책상 소품·오라(매 프레임 필요한 책상만 덧그림)
 function drawDynamicDeskExtras(d, student, nowTick) {
   if (!student) return;
   const { x, y, num } = d;
@@ -1904,6 +2276,12 @@ function drawDynamicDeskExtras(d, student, nowTick) {
   if (academyPhase === "test") {
     pxBox(x - 7, y - 13, 14, 9, "#ffffff", "#1e293b");
     pxRect(x - 5, y - 12, 10, 2, "#ef4444"); pxRect(x - 5, y - 9, 8, 1, "#475569"); pxRect(x - 5, y - 7, 6, 1, "#475569");
+  }
+  if (student.clinicPaper && academyPhase !== "test") {
+    const cFill = student.clinicStatus === "late" ? "#fecaca" : (student.clinicPaper === "딱딱이" ? "#fed7aa" : "#d1fae5");
+    const cHead = student.clinicStatus === "late" ? "#ef4444" : (student.clinicPaper === "딱딱이" ? "#ea580c" : "#059669");
+    pxBox(x - 12, y - 13, 5, 6, cFill, "#1e293b");
+    pxRect(x - 11, y - 12, 3, 1, cHead);
   }
   if ((academyPhase === "break" || student.snack === "conv_kimbap") && student.snack) {
     drawSnackPixel(student.snack, x + 5, y - 11);
@@ -1989,7 +2367,6 @@ function drawStaticClassroom(rx, ry, rw, rh, roomKey, tDeskX) {
 function drawDoorH(x, y, w) { pxBox(x, y, w, 8, "#8c5630", "#231814"); pxRect(x + 5, y + 2, w - 10, 3, "#bae6fd"); pxRect(x + w - 6, y + 3, 2, 2, "#facc15"); }
 function drawDoorV(x, y, h) { pxBox(x, y, 8, h, "#8c5630", "#231814"); pxRect(x + 2, y + 5, 3, h - 10, "#bae6fd"); pxRect(x + 3, y + h - 6, 2, 2, "#facc15"); }
 
-// 정적 월드 전체를 1회만 베이킹
 function bakeStaticWorld() {
   pxRect(0, 0, WORLD_W, WORLD_H, "#26201a");
   drawStaticClassroom(6, 6, 212, 200, "room1", 154);
@@ -2093,14 +2470,21 @@ function drawWorldPixelArt() {
 
 function drawPixelCharactersOnBuffer() {
   const visible = agents.filter(isAgentVisible).sort((a, b) => a.y - b.y);
+  const sirenTick = Math.floor(performance.now() / 160);
   for (const a of visible) {
     const isGhost = a.role === "ghost";
+    const isRobot = a.role === "robot";
     const isWalking = a.path && a.path.length > 0;
-    const bob = isWalking ? Math.round(Math.abs(Math.sin(a.animFrame * 2)) * -2) : (isGhost ? Math.round(Math.sin(a.ghostPhase) * 2) : 0);
+    const isEveHover = isRobot && a.robotMode === "eve";
+    const bob = isEveHover
+      ? Math.round(Math.sin(performance.now() / 140) * 2 - 1)
+      : isWalking ? Math.round(Math.abs(Math.sin(a.animFrame * 2)) * -2) : (isGhost ? Math.round(Math.sin(a.ghostPhase) * 2) : 0);
     const px = Math.round(a.x), py = Math.round(a.y + bob - (a.ascendOffset || 0));
 
     let poseKey = "front";
-    if (a.role === "director" && academyPhase === "lecture" && a.state === "teaching") poseKey = "wolverine";
+    if (isRobot) {
+      poseKey = a.robotMode === "eve" ? "robot_eve" : a.robotMode === "mo" ? "robot_mo" : "robot_walle";
+    } else if (a.role === "director" && academyPhase === "lecture" && a.state === "teaching") poseKey = "wolverine";
     else if (a.state === "board_work") poseKey = "board";
     else if (a.state === "studying" || a.state === "break_phone") poseKey = "sit_up";
     else if (a.dir === "up") poseKey = "back";
@@ -2109,13 +2493,26 @@ function drawPixelCharactersOnBuffer() {
     pctx.save();
     if (isGhost) pctx.globalAlpha = a.bonesBuried ? Math.max(0.15, 0.8 - a.ascendOffset / 180) : 0.65;
     if (isGhost && a.bonesBuried) { pxRect(px - 2, py - 24, 5, 22, "rgba(254, 240, 138, 0.3)"); pxRect(px - 4, py - 21, 8, 2, "#fde047"); }
-    pctx.fillStyle = isGhost ? "rgba(165, 243, 252, 0.25)" : "rgba(0,0,0,0.36)";
+    pctx.fillStyle = isGhost ? "rgba(165, 243, 252, 0.25)" : isEveHover ? "rgba(56, 189, 248, 0.32)" : "rgba(0,0,0,0.36)";
     pctx.fillRect(px - 5, Math.round(a.y) + 3, 10, 2);
 
     if (poseKey === "sit_up") {
       pctx.drawImage(sprite, 0, 0, 16, 17, px - 8, py - 12, 16, 17);
     } else {
       pctx.drawImage(sprite, px - 8, py - 18);
+    }
+
+    if (isRobot) {
+      if (a.robotMode === "mo") {
+        const sCol = sirenTick % 2 === 0 ? "#ef4444" : "#3b82f6";
+        const sGlow = sirenTick % 2 === 0 ? "#fca5a5" : "#93c5fd";
+        pxRect(px - 3, py - 18, 6, 2, sCol);
+        pxRect(px - 2, py - 19, 4, 1, sGlow);
+        pxRect(px - 6 + (sirenTick % 2) * 11, py - 19, 1, 1, sGlow);
+      } else if (a.robotMode === "report") {
+        pxBox(px + 6, py - 9, 5, 6, "#fef3c7", "#78350f");
+        pxRect(px + 7, py - 8, 3, 1, "#dc2626");
+      }
     }
 
     if (a.hidesNote && a.state === "studying") pxRect(px - 5, py - 6, 3, 2, a.colors.skin);
@@ -2139,6 +2536,7 @@ function getRoomTag(roomKey) {
 
 function drawCrispScreenOverlays(cw, ch, scale) {
   const mob = scale <= 2.2;
+  const sirenFlash = Math.floor(performance.now() / 220) % 2 === 0;
   ctx.textAlign = "center";
   for (const [rKey, cb] of Object.entries(CHALKBOARDS)) {
     const sp = worldToScreen(cb.x + cb.w / 2, cb.y + cb.h / 2, cw, ch, scale);
@@ -2251,6 +2649,21 @@ function drawCrispScreenOverlays(cw, ch, scale) {
       ctx.fillStyle = a.role === "director" ? "#1e3a5f" : "#422006"; ctx.fillRect(sp.x - lw/2, ty, lw, th);
       ctx.strokeStyle = "#facc15"; ctx.strokeRect(sp.x - lw/2, ty, lw, th);
       ctx.fillStyle = "#fef08a"; ctx.fillText(txt, sp.x, ty + (mob ? 10 : 12));
+    } else if (a.role === "robot") {
+      let txt = "🤖 월E배부", bg = "#422006", bd = "#facc15", tc = "#fef08a";
+      if (academyPhase === "test") { txt = "🖨️ 출력대기"; bg = "#1e293b"; bd = "#94a3b8"; tc = "#e2e8f0"; }
+      else if (a.robotMode === "eve") { txt = "🛸 이브수거"; bg = "#0c4a6e"; bd = "#38bdf8"; tc = "#e0f2fe"; }
+      else if (a.robotMode === "mo") {
+        txt = sirenFlash ? "🚨 삐용삐용!" : "💢 모독촉!";
+        bg = sirenFlash ? "#991b1b" : "#1e3a8a";
+        bd = sirenFlash ? "#fca5a5" : "#93c5fd";
+        tc = "#ffffff";
+      } else if (a.robotMode === "report") { txt = "📋 원장보고"; bg = "#14532d"; bd = "#86efac"; tc = "#fef08a"; }
+      ctx.font = mob ? "bold 9px Galmuri11, sans-serif" : "bold 11px Galmuri11, sans-serif";
+      const lw = mob ? 66 : 78, th = mob ? 14 : 17;
+      ctx.fillStyle = bg; ctx.fillRect(sp.x - lw/2, ty, lw, th);
+      ctx.strokeStyle = bd; ctx.strokeRect(sp.x - lw/2, ty, lw, th);
+      ctx.fillStyle = tc; ctx.fillText(txt, sp.x, ty + (mob ? 10 : 12));
     }
   }
 
@@ -2263,9 +2676,10 @@ function drawCrispScreenOverlays(cw, ch, scale) {
     const bw = tw + 14, bh = mob ? 20 : 24;
     const bx = Math.max(6, Math.min(cw - bw - 6, sp.x - bw / 2));
     const by = Math.max(6, sp.y - Math.round(18 * scale) - (mob ? 40 : 46));
-    ctx.fillStyle = a.role === "ghost" ? "rgba(207, 250, 254, 0.96)" : a.role === "director" ? "#fef9c3" : a.role === "graduate" ? "#fef3c7" : "#fffdf7";
+    const isMo = a.role === "robot" && a.robotMode === "mo";
+    ctx.fillStyle = isMo ? "#fee2e2" : a.role === "robot" ? "#e0f2fe" : a.role === "ghost" ? "rgba(207, 250, 254, 0.96)" : a.role === "director" ? "#fef9c3" : a.role === "graduate" ? "#fef3c7" : "#fffdf7";
     ctx.fillRect(bx, by, bw, bh);
-    ctx.strokeStyle = a.role === "ghost" ? "#0891b2" : a.role === "director" ? "#d97706" : a.role === "graduate" ? "#ca8a04" : "#3f3832";
+    ctx.strokeStyle = isMo ? "#dc2626" : a.role === "robot" ? "#0284c7" : a.role === "ghost" ? "#0891b2" : a.role === "director" ? "#d97706" : a.role === "graduate" ? "#ca8a04" : "#3f3832";
     ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, bh);
     ctx.fillStyle = "#1c1917"; ctx.fillText(a.bubble, bx + bw / 2, by + (mob ? 14 : 16), bw - 10);
   }
@@ -2378,7 +2792,7 @@ function openTimetableDrawer() {
 function openAgentDrawer(a) {
   selectedAgentId = a.id;
   drawerMode = "agent";
-  const genderLabel = a.gender === "F" ? "여" : "남";
+  const genderLabel = a.role === "robot" ? "AI" : (a.gender === "F" ? "여" : "남");
   const curRoom = a.activeRoom || a.room;
   document.getElementById("drawerTitle").textContent = `${a.badge.icon} ${a.name} (${a.badge.label})`;
   document.getElementById("drawerMeta").innerHTML =
@@ -2391,7 +2805,10 @@ function openAgentDrawer(a) {
   const roomNames = { room1: "1강의실", room2: "2강의실", room3: "3강의실", dir: "전 강의실", lobby: "방문자", ghost: "자율 유영" };
   const vestTag = a.role === "director" ? (a.vestColor === "#2563eb" ? "🔵 파란 패딩조끼" : "🔴 빨간 패딩조끼") : null;
   const snackTag = a.snack && SNACK_META[a.snack] ? `🍫 ${SNACK_META[a.snack].label}` : null;
-  [roomNames[curRoom] || curRoom, a.isSelfStudy ? "✏️ 자습생" : null, vestTag, snackTag, a.raisingHand ? "🙋 질문중" : null, a.hasCold ? "😷 마스크" : null, a.focusAura ? "🔥 초집중" : null]
+  const clinicTag = a.clinicPaper ? `📄 진행중: ${a.clinicPaper}${a.clinicStatus === "late" ? "(지각!)" : ""}` : null;
+  const robotModeLabels = { walle: "🤖 월E(배부·친절)", eve: "🛸 이브(수거·신속)", mo: "🚨 모(지각독촉·화남)", report: "📋 원장님 보고중" };
+  const robotTag = a.role === "robot" ? (robotModeLabels[a.robotMode] || "🤖 월E") : null;
+  [a.role === "robot" ? "전 강의실 순회" : (roomNames[curRoom] || curRoom), a.isSelfStudy ? "✏️ 자습생" : null, robotTag, clinicTag, vestTag, snackTag, a.raisingHand ? "🙋 질문중" : null, a.hasCold ? "😷 마스크" : null, a.focusAura ? "🔥 초집중" : null]
     .filter(Boolean).forEach(t => {
       const sp = document.createElement("span"); sp.className = "tag"; sp.textContent = t; tagsEl.appendChild(sp);
     });
@@ -2424,6 +2841,23 @@ function openAgentDrawer(a) {
       openAgentDrawer(a);
     };
     actEl.append(bAskAll, bJoke, bBell, bVest);
+  } else if (a.role === "robot") {
+    const bGive = document.createElement("button"); bGive.className = "action-btn amber"; bGive.textContent = "📄 딱딱이·말랑이 배부(월E)";
+    bGive.onclick = () => { if (academyPhase === "test") startQnaMode(); commandRobotAction("distribute"); openAgentDrawer(a); };
+    const bEve = document.createElement("button"); bEve.className = "action-btn cyan"; bEve.textContent = "🛸 제때 수거(이브)";
+    bEve.onclick = () => { if (academyPhase === "test") startQnaMode(); commandRobotAction("collect_eve"); openAgentDrawer(a); };
+    const bMo = document.createElement("button"); bMo.className = "action-btn red"; bMo.textContent = "🚨 지각 독촉(모)";
+    bMo.onclick = () => { if (academyPhase === "test") startQnaMode(); commandRobotAction("scold_mo"); openAgentDrawer(a); };
+    const bRep = document.createElement("button"); bRep.className = "action-btn"; bRep.textContent = "📋 원장님께 보고";
+    bRep.onclick = () => { commandRobotAction("report"); openAgentDrawer(a); };
+    const bHide = document.createElement("button"); bHide.className = "action-btn purple"; bHide.textContent = "🙈 로봇 숨기기";
+    bHide.onclick = () => {
+      showRobot = false;
+      const rBtn = document.getElementById("robotBtn");
+      rBtn.classList.remove("active"); rBtn.textContent = "🤖로봇 OFF";
+      closeDrawer();
+    };
+    actEl.append(bGive, bEve, bMo, bRep, bHide);
   } else if (a.role === "ghost") {
     const bBury = document.createElement("button"); bBury.className = "action-btn purple";
     bBury.textContent = a.bonesBuried ? "✨ 승천 진행중..." : "🦴 학원에 뼈 묻기 (승천)";
@@ -2458,7 +2892,6 @@ function openChalkboardDrawer(roomKey) {
   document.getElementById("infoDrawer").classList.add("open");
 }
 
-// 패닝 & 멀티터치 핀치 줌 처리
 const activePointers = new Map();
 let dragging = false, moved = false, dragStart = { x: 0, y: 0 }, camStart = { x: 0, y: 0 };
 let pinchStartDist = 0, pinchStartZoom = zoomScale;
@@ -2574,6 +3007,15 @@ document.getElementById("speedBtn").onclick = e => {
 document.getElementById("ghostBtn").onclick = e => {
   showSpecial = !showSpecial; e.target.textContent = showSpecial ? "👻·🎓" : "👻·🎓 OFF"; e.target.classList.toggle("active", showSpecial);
 };
+document.getElementById("robotBtn").onclick = e => {
+  showRobot = !showRobot;
+  e.target.textContent = showRobot ? "🤖로봇" : "🤖로봇 OFF";
+  e.target.classList.toggle("active", showRobot);
+  if (!showRobot && drawerMode === "agent") {
+    const cur = agents.find(a => a.id === selectedAgentId);
+    if (cur && cur.role === "robot") closeDrawer();
+  }
+};
 window.addEventListener("resize", clampCamera);
 
 function updateHUD() {
@@ -2586,7 +3028,6 @@ function updateHUD() {
   document.getElementById("statBoard").textContent = vis.filter(a => a.state === "board_work").length;
   document.getElementById("statQna").textContent = vis.filter(a => a.raisingHand).length;
 
-  // 학생/원장 정보창이 열려 있으면 공부시간/대사 실시간 반영
   if (drawerMode === "agent" && selectedAgentId) {
     const a = agents.find(o => o.id === selectedAgentId);
     if (a) {
@@ -2602,6 +3043,11 @@ async function boot() {
     const res = await fetch("./profiles.json", { cache: "no-store" });
     if (res.ok) academyData = await res.json();
   } catch (_) {}
+  if (!Array.isArray(academyData.characters)) academyData.characters = [...DEFAULT_ACADEMY_DATA.characters];
+  if (!academyData.characters.some(c => c.role === "robot" || c.id === "robot_01")) {
+    const defRobot = DEFAULT_ACADEMY_DATA.characters.find(c => c.role === "robot");
+    if (defRobot) academyData.characters.push(JSON.parse(JSON.stringify(defRobot)));
+  }
   initAgents();
   applySessionSchedule(selectedSession, true);
   startQnaMode();
