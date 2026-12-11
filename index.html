@@ -237,8 +237,8 @@ const DEFAULT_ACADEMY_DATA = {
       id: "director", name: "원장님", gender: "M", role: "director", hairStyle: "m_short",
       startDate: "2018-03-01", room: "dir", school: "전 강의실 순찰",
       colors: { hair: "#9ca3af", shirt: "#d6d3d1", pants: "#1f2937", skin: "#f5cba7" },
-      vestColors: ["#2563eb", "#dc2626"], glasses: true, subject: "전 학년 수학 지도",
-      habit: "회색 머리 · 안경 · 파랑/빨강 패딩조끼 · 울버린 4색 분필 판서",
+      vestColors: ["#2563eb", "#dc2626", "#16a34a"], glasses: true, subject: "전 학년 수학 지도",
+      habit: "회색 머리 · 안경 · 파랑/빨강/녹색 패딩조끼 · 울버린 4색 분필 판서",
       quotes: [
         "질문 완전 환영! 왜 그 그래프지?",
         "넓이를 구하래?! 조건부터 다시 보자",
@@ -1196,7 +1196,10 @@ function initAgents() {
     }
 
     const safeColors = c.colors || (isRobot ? defRobot.colors : { hair: "#262322", shirt: "#64748b", pants: "#1f2937", skin: "#f5cba7" });
-    const vestPool = c.vestColors || ["#2563eb", "#dc2626"];
+    const rawVests = Array.isArray(c.vestColors) && c.vestColors.length ? c.vestColors : ["#2563eb", "#dc2626", "#16a34a"];
+    const vestPool = c.role === "director"
+      ? Array.from(new Set([...rawVests, "#2563eb", "#dc2626", "#16a34a"]))
+      : rawVests;
     const vestColor = c.role === "director" ? vestPool[Math.floor(Math.random() * vestPool.length)] : null;
     const baseColors = c.role === "director" ? { ...safeColors, hair: "#9ca3af", shirt: "#d6d3d1" } : safeColors;
 
@@ -1212,6 +1215,7 @@ function initAgents() {
 
     return {
       ...c, id: normId, role: isRobot ? "robot" : c.role, name: safeName, hairStyle: fixedHair, colors: baseColors, vestColor, quotes: sanitizedQuotes,
+      ...(c.role === "director" ? { vestColors: vestPool } : {}),
       ...(isRobot ? { modeQuotes: c.modeQuotes || JSON.parse(JSON.stringify(defRobot.modeQuotes)) } : {}),
       baseDeskIndex: baseDesk, activeRoom: c.room, present: true, isSelfStudy: false, snack: null,
       clinicPaper: null, clinicStatus: null, clinicDueTimer: 0, clinicWillBeLate: false,
@@ -2803,7 +2807,8 @@ function openAgentDrawer(a) {
   const tagsEl = document.getElementById("drawerTags");
   tagsEl.innerHTML = "";
   const roomNames = { room1: "1강의실", room2: "2강의실", room3: "3강의실", dir: "전 강의실", lobby: "방문자", ghost: "자율 유영" };
-  const vestTag = a.role === "director" ? (a.vestColor === "#2563eb" ? "🔵 파란 패딩조끼" : "🔴 빨간 패딩조끼") : null;
+  const vestLabelMap = { "#2563eb": "🔵 파란 패딩조끼", "#dc2626": "🔴 빨간 패딩조끼", "#16a34a": "🟢 녹색 패딩조끼" };
+  const vestTag = a.role === "director" ? (vestLabelMap[a.vestColor] || "🔵 파란 패딩조끼") : null;
   const snackTag = a.snack && SNACK_META[a.snack] ? `🍫 ${SNACK_META[a.snack].label}` : null;
   const clinicTag = a.clinicPaper ? `📄 진행중: ${a.clinicPaper}${a.clinicStatus === "late" ? "(지각!)" : ""}` : null;
   const robotModeLabels = { walle: "🤖 월E(배부·친절)", eve: "🛸 이브(수거·신속)", mo: "🚨 모(지각독촉·화남)", report: "📋 원장님 보고중" };
@@ -2836,8 +2841,15 @@ function openAgentDrawer(a) {
     bBell.onclick = () => { soundEnabled = true; document.getElementById("soundBtn").classList.add("active"); document.getElementById("soundBtn").textContent = "🔔벨소리"; playMrSandman8Bit(); openAgentDrawer(a); };
     const bVest = document.createElement("button"); bVest.className = "action-btn"; bVest.textContent = "🧥 조끼 갈아입기";
     bVest.onclick = () => {
-      a.vestColor = a.vestColor === "#2563eb" ? "#dc2626" : "#2563eb";
-      triggerBubble(a, a.vestColor === "#2563eb" ? "파란 패딩조끼로 갈아입었지!" : "빨간 패딩조끼로 갈아입었지!", 4.5, true);
+      const vestList = (Array.isArray(a.vestColors) && a.vestColors.length) ? a.vestColors : ["#2563eb", "#dc2626", "#16a34a"];
+      const curIdx = vestList.indexOf(a.vestColor);
+      a.vestColor = vestList[(curIdx + 1) % vestList.length];
+      const vestMsgMap = {
+        "#2563eb": "파란 패딩조끼로 갈아입었지!",
+        "#dc2626": "빨간 패딩조끼로 갈아입었지!",
+        "#16a34a": "녹색 패딩조끼로 갈아입었지!"
+      };
+      triggerBubble(a, vestMsgMap[a.vestColor] || "패딩조끼로 갈아입었지!", 4.5, true);
       openAgentDrawer(a);
     };
     actEl.append(bAskAll, bJoke, bBell, bVest);
