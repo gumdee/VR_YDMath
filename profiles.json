@@ -613,14 +613,14 @@
       }
     },
     {
-      "id": "sp_1797048530699",
+      "id": "sp_1797061490533",
       "name": "SE",
       "gender": "F",
       "role": "ghost",
       "hairStyle": "ghost",
       "startDate": "2024-03-01",
       "room": "ghost",
-      "school": "영공중",
+      "school": "열공중!",
       "colors": {
         "body": "#a5f3fc",
         "shade": "#67e8f9",
@@ -629,7 +629,7 @@
       "subject": "자율 유령 스터디중",
       "habit": "강의실 떠도는 유령",
       "quotes": [
-        "아닐리가 없는데~"
+        "아닐리가 없는데..."
       ]
     }
   ]
