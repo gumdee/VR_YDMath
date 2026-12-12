@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-11",
   "academyName": "예들수학",
   "directorQuestions": [
     "자, 잠깐! 여기서 왜 이 그래프가 나오지?",
@@ -127,7 +127,7 @@
         "acc": "#f43f5e"
       },
       "subject": "2학기 기말(공수2) 내신대비",
-      "habit": "좌표를 대입하거나 공식을 쓰기 전에 지레짐작하거나, 조합(5C3)과 순열(60) 혼",
+      "habit": "좌표를 대입하거나 공식을 쓰기 전에 지레짐작하거나, 증명해야 할 조건을 부등식에 거",
       "boardFormula": [
         "2학기 기말(공수2) 내신",
         "핵심 개념 정리"
@@ -139,7 +139,8 @@
         "쌤~",
         "잘 모르겠어요",
         "다 까먹었어요",
-        "속도가 좀 붙었네"
+        "속도가 좀 붙었네",
+        "아 너무 풀기가 싫어요"
       ]
     },
     {
@@ -436,40 +437,6 @@
       ]
     },
     {
-      "id": "stu_05",
-      "name": "ED",
-      "gender": "F",
-      "role": "student",
-      "hairStyle": "f_long",
-      "startDate": "2025-12-05",
-      "room": "room2",
-      "deskIndex": 4,
-      "classGroup": "고2A",
-      "school": "고2",
-      "colors": {
-        "hair": "#2b2020",
-        "shirt": "#5b89c4",
-        "pants": "#1f2937",
-        "skin": "#f8d4b6",
-        "acc": "#93c5fd"
-      },
-      "focusAura": "fire",
-      "subject": "2학기 기말(미적분1) 내신대비",
-      "habit": "정적분, 미분 고난도 문항을 끈기 있게 끝까지 풀어나가나, 절댓값 정적분 함수의 파",
-      "boardFormula": [
-        "2학기 기말(미적분1) 내",
-        "핵심 개념 정리"
-      ],
-      "askReply": "잠깐만요 쌤! t가 접점이 아니라 y절편이잖아요!",
-      "quotes": [
-        "예들~",
-        "뭐야?",
-        "뭘 한 거야",
-        "정보가 없는 거 같아",
-        "아니네 내가 잘못 봤네"
-      ]
-    },
-    {
       "id": "stu_06",
       "name": "YS",
       "gender": "F",
@@ -501,24 +468,37 @@
       ]
     },
     {
-      "id": "ghost_01",
-      "name": "JG",
-      "gender": "M",
-      "role": "ghost",
-      "hairStyle": "ghost",
-      "startDate": "2025-04-01",
-      "room": "ghost",
-      "school": "퇴원생 유령",
+      "id": "stu_05",
+      "name": "ED",
+      "gender": "F",
+      "role": "student",
+      "hairStyle": "f_long",
+      "startDate": "2025-12-05",
+      "room": "room2",
+      "deskIndex": 4,
+      "classGroup": "고2A",
+      "school": "고2",
       "colors": {
-        "body": "#a5f3fc",
-        "shade": "#67e8f9",
-        "outline": "#0e7490"
+        "hair": "#2b2020",
+        "shirt": "#5b89c4",
+        "pants": "#1f2937",
+        "skin": "#f8d4b6",
+        "acc": "#93c5fd"
       },
-      "subject": "자율 유령 스터디중",
-      "habit": "벽 통과 유영 · 뼈 묻기 고민중",
+      "focusAura": "fire",
+      "subject": "2학기 기말(미적분1) 내신대비",
+      "habit": "정적분, 미분 고난도 문항을 끈기 있게 끝까지 풀어나가나, 절댓값 정적분 함수의 파",
+      "boardFormula": [
+        "2학기 기말(미적분1) 내",
+        "핵심 개념 정리"
+      ],
+      "askReply": "잠깐만요 쌤! t가 접점이 아니라 y절편이잖아요!",
       "quotes": [
-        "그때 정석 연습문제 다 풀고 갈걸... 👻",
-        "여기에 뼈를 묻어야 승천할 텐데... 🦴"
+        "예들~",
+        "뭐야?",
+        "뭘 한 거야",
+        "정보가 없는 거 같아",
+        "아니네 내가 잘못 봤네"
       ]
     },
     {
@@ -631,6 +611,26 @@
           "원장님! 전원 클리닉 점검 완료했습니다! 🫡"
         ]
       }
+    },
+    {
+      "id": "sp_1797048530699",
+      "name": "SE",
+      "gender": "F",
+      "role": "ghost",
+      "hairStyle": "ghost",
+      "startDate": "2024-03-01",
+      "room": "ghost",
+      "school": "영공중",
+      "colors": {
+        "body": "#a5f3fc",
+        "shade": "#67e8f9",
+        "outline": "#0e7490"
+      },
+      "subject": "자율 유령 스터디중",
+      "habit": "강의실 떠도는 유령",
+      "quotes": [
+        "아닐리가 없는데~"
+      ]
     }
   ]
 }
