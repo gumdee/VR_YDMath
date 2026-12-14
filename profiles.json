@@ -43,6 +43,158 @@
       "type": "dad"
     }
   ],
+  "sessions": {
+    "mon": {
+      "name": "월요일",
+      "short": "월",
+      "isClosed": false,
+      "classes": [
+        {
+          "room": "room1",
+          "group": "중3A"
+        },
+        {
+          "room": "room3",
+          "group": "고1A"
+        },
+        {
+          "room": "room2",
+          "group": "고2A",
+          "excludeIds": [
+            "stu_05"
+          ]
+        }
+      ],
+      "studyRooms": [],
+      "fixedSelf": {}
+    },
+    "tue": {
+      "name": "화요일",
+      "short": "화",
+      "isClosed": false,
+      "classes": [
+        {
+          "room": "room2",
+          "group": "고2A"
+        },
+        {
+          "room": "room3",
+          "group": "중3B"
+        }
+      ],
+      "studyRooms": [
+        "room1"
+      ],
+      "fixedSelf": {}
+    },
+    "wed": {
+      "name": "수요일",
+      "short": "수",
+      "isClosed": false,
+      "classes": [
+        {
+          "room": "room1",
+          "group": "중3A"
+        },
+        {
+          "room": "room3",
+          "group": "고1A"
+        }
+      ],
+      "studyRooms": [
+        "room2"
+      ],
+      "fixedSelf": {
+        "stu_05": "room2"
+      }
+    },
+    "thu": {
+      "name": "목요일",
+      "short": "목",
+      "isClosed": false,
+      "classes": [
+        {
+          "room": "room2",
+          "group": "고2A"
+        },
+        {
+          "room": "room3",
+          "group": "중3B"
+        }
+      ],
+      "studyRooms": [
+        "room1"
+      ],
+      "fixedSelf": {}
+    },
+    "fri": {
+      "name": "금요일",
+      "short": "금",
+      "isClosed": false,
+      "classes": [
+        {
+          "room": "room3",
+          "group": "고1A"
+        }
+      ],
+      "studyRooms": [
+        "room1",
+        "room2"
+      ],
+      "fixedSelf": {
+        "stu_05": "room2"
+      }
+    },
+    "sat_am": {
+      "name": "토(오전)",
+      "short": "토오전",
+      "isClosed": false,
+      "classes": [
+        {
+          "room": "room1",
+          "group": "중3A"
+        },
+        {
+          "room": "room2",
+          "group": "고2A"
+        }
+      ],
+      "studyRooms": [
+        "room3"
+      ],
+      "fixedSelf": {}
+    },
+    "sat_pm": {
+      "name": "토(오후)",
+      "short": "토오후",
+      "isClosed": false,
+      "classes": [
+        {
+          "room": "room3",
+          "group": "중3B",
+          "excludeIds": [
+            "stu_13"
+          ]
+        }
+      ],
+      "studyRooms": [
+        "room1",
+        "room2"
+      ],
+      "fixedSelf": {
+        "stu_04": "room2",
+        "stu_05": "room2"
+      }
+    },
+    "sun": {
+      "name": "일요일",
+      "short": "일",
+      "isClosed": true,
+      "classes": [],
+      "studyRooms": [],
+      "fixedSelf": {}
+    }
+  },
   "characters": [
     {
       "id": "director",
@@ -62,7 +214,7 @@
       "vestColors": [
         "#2563eb",
         "#dc2626",
-        "#16a34a"
+        "#4a6378"
       ],
       "glasses": true,
       "subject": "전 학년 수학 지도",
@@ -580,8 +732,8 @@
       "subject": "화학과",
       "habit": "원장실 원탁 대화 선배",
       "quotes": [
-        "과외로 첫 월급 받았어요!",
-        "두세르 케잌 사왔어요~"
+        "두세르 케잌 사왔어요~",
+        "과외로 첫 월급 받았어요!"
       ]
     },
     {
@@ -603,12 +755,12 @@
       "subject": "딱딱이·말랑이 클리닉 배부 및 수거",
       "habit": "배부(월E·친절) ↔ 수거(이브·신속) ↔ 지각독촉(모·경광등) 3단 변신 · 원장님께 보고",
       "quotes": [
+        "말랑이 받으세요~ 역발상 레벨업!",
         "에이~아임돠! 오늘도 클리닉 풀기 딱 좋은 날이네요~ 🤖",
         "딱딱이 받으세요~ 천천히 꼼꼼히 풀어봐요!",
         "이브 모드! 제때 제출 감사합니다~ 슈웅! ✨",
         "삐용삐용! 클리닉 제출이 늦었습니다! 얼른 내세요! 🚨",
-        "원장님! 오늘 클리닉 배부·수거 결과 보고드립니다! 📋",
-        "말랑이 받으세요~ 역발상 레벨업!"
+        "원장님! 오늘 클리닉 배부·수거 결과 보고드립니다! 📋"
       ],
       "modeQuotes": {
         "walle": [
