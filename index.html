@@ -128,14 +128,15 @@
     .action-btn.amber { border-color: #fbbf24; background: #78350f; color: #fef3c7; }
     .action-btn.red { border-color: #f87171; background: #7f1d1d; color: #fee2e2; }
     .action-btn.cyan { border-color: #38bdf8; background: #0c4a6e; color: #e0f2fe; }
-    .tt-table { width: 100%; border-collapse: collapse; font-size: 10px; margin: 6px 0; }
-    .tt-table th, .tt-table td { border: 1px solid #4a3f35; padding: 3px; text-align: center; }
+    .tt-table { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 6px 0; }
+    .tt-table th, .tt-table td { border: 1px solid #4a3f35; padding: 3px 2px; text-align: center; white-space: nowrap; }
     .tt-table th { background: #3b2d22; color: #ffcf6e; }
     .tt-c1 { background: rgba(234, 88, 12, 0.35); color: #fed7aa; }
     .tt-c2 { background: rgba(219, 39, 119, 0.35); color: #fbcfe8; }
     .tt-c3a { background: rgba(22, 163, 74, 0.35); color: #bbf7d0; }
     .tt-c3b { background: rgba(100, 116, 139, 0.35); color: #e2e8f0; }
     .tt-self { background: rgba(14, 116, 144, 0.35); color: #a5f3fc; }
+    .tt-closed { background: rgba(30, 41, 59, 0.7); color: #94a3b8; }
 
     @media (max-width: 759px) {
       .topbar { padding: 6px 8px; gap: 5px; }
@@ -455,42 +456,42 @@ const SUNDAY_MO_QUOTES = [
 
 const SESSION_CONFIGS = {
   mon: {
-    name: "월요일", short: "월",
+    name: "월요일", short: "월", isClosed: false,
     classes: [{ room: "room1", group: "중3A" }, { room: "room3", group: "고1A" }],
     studyRooms: ["room2"], fixedSelf: { stu_05: "room2" }
   },
   tue: {
-    name: "화요일", short: "화",
+    name: "화요일", short: "화", isClosed: false,
     classes: [{ room: "room2", group: "고2A" }, { room: "room3", group: "중3B" }],
     studyRooms: ["room1"], fixedSelf: {}
   },
   wed: {
-    name: "수요일", short: "수",
+    name: "수요일", short: "수", isClosed: false,
     classes: [{ room: "room1", group: "중3A" }, { room: "room3", group: "고1A" }],
     studyRooms: ["room2"], fixedSelf: { stu_05: "room2" }
   },
   thu: {
-    name: "목요일", short: "목",
+    name: "목요일", short: "목", isClosed: false,
     classes: [{ room: "room2", group: "고2A" }, { room: "room3", group: "중3B" }],
     studyRooms: ["room1"], fixedSelf: {}
   },
   fri: {
-    name: "금요일", short: "금",
+    name: "금요일", short: "금", isClosed: false,
     classes: [{ room: "room3", group: "고1A" }],
     studyRooms: ["room1", "room2"], fixedSelf: { stu_05: "room2" }
   },
   sat_am: {
-    name: "토(오전)", short: "토오전",
+    name: "토(오전)", short: "토오전", isClosed: false,
     classes: [{ room: "room1", group: "중3A" }, { room: "room2", group: "고2A" }],
     studyRooms: ["room3"], fixedSelf: {}
   },
   sat_pm: {
-    name: "토(오후)", short: "토오후",
+    name: "토(오후)", short: "토오후", isClosed: false,
     classes: [{ room: "room3", group: "중3B", excludeIds: ["stu_13"] }],
     studyRooms: ["room1", "room2"], fixedSelf: { stu_04: "room2", stu_05: "room2" }
   },
   sun: {
-    name: "일요일", short: "일",
+    name: "일요일", short: "일", isClosed: true,
     classes: [],
     studyRooms: [], fixedSelf: {}
   }
@@ -634,7 +635,7 @@ const TEMPLATES = {
     "....KKKKKKKK....","...KHHHHHHHHK...","..KHHhhHHHHHHK..","..KHHHHHHHHHHK..",
     "..KHHHHHHHHHHK..",".KSHHHHddHHHHSK.",".KKHHHHHHHHHHKK.","...KKSSSSSSKK...",
     "..KKCCCCCCCCKK..",".KCCcCCCCCCcCCK.",".KCCCCCCCCCCCCK.",".KSCcCCCCCCcCSK.",
-    ".KKCCCcCCcCCCKK.","...KPPPPPPPPK...","...KPPpPPpPPK...","...KPPPPPPPPK...",
+    ".KKCCCcCCcCCCKK.","...KPPPPPPPPK...","...KPPpPPPPpPPK.","...KPPPPPPPPK...",
     "...KPPPKKPPPK...","...KPPPKKPPPK...","...KWWWKWWWWK...","...KKKKKKKKKK...",
     "................","................"
   ],
@@ -725,22 +726,11 @@ function getCharacterSprite(char, poseKey) {
     const rGrid = TEMPLATES[poseKey] || TEMPLATES.robot_walle;
     const rc = char.colors || {};
     const pal = {
-      K: "#18181b",
-      V: rc.visor || "#0f172a",
-      E: rc.accent || "#38bdf8",
-      Y: rc.walle || "#facc15",
-      y: "#fef08a",
-      d: "#b45309",
-      W: rc.eve || "#f8fafc",
-      M: rc.mo || "#e2e8f0",
-      S: "#cbd5e1",
-      G: "#64748b",
-      D: "#334155",
-      T: "#334155",
-      t: "#64748b",
-      R: "#ef4444",
-      L: "#22c55e",
-      B: "#38bdf8"
+      K: "#18181b", V: rc.visor || "#0f172a", E: rc.accent || "#38bdf8",
+      Y: rc.walle || "#facc15", y: "#fef08a", d: "#b45309",
+      W: rc.eve || "#f8fafc", M: rc.mo || "#e2e8f0", S: "#cbd5e1",
+      G: "#64748b", D: "#334155", T: "#334155", t: "#64748b",
+      R: "#ef4444", L: "#22c55e", B: "#38bdf8"
     };
     for (let y = 0; y < rGrid.length; y++) {
       for (let x = 0; x < rGrid[y].length; x++) {
@@ -777,7 +767,7 @@ function getCharacterSprite(char, poseKey) {
 
   const grid = TEMPLATES[tName];
   const shirt = char.colors.shirt || "#64748b";
-  const hair = char.role === "director" ? "#9ca3af" : (char.colors.hair || "#262322");
+  const hair = char.role === "director" ? (char.colors.hair || "#9ca3af") : (char.colors.hair || "#262322");
   const pants = char.colors.pants || "#27272a";
   const skin = char.colors.skin || "#f5cba7";
 
@@ -990,7 +980,6 @@ function formatCountdown(sec) {
   if (safe >= 3600) return formatSec(safe);
   return `${String(Math.floor(safe / 60)).padStart(2, "0")}:${String(safe % 60).padStart(2, "0")}`;
 }
-
 const canvas = document.getElementById("worldCanvas");
 const ctx = canvas.getContext("2d");
 const pixCanvas = document.createElement("canvas");
@@ -1023,8 +1012,28 @@ let selectedSession = getInitialSessionKey();
 let allAttendMode = false;
 let br31Override = false;
 
+function getSessionsConfig() {
+  const src = academyData && academyData.sessions && typeof academyData.sessions === "object"
+    ? academyData.sessions
+    : SESSION_CONFIGS;
+  const out = {};
+  for (const [k, def] of Object.entries(SESSION_CONFIGS)) {
+    const cur = src[k] || {};
+    out[k] = {
+      name: cur.name || def.name,
+      short: cur.short || def.short,
+      isClosed: typeof cur.isClosed === "boolean" ? cur.isClosed : !!def.isClosed,
+      classes: Array.isArray(cur.classes) ? cur.classes : def.classes,
+      studyRooms: Array.isArray(cur.studyRooms) ? cur.studyRooms : def.studyRooms,
+      fixedSelf: cur.fixedSelf && typeof cur.fixedSelf === "object" ? cur.fixedSelf : (def.fixedSelf || {})
+    };
+  }
+  return out;
+}
+
 function isSundayDarkClean() {
-  return selectedSession === "sun" && !allAttendMode;
+  const cfg = getSessionsConfig()[selectedSession];
+  return !!(cfg && cfg.isClosed) && !allAttendMode;
 }
 
 function isBaskinRobbinsDay() {
@@ -1095,7 +1104,8 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
   bgDirty = true;
   clearChalkboards();
 
-  const cfg = SESSION_CONFIGS[sessionKey] || SESSION_CONFIGS.tue;
+  const sessionsMap = getSessionsConfig();
+  const cfg = sessionsMap[sessionKey] || sessionsMap.tue;
   const classByGroup = new Map(cfg.classes.map(c => [c.group, c]));
   activeLectureRooms = cfg.classes.map(c => c.room);
   currentStudyRooms = allAttendMode ? [] : [...cfg.studyRooms];
@@ -1112,7 +1122,7 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
         a.robotMode = "mo"; a.speedBoost = 1.1; a.targetStudentId = null; a.robotQueue = [];
         a.x = NAV_NODES.corr_mid.x; a.y = NAV_NODES.corr_mid.y;
         a.state = "wandering"; a.path = []; a.timer = 0.8;
-        triggerBubble(a, "삐용삐용! 불 꺼진 일요일 대청소 출동! 🚨", 4.6, true);
+        triggerBubble(a, `삐용삐용! 불 꺼진 ${cfg.name} 대청소 출동! 🚨`, 4.6, true);
       } else if (a.role === "cleaner") {
         const idx = a.followIndex || 1;
         a.x = NAV_NODES.lobby_printer.x - idx * 14; a.y = NAV_NODES.lobby_printer.y;
@@ -1120,33 +1130,35 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
         a.bubble = null;
       }
     });
-    document.getElementById("dayChip").textContent = "일요일 휴원 (소등 · 대청소)";
+    document.getElementById("dayChip").textContent = `${cfg.name} 휴원 (소등 · 대청소)`;
     updatePhaseUI(true);
     return;
   }
 
-  const regularIds = new Set();
+  const regularClassByStudent = new Map();
   const fixedSelfIds = new Set();
   agents.forEach(a => {
-    if (a.role !== "student") return;
+    if (a.role !== "student" || a.absent) return;
     const cls = classByGroup.get(a.classGroup);
-    if (cls && !(cls.excludeIds || []).includes(a.id)) regularIds.add(a.id);
+    if (cls && !(cls.excludeIds || []).includes(a.id)) regularClassByStudent.set(a.id, cls);
     else if (cfg.fixedSelf && cfg.fixedSelf[a.id]) fixedSelfIds.add(a.id);
   });
 
-  const randomCandidates = agents.filter(a => a.role === "student" && !regularIds.has(a.id) && !fixedSelfIds.has(a.id));
+  const randomCandidates = agents.filter(a => a.role === "student" && !a.absent && !regularClassByStudent.has(a.id) && !fixedSelfIds.has(a.id));
   const shuffled = [...randomCandidates].sort(() => Math.random() - 0.5);
   const pickCount = Math.min(shuffled.length, 2 + Math.floor(Math.random() * 3));
   const randomSelfSet = new Set(shuffled.slice(0, pickCount).map(a => a.id));
   const claimedDesks = new Set();
 
   function findEmptyDesk(preferredRoom, preferredIdx) {
-    if (preferredIdx >= 0 && DESKS[preferredRoom][preferredIdx] && !claimedDesks.has(`${preferredRoom}_${preferredIdx}`)) {
+    if (preferredIdx >= 0 && DESKS[preferredRoom] && DESKS[preferredRoom][preferredIdx] && !claimedDesks.has(`${preferredRoom}_${preferredIdx}`)) {
       return { room: preferredRoom, idx: preferredIdx };
     }
     const empties = [];
-    for (let k = 0; k < DESKS[preferredRoom].length; k++) {
-      if (!claimedDesks.has(`${preferredRoom}_${k}`)) empties.push(k);
+    if (DESKS[preferredRoom]) {
+      for (let k = 0; k < DESKS[preferredRoom].length; k++) {
+        if (!claimedDesks.has(`${preferredRoom}_${k}`)) empties.push(k);
+      }
     }
     if (empties.length) {
       return { room: preferredRoom, idx: empties[Math.floor(Math.random() * empties.length)] };
@@ -1162,11 +1174,18 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
   agents.forEach(a => {
     if (a.role !== "student") return;
     a.clinicPaper = null; a.clinicStatus = null; a.clinicDueTimer = 0;
-    if (!allAttendMode && !regularIds.has(a.id) && !fixedSelfIds.has(a.id)) return;
+    if (a.absent) {
+      a.present = false; a.isSelfStudy = false; a.activeRoom = a.room;
+      a.state = "away"; a.path = []; a.bubble = null;
+      return;
+    }
+    if (!allAttendMode && !regularClassByStudent.has(a.id) && !fixedSelfIds.has(a.id)) return;
 
     a.isSelfStudy = !allAttendMode && fixedSelfIds.has(a.id);
-    const desiredRoom = a.isSelfStudy ? cfg.fixedSelf[a.id] : a.room;
-    const seat = findEmptyDesk(desiredRoom, a.baseDeskIndex);
+    const clsObj = regularClassByStudent.get(a.id);
+    const desiredRoom = a.isSelfStudy ? cfg.fixedSelf[a.id] : (allAttendMode ? a.room : (clsObj ? clsObj.room : a.room));
+    const preferredIdx = desiredRoom === a.room ? a.baseDeskIndex : -1;
+    const seat = findEmptyDesk(desiredRoom, preferredIdx);
 
     claimedDesks.add(`${seat.room}_${seat.idx}`);
     a.activeRoom = seat.room;
@@ -1177,8 +1196,8 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
   });
 
   agents.forEach(a => {
-    if (a.role !== "student") return;
-    if (allAttendMode || regularIds.has(a.id) || fixedSelfIds.has(a.id)) return;
+    if (a.role !== "student" || a.absent) return;
+    if (allAttendMode || regularClassByStudent.has(a.id) || fixedSelfIds.has(a.id)) return;
 
     if (!randomSelfSet.has(a.id)) {
       a.present = false; a.isSelfStudy = false; a.activeRoom = a.room;
@@ -1277,9 +1296,10 @@ function initAgents() {
 
     const badge = getGrowthBadge({ ...c, id: normId, role: isRobot ? "robot" : c.role }, academyData.updatedAt);
     let homeX = 498, homeY = 312, sitDir = "down";
-    const baseDesk = c.deskIndex !== undefined ? c.deskIndex : 0;
-    if (c.role === "student" && DESKS[c.room] && DESKS[c.room][baseDesk]) {
-      const d = DESKS[c.room][baseDesk];
+    const roomDesks = DESKS[c.room];
+    const baseDesk = (c.deskIndex !== undefined && roomDesks) ? Math.max(0, Math.min(c.deskIndex, roomDesks.length - 1)) : 0;
+    if (c.role === "student" && roomDesks && roomDesks[baseDesk]) {
+      const d = roomDesks[baseDesk];
       homeX = d.x; homeY = d.y; sitDir = d.dir;
     } else if (c.role === "graduate") {
       const gStarts = [{ x: 40, y: 394 }, { x: 498, y: 312 }, { x: 478, y: 282 }];
@@ -1294,15 +1314,19 @@ function initAgents() {
 
     const safeColors = c.colors || ((isRobot || isCleaner) ? defRobot.colors : { hair: "#262322", shirt: "#64748b", pants: "#1f2937", skin: "#f5cba7" });
     const rawVests = Array.isArray(c.vestColors) && c.vestColors.length ? c.vestColors : ["#2563eb", "#dc2626", "#16a34a"];
-    const vestPool = c.role === "director"
-      ? Array.from(new Set([...rawVests, "#2563eb", "#dc2626", "#16a34a"]))
-      : rawVests;
-    const vestColor = c.role === "director" ? vestPool[Math.floor(Math.random() * vestPool.length)] : null;
-    const baseColors = c.role === "director" ? { ...safeColors, hair: "#9ca3af", shirt: "#d6d3d1" } : safeColors;
+    const vestPool = c.role === "director" ? Array.from(new Set(rawVests)) : rawVests;
+    const vestColor = c.role === "director"
+      ? (c.defaultVest && vestPool.includes(c.defaultVest) ? c.defaultVest : (c.defaultVest || vestPool[Math.floor(Math.random() * vestPool.length)]))
+      : null;
+    const baseColors = c.role === "director"
+      ? { ...safeColors, hair: safeColors.hair || "#9ca3af", shirt: safeColors.shirt || "#d6d3d1" }
+      : safeColors;
 
     let fixedHair = c.hairStyle;
     if (c.gender === "F" && !isRobot && !isCleaner) {
-      fixedHair = (c.hairStyle === "f_bob" || normId === "stu_04" || normId === "stu_09") ? "f_bob" : "f_long";
+      fixedHair = (c.hairStyle === "f_bob" || c.hairStyle === "f_long")
+        ? c.hairStyle
+        : ((normId === "stu_04" || normId === "stu_09") ? "f_bob" : "f_long");
     }
     const rawQuotes = Array.isArray(c.quotes) && c.quotes.length ? c.quotes : (isRobot ? defRobot.quotes : ["열심히 공부 중입니다!"]);
     const sanitizedQuotes = rawQuotes.map(q => {
@@ -1314,7 +1338,7 @@ function initAgents() {
       ...c, id: normId, role: isRobot ? "robot" : c.role, name: safeName, hairStyle: fixedHair, colors: baseColors, vestColor, quotes: sanitizedQuotes,
       ...(c.role === "director" ? { vestColors: vestPool } : {}),
       ...(isRobot ? { modeQuotes: c.modeQuotes || JSON.parse(JSON.stringify(defRobot.modeQuotes)) } : {}),
-      baseDeskIndex: baseDesk, activeRoom: c.room, present: true, isSelfStudy: false, snack: null,
+      baseDeskIndex: baseDesk, activeRoom: c.room, present: !c.absent, absent: !!c.absent, isSelfStudy: false, snack: null,
       clinicPaper: null, clinicStatus: null, clinicDueTimer: 0, clinicWillBeLate: false,
       robotMode: "walle", robotQueue: [], clinicStats: { onTime: 0, late: 0 }, clinicPickToggle: false,
       raisingHand: false, targetStudentId: null, phoneRingTimer: 0,
@@ -1332,7 +1356,7 @@ function initAgents() {
 function isAgentVisible(a) {
   if (a.role === "cleaner") return isSundayDarkClean() && showRobot;
   if (isSundayDarkClean() && (a.role === "director" || a.role === "student" || a.role === "graduate")) return false;
-  if (a.role === "student" && !a.present) return false;
+  if (a.role === "student" && (!a.present || a.absent)) return false;
   if ((a.role === "ghost" || a.role === "graduate") && !showSpecial) return false;
   if (a.role === "robot" && !showRobot) return false;
   if (a.role === "ghost" && a.ascended) return false;
@@ -1475,11 +1499,12 @@ function commandRobotAction(action) {
     }
   }
 }
+
 function triggerConvenienceStoreRun() {
   if (academyPhase === "test" || isSundayDarkClean()) return;
-  const st9 = agents.find(a => a.id === "stu_09" && a.present && a.state !== "leaving_home");
-  const st7 = agents.find(a => a.id === "stu_07" && a.present && a.state !== "leaving_home");
-  const st8 = agents.find(a => a.id === "stu_08" && a.present && a.state !== "leaving_home");
+  const st9 = agents.find(a => a.id === "stu_09" && a.present && !a.absent && a.state !== "leaving_home");
+  const st7 = agents.find(a => a.id === "stu_07" && a.present && !a.absent && a.state !== "leaving_home");
+  const st8 = agents.find(a => a.id === "stu_08" && a.present && !a.absent && a.state !== "leaving_home");
   const runners = [st9, st7].filter(Boolean);
   if (st8 && Math.random() < 0.72) runners.push(st8);
   else if (st8) triggerBubble(st8, "난 문제 마저 풀게~ 내 몫까지 초스피드로 사와!", 4.5, true);
@@ -1562,7 +1587,7 @@ function startTestMode() {
       a.state = "walking"; a.targetAfterWalk = "robot_test_wait";
       a.path = findPath(a.x, a.y, NAV_NODES.lobby_printer.x, NAV_NODES.lobby_printer.y, a);
       triggerBubble(a, "시험 시간! 프린터 앞에서 조용히 출력 대기합니다~ 🖨️", 4.5, true);
-    } else if (a.role === "student" && a.present && a.state !== "leaving_home") {
+    } else if (a.role === "student" && a.present && !a.absent && a.state !== "leaving_home") {
       if (Math.hypot(a.x - a.homeX, a.y - a.homeY) < 6) {
         a.x = a.homeX; a.y = a.homeY; a.dir = a.sitDir; a.state = "studying"; a.path = [];
       } else {
@@ -1586,7 +1611,7 @@ function startQnaMode() {
       addFloatingEffect(a.x, a.y - 24, "🙋 질문 풀이 2시간!", "#fdba74");
     } else if (a.role === "robot") {
       a.robotMode = "walle"; a.state = "wandering"; a.timer = 1.5;
-    } else if (a.role === "student" && a.present && a.state !== "leaving_home") {
+    } else if (a.role === "student" && a.present && !a.absent && a.state !== "leaving_home") {
       if (a.state === "board_work" || a.targetAfterWalk === "board_work") {
         a.state = "walking"; a.targetAfterWalk = "studying"; a.path = findPath(a.x, a.y, a.homeX, a.homeY, a);
       }
@@ -1617,7 +1642,7 @@ function startBreakMode() {
       a.state = "walking"; a.targetAfterWalk = "wandering";
       a.path = findPath(a.x, a.y, NAV_NODES.lobby_desk_front.x, NAV_NODES.lobby_desk_front.y, a);
       triggerBubble(a, "휴식 시간! 에이~아임돠도 로비에서 배터리 충전중~ 🔋", 4.2, true);
-    } else if ((a.role === "student" && a.present && a.state !== "leaving_home") || a.role === "graduate") {
+    } else if ((a.role === "student" && a.present && !a.absent && a.state !== "leaving_home") || a.role === "graduate") {
       a.snack = snackKeys[Math.floor(Math.random() * snackKeys.length)];
       if (a.role === "student") {
         const roll = Math.random();
@@ -1665,7 +1690,7 @@ function startLectureMode(advanceRotation = true) {
     } else if (a.role === "robot") {
       a.robotMode = "walle"; a.targetStudentId = null; a.robotQueue = [];
       a.state = "wandering"; a.timer = 2.0;
-    } else if (a.role === "student" && a.present && a.state !== "leaving_home") {
+    } else if (a.role === "student" && a.present && !a.absent && a.state !== "leaving_home") {
       if ((a.activeRoom || a.room) === activeRoom) {
         a.clinicPaper = null; a.clinicStatus = null;
         if (Math.hypot(a.x - a.homeX, a.y - a.homeY) < 6) {
@@ -1716,7 +1741,7 @@ let lastPhaseKey = "";
 function updatePhaseUI(force = false) {
   const sundayMode = isSundayDarkClean();
   const r = getCurrentLectureRoom() || "room3";
-  const phaseKey = sundayMode ? "sunday_clean" : `${academyPhase}_${r}_${isBaskinRobbinsDay()}`;
+  const phaseKey = sundayMode ? `sunday_clean_${selectedSession}` : `${academyPhase}_${r}_${isBaskinRobbinsDay()}`;
   document.getElementById("phaseTime").textContent = sundayMode ? "대청소중" : formatCountdown(phaseVirtualSec);
   if (!force && phaseKey === lastPhaseKey) return;
   lastPhaseKey = phaseKey;
@@ -1731,7 +1756,8 @@ function updatePhaseUI(force = false) {
   badge.classList.remove("phase-test", "phase-qna", "phase-break", "phase-lecture", "phase-sunday");
 
   if (sundayMode) {
-    badge.classList.add("phase-sunday"); labelEl.textContent = "🌙 일요일 소등";
+    const cfg = getSessionsConfig()[selectedSession];
+    badge.classList.add("phase-sunday"); labelEl.textContent = `🌙 ${(cfg && cfg.short) || "휴원"} 소등`;
   } else if (academyPhase === "test") {
     badge.classList.add("phase-test"); labelEl.textContent = "📝 시험 시간"; btns.test.classList.add("test-active");
   } else if (academyPhase === "qna") {
@@ -1798,7 +1824,7 @@ function sendStudentHome(a) {
 function reviveAwayStudents() {
   let count = 0;
   agents.forEach(a => {
-    if (a.role === "student" && !a.present) {
+    if (a.role === "student" && !a.present && !a.absent) {
       count++;
       a.present = true;
       a.x = NAV_NODES.outside.x; a.y = NAV_NODES.outside.y;
@@ -2110,7 +2136,7 @@ function updateSimulation(dt) {
       const nextIsTest = academyPhase === "lecture";
       const nextLecRoom = academyPhase === "break" && activeLectureRooms.length ? activeLectureRooms[(lectureIdx + 1) % activeLectureRooms.length] : null;
       for (const a of agents) {
-        if (a.role === "student" && a.present && (nextIsTest || (a.activeRoom || a.room) === nextLecRoom)) {
+        if (a.role === "student" && a.present && !a.absent && (nextIsTest || (a.activeRoom || a.room) === nextLecRoom)) {
           if (Math.hypot(a.x - a.homeX, a.y - a.homeY) > 8 && a.state !== "leaving_home" && a.state !== "conv_outside" && a.state !== "restroom_outside") {
             const r = a.activeRoom || a.room;
             if (CHALKBOARDS[r] && CHALKBOARDS[r].occupant === a.id) CHALKBOARDS[r].occupant = null;
@@ -2854,8 +2880,9 @@ function drawCrispScreenOverlays(cw, ch, scale) {
     const sp = worldToScreen(cb.x + cb.w / 2, cb.y + cb.h / 2, cw, ch, scale);
     if (sp.x < -120 || sp.x > cw + 120 || sp.y < -50 || sp.y > ch + 50) continue;
     if (sundayMode) {
+      const cfg = getSessionsConfig()[selectedSession];
       ctx.font = mob ? "bold 9px Galmuri11, sans-serif" : "bold 11px Galmuri11, sans-serif";
-      ctx.fillStyle = "#7dd3fc"; ctx.fillText("🌙 일요일 소등", sp.x, sp.y - (mob ? 3 : 4));
+      ctx.fillStyle = "#7dd3fc"; ctx.fillText(`🌙 ${(cfg && cfg.name) || "일요일"} 소등`, sp.x, sp.y - (mob ? 3 : 4));
       ctx.font = mob ? "bold 9px Galmuri11, sans-serif" : "bold 11px Galmuri11, sans-serif";
       ctx.fillStyle = "#86efac"; ctx.fillText("🧹 로봇 대청소 중", sp.x, sp.y + (mob ? 9 : 11));
     } else if (academyPhase === "test") {
@@ -3052,31 +3079,48 @@ function closeDrawer() {
 function openTimetableDrawer() {
   selectedAgentId = null;
   drawerMode = "timetable";
+  const sessionsMap = getSessionsConfig();
+  const dayOrder = ["mon", "tue", "wed", "thu", "fri", "sat_am", "sat_pm", "sun"];
+  const getCellHtml = (dKey, rKey) => {
+    const sc = sessionsMap[dKey];
+    if (sc.isClosed) return `<td class="tt-closed">휴원</td>`;
+    const cls = sc.classes.find(c => c.room === rKey);
+    if (cls) {
+      const clsMap = { "중3A": "tt-c1", "고2A": "tt-c2", "고1A": "tt-c3a", "중3B": "tt-c3b" };
+      const css = clsMap[cls.group] || "tt-c3a";
+      return `<td class="${css}">${cls.group}</td>`;
+    }
+    if (sc.studyRooms.includes(rKey)) return `<td class="tt-self">자습</td>`;
+    return `<td>-</td>`;
+  };
+
   document.getElementById("drawerTitle").textContent = "📅 예들수학 강의실·자습실 시간표";
-  document.getElementById("drawerMeta").innerHTML = `일요일은 휴원(소등 + 모 청소부대 가동)이며, <b>전원 등원</b>을 누르면 불이 켜집니다.`;
+  document.getElementById("drawerMeta").innerHTML = `휴원 요일은 소등 + 모 청소부대가 가동되며, <b>전원 등원</b>을 누르면 불이 켜집니다.`;
   document.getElementById("drawerQuote").innerHTML = `
-    <table class="tt-table">
-      <thead><tr><th>구분</th><th>월·수</th><th>화·목</th><th>금</th><th>토(오전)</th><th>토(오후)</th></tr></thead>
-      <tbody>
-        <tr><td>1관</td><td class="tt-c1">중3A<br>(ES·GY·JH)</td><td class="tt-self">자습실</td><td class="tt-self">자습실</td><td class="tt-c1">중3A<br>(ES·GY·JH)</td><td class="tt-self">자습실</td></tr>
-        <tr><td>2관</td><td class="tt-self">자습실<br>(고2 고정)</td><td class="tt-c2">고2A<br>(SJ·ED·YS)</td><td class="tt-self">자습실<br>(고2 고정)</td><td class="tt-c2">고2A<br>(SJ·ED·YS)</td><td class="tt-self">자습실<br>(고2 고정)</td></tr>
-        <tr><td>3관</td><td class="tt-c3a">고1A<br>(DY·SI·SY)</td><td class="tt-c3b">중3B<br>(GJ·HJ·JY·TM)</td><td class="tt-c3a">고1A<br>(DY·SI·SY)</td><td class="tt-self">자습실</td><td class="tt-c3b">중3B<br>(GJ·HJ·JY)</td></tr>
-      </tbody>
-    </table>
+    <div style="overflow-x:auto;">
+      <table class="tt-table">
+        <thead><tr><th>구분</th>${dayOrder.map(k => `<th>${sessionsMap[k].short}</th>`).join("")}</tr></thead>
+        <tbody>
+          <tr><td>1관</td>${dayOrder.map(k => getCellHtml(k, "room1")).join("")}</tr>
+          <tr><td>2관</td>${dayOrder.map(k => getCellHtml(k, "room2")).join("")}</tr>
+          <tr><td>3관</td>${dayOrder.map(k => getCellHtml(k, "room3")).join("")}</tr>
+        </tbody>
+      </table>
+    </div>
   `;
   document.getElementById("drawerTags").innerHTML = "";
   const actEl = document.getElementById("drawerActions");
   actEl.innerHTML = "";
 
-  ["mon","tue","wed","thu","fri","sat_am","sat_pm","sun"].forEach(sKey => {
+  dayOrder.forEach(sKey => {
     const b = document.createElement("button");
     b.className = "action-btn" + (!allAttendMode && selectedSession === sKey ? " amber" : "");
     b.style.minWidth = "56px";
-    b.textContent = SESSION_CONFIGS[sKey].short;
+    b.textContent = sessionsMap[sKey].short + (sessionsMap[sKey].isClosed ? "(휴)" : "");
     b.onclick = () => {
       allAttendMode = false;
       applySessionSchedule(sKey, true);
-      if (sKey !== "sun" && academyPhase === "qna") startQnaMode();
+      if (!sessionsMap[sKey].isClosed && academyPhase === "qna") startQnaMode();
       openTimetableDrawer();
     };
     actEl.appendChild(b);
@@ -3091,7 +3135,7 @@ function openTimetableDrawer() {
   bAll.textContent = "👥 전원 등원";
   bAll.onclick = () => { allAttendMode = !allAttendMode; applySessionSchedule(selectedSession, true); openTimetableDrawer(); };
 
-  if (!isSundayDarkClean() && agents.some(a => a.role === "student" && !a.present)) {
+  if (!isSundayDarkClean() && agents.some(a => a.role === "student" && !a.present && !a.absent)) {
     const bComeback = document.createElement("button");
     bComeback.className = "action-btn"; bComeback.textContent = "🎒 결석·하원생 소환";
     bComeback.onclick = () => { reviveAwayStudents(); openTimetableDrawer(); };
@@ -3139,7 +3183,7 @@ function openAgentDrawer(a) {
   tagsEl.innerHTML = "";
   const roomNames = { room1: "1강의실", room2: "2강의실", room3: "3강의실", dir: "전 강의실", lobby: "방문자", ghost: "자율 유영" };
   const vestLabelMap = { "#2563eb": "🔵 파란 패딩조끼", "#dc2626": "🔴 빨간 패딩조끼", "#16a34a": "🟢 녹색 패딩조끼" };
-  const vestTag = a.role === "director" ? (vestLabelMap[a.vestColor] || "🔵 파란 패딩조끼") : null;
+  const vestTag = a.role === "director" ? (vestLabelMap[a.vestColor] || `🧥 패딩조끼 (${a.vestColor})`) : null;
   const snackTag = a.snack && SNACK_META[a.snack] ? `🍫 ${SNACK_META[a.snack].label}` : null;
   const clinicTag = a.clinicPaper ? `📄 진행중: ${a.clinicPaper}${a.clinicStatus === "late" ? "(지각!)" : ""}` : null;
   const robotModeLabels = { walle: "🤖 월E(배부·친절)", eve: "🛸 이브(수거·신속)", mo: isSundayDarkClean() ? "🚨 모(일요일 청소 대장)" : "🚨 모(지각독촉·화남)", report: "📋 원장님 보고중" };
@@ -3180,7 +3224,7 @@ function openAgentDrawer(a) {
         "#dc2626": "빨간 패딩조끼로 갈아입었지!",
         "#16a34a": "녹색 패딩조끼로 갈아입었지!"
       };
-      triggerBubble(a, vestMsgMap[a.vestColor] || "패딩조끼로 갈아입었지!", 4.5, true);
+      triggerBubble(a, vestMsgMap[a.vestColor] || `새 패딩조끼(${a.vestColor})로 갈아입었지!`, 4.5, true);
       openAgentDrawer(a);
     };
     actEl.append(bAskAll, bJoke, bBell, bVest);
@@ -3250,14 +3294,14 @@ function openChalkboardDrawer(roomKey) {
   const occ = agents.find(a => a.id === cb.occupant);
   document.getElementById("drawerTitle").textContent = `🟩 ${names[roomKey]}${getRoomTag(roomKey)}`;
   document.getElementById("drawerMeta").innerHTML = isSundayDarkClean()
-    ? `일요일 휴원 중입니다. 불 꺼진 학원에서 모와 청소로봇들이 대청소 중이에요!`
+    ? `휴원 중입니다. 불 꺼진 학원에서 모와 청소로봇들이 대청소 중이에요!`
     : academyPhase === "test"
       ? `현재 <b>1시간 시험(${formatCountdown(phaseVirtualSec)})</b> 진행 중!`
       : academyPhase === "lecture" && roomKey === getCurrentLectureRoom()
         ? `원장님 <b>울버린 4색 분필 수업(${formatCountdown(phaseVirtualSec)})</b> 진행 중!`
         : occ ? `현재 풀이 중: <b>${occ.name}</b>` : `${currentStudyRooms.includes(roomKey) ? "자습실 운영 중! " : ""}학생을 칠판에 세울 수 있어요.`;
   document.getElementById("drawerQuote").textContent = isSundayDarkClean()
-    ? "삐용삐용~ 월요일 수업을 위해 깔끔하게 청소해 두겠습니다! 🧹"
+    ? "삐용삐용~ 다음 수업을 위해 깔끔하게 청소해 두겠습니다! 🧹"
     : `판서 내용: ${cb.lines.join("  |  ")}`;
   document.getElementById("drawerTags").innerHTML = "";
   const actEl = document.getElementById("drawerActions"); actEl.innerHTML = "";
