@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-14",
   "academyName": "예들수학",
   "directorQuestions": [
     "자, 잠깐! 여기서 왜 이 그래프가 나오지?",
@@ -56,17 +56,14 @@
         {
           "room": "room3",
           "group": "고1A"
-        },
-        {
-          "room": "room2",
-          "group": "고2A",
-          "excludeIds": [
-            "stu_05"
-          ]
         }
       ],
-      "studyRooms": [],
-      "fixedSelf": {}
+      "studyRooms": [
+        "room2"
+      ],
+      "fixedSelf": {
+        "stu_05": "room2"
+      }
     },
     "tue": {
       "name": "화요일",
@@ -75,11 +72,18 @@
       "classes": [
         {
           "room": "room2",
-          "group": "고2A"
+          "group": "고2A",
+          "excludeIds": [
+            "stu_04",
+            "stu_06"
+          ]
         },
         {
           "room": "room3",
-          "group": "중3B"
+          "group": "중3B",
+          "excludeIds": [
+            "stu_13"
+          ]
         }
       ],
       "studyRooms": [
@@ -224,12 +228,15 @@
         "왜?",
         "맞춘 문제는 풀이를 꼭 읽으세요!",
         "연습장~",
+        "쏘리 떠리 라따따따",
+        "시험지! 잘 보기!",
         "왜 반지름이 금기어야?",
         "계수의 총합이 10이래, 그게 왜 10제곱이랑 연결돼?",
         "저 교점이 2는 맞아?",
         "왜 틀렸냐 하면 그래프를 안 그려 봐서",
         "분모가 0일 순 없단다",
-        "창조수학이라고 하지 이런 거"
+        "창조수학이라고 하지 이런 거",
+        "무지성 풀이하는 거잖아"
       ]
     },
     {
@@ -238,7 +245,7 @@
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
-      "startDate": "2026-05-04",
+      "startDate": "2024-10-11",
       "room": "room3",
       "deskIndex": 2,
       "classGroup": "고1A",
@@ -252,17 +259,19 @@
       },
       "focusAura": "dual",
       "subject": "2학기 기말(공수2) 내신대비",
-      "habit": "문항 조건 오류와 출제 허점을 날카롭게 찾아내며 대칭성, 표 작성, 조합, 객관식 ",
+      "habit": "문항 조건 오류와 출제 허점을 날카롭게 찾아내며 대칭성, 표 작성, 조합, 역함수 ",
       "boardFormula": [
         "2학기 기말(공수2) 내신",
         "핵심 개념 정리"
       ],
       "askReply": "쌤~ 대칭성 쓰면 교점이 바로 나오거든요!",
       "quotes": [
+        "앗 문제를 잘못 읽었어요!",
         "선생님 제가요~",
         "귀찮아서...",
         "진짜 이상해요",
-        "저는 이런 문제를 못 풀어요... 와 그렇게 내면 진짜 기분 나쁠 거 같아요"
+        "저는 이런 문제를 못 풀어요... 와 그렇게 내면 진짜 기분 나쁠 거 같아요",
+        "SI가..."
       ]
     },
     {
@@ -271,7 +280,7 @@
       "gender": "F",
       "role": "student",
       "hairStyle": "f_bob",
-      "startDate": "2026-10-08",
+      "startDate": "2025-11-07",
       "room": "room3",
       "deskIndex": 4,
       "classGroup": "고1A",
@@ -284,13 +293,14 @@
         "acc": "#f43f5e"
       },
       "subject": "2학기 기말(공수2) 내신대비",
-      "habit": "좌표를 대입하거나 공식을 쓰기 전에 지레짐작하거나, 판별식(D≤0 vs D≥0) 부",
+      "habit": "좌표를 대입하거나 공식을 쓰기 전에 지레짐작하거나, 나눗셈 피제수/제수(`1÷7` ",
       "boardFormula": [
         "2학기 기말(공수2) 내신",
         "핵심 개념 정리"
       ],
       "askReply": "쌤~ 다 까먹었어요 ㅠㅠ 점근선 y=4 맞죠?!",
       "quotes": [
+        "저 이제 유리함수 잘 그려요~",
         "대박이네!",
         "어려운데요~",
         "쌤~",
@@ -299,7 +309,8 @@
         "속도가 좀 붙었네",
         "아 너무 풀기가 싫어요",
         "a에 마2 넣으면 b 범위를 어떻게 구해요?",
-        "수직선에 i가 있어요"
+        "수직선에 i가 있어요",
+        "아 이렇게 단순한 거 완전 쉬워"
       ]
     },
     {
@@ -308,7 +319,7 @@
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
-      "startDate": "2026-07-15",
+      "startDate": "2026-03-04",
       "room": "room3",
       "deskIndex": 0,
       "classGroup": "고1A",
@@ -329,6 +340,7 @@
       ],
       "askReply": "선생님, 제가 푼 순서대로 먼저 설명드려도 될까요?",
       "quotes": [
+        "제 목소리가 그렇게 큰 가요??",
         "이해가 잘 안 가요",
         "뭘 해야 될지 모르겠어요",
         "항상 얘랑 얘랑 같을 때예요?"
@@ -340,7 +352,7 @@
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
-      "startDate": "2026-08-28",
+      "startDate": "2025-08-28",
       "room": "room1",
       "deskIndex": 1,
       "classGroup": "중3A",
@@ -358,14 +370,14 @@
         "공수1 복습, 공수2 진도",
         "핵심 개념 정리"
       ],
-      "askReply": "(1-m)으로 나눠서 최고차항 계수 1 맞추면 돼요!",
       "quotes": [
         "공수1 복습, 공수2 진도 핵심 정리하는 중!",
         "쌤~ 오늘 목표 문제집 끝까지 풀게요!",
         "예?",
         "선생님, 저...",
         "선생님, 저 푸는 방법 다 알게 됐어요"
-      ]
+      ],
+      "askReply": "PA×PB는 PC×PD랑 똑같다"
     },
     {
       "id": "stu_02",
@@ -373,7 +385,7 @@
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
-      "startDate": "2026-08-10",
+      "startDate": "2026-03-25",
       "room": "room1",
       "deskIndex": 4,
       "classGroup": "중3A",
@@ -386,13 +398,14 @@
         "acc": "#fde047"
       },
       "subject": "공수1 복습, 공수2 진도",
-      "habit": "공수1, 공수2, 중3 모의고사를 폭넓게 풀며 적극적이나, 좌표 넓이 문항에서 배운",
+      "habit": "공수1, 공수2, 중3 모의고사를 폭넓게 풀며 적극적이나, 좌표 넓이 신발끈 공식,",
       "boardFormula": [
         "공수1 복습, 공수2 진도",
         "핵심 개념 정리"
       ],
       "askReply": "에?! t가 고정값이 아니라 변하는 거였어요?!",
       "quotes": [
+        "금요일에 나오겠습니다~",
         "에?!",
         "네?",
         "아, 이렇게요?",
@@ -400,7 +413,9 @@
         "아뇨",
         "이 직선의 기울기가 -3/4이거든요",
         "식 대입해 보니까 4가 나왔는데...",
-        "60으로 나누면 안 나눠져요"
+        "60으로 나누면 안 나눠져요",
+        "이유를 모르겠어요",
+        "어떻게 되면..."
       ]
     },
     {
@@ -422,13 +437,14 @@
         "acc": "#fef08a"
       },
       "subject": "공수1 복습, 공수2 복습",
-      "habit": "다항식 나눗셈 기본 틀은 잡혀가나, 과학과 수학 모두 이해보다 암기 위주로 푸는 경",
+      "habit": "다항식 나눗셈 기본 틀(3차 나눗셈 시 2차 제수로 묶어 `a(x-1)²+2x-1`",
       "boardFormula": [
         "공수1 복습, 공수2 복습",
         "핵심 개념 정리"
       ],
       "askReply": "아! 숫자 직접 넣어보니까 항등식 이해돼요!",
       "quotes": [
+        "초록색 조끼가 없어졌어요?",
         "이해를 못 했어요",
         "어떻게 해야 될지...",
         "어떻게 구하나요?",
@@ -441,7 +457,7 @@
       "gender": "M",
       "role": "student",
       "hairStyle": "m_short",
-      "startDate": "2026-04-01",
+      "startDate": "2026-05-07",
       "room": "room3",
       "deskIndex": 5,
       "classGroup": "중3B",
@@ -478,7 +494,7 @@
       "gender": "M",
       "role": "student",
       "hairStyle": "m_short",
-      "startDate": "2026-06-12",
+      "startDate": "2026-08-11",
       "room": "room3",
       "deskIndex": 8,
       "classGroup": "중3B",
@@ -497,6 +513,7 @@
         "핵심 개념 정리"
       ],
       "askReply": "쌤~ 실수 찾았어요! 조건 하나만 더 보면 돼요!",
+      "absent": true,
       "quotes": [
         "말이 안되는데...",
         "잘 안 나와요",
@@ -510,7 +527,7 @@
       "gender": "M",
       "role": "student",
       "hairStyle": "m_part",
-      "startDate": "2026-09-14",
+      "startDate": "2026-09-08",
       "room": "room3",
       "deskIndex": 1,
       "classGroup": "중3B",
@@ -543,7 +560,7 @@
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
-      "startDate": "2026-10-01",
+      "startDate": "2026-11-21",
       "room": "room3",
       "deskIndex": 2,
       "classGroup": "중3B",
@@ -577,7 +594,7 @@
       "gender": "F",
       "role": "student",
       "hairStyle": "f_bob",
-      "startDate": "2025-10-20",
+      "startDate": "2024-09-02",
       "room": "room2",
       "deskIndex": 1,
       "classGroup": "고2A",
@@ -591,19 +608,24 @@
       },
       "focusAura": "dual",
       "subject": "2학기 기말(미적분1) 내신대비",
-      "habit": "계산 감각과 조건 해석이 빠른 상위권이나, 극대 극소 차 공식과 1/6 넓이 공식 ",
+      "habit": "계산 감각과 조건 해석이 빠른 상위권이나, 도함수 꼭짓점(h=6)과 원함수 극댓값(",
       "boardFormula": [
         "2학기 기말(미적분1) 내",
         "핵심 개념 정리"
       ],
       "askReply": "선생님! 변곡점에서 접선 기울기 최소 맞죠 ㅋㅋ",
+      "absent": true,
       "quotes": [
         "일대일대! 응?",
+        "KPOP 자판기! 하지만 호불호는 있죠!",
         "선생님!",
         "우와, 헐~",
         "아 진짜!",
         "~그거 뭐 있지 않았어요?",
-        "SJ야↔HJ야"
+        "변곡점으로 바꿔, 지금 극소 찍었거든요",
+        "왜 18t²이지?",
+        "그냥 하면 안 돼요?",
+        "근데 그 변화율은 뭐예요?"
       ]
     },
     {
@@ -612,7 +634,7 @@
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
-      "startDate": "2026-03-03",
+      "startDate": "2026-10-15",
       "room": "room2",
       "deskIndex": 5,
       "classGroup": "고2A",
@@ -624,7 +646,6 @@
         "skin": "#fad9c1",
         "acc": "#fed7aa"
       },
-      "hasCold": true,
       "subject": "2학기 기말(미적분1) 내신대비",
       "habit": "겨울방학 공식 프린트를 잘 보관하고 있을 만큼 자료 관리는 성실하나, 미분불가능한 ",
       "boardFormula": [
@@ -632,9 +653,13 @@
         "핵심 개념 정리"
       ],
       "askReply": "선생님~ 첨점도 좌우 부호가 바뀌면 극값 될 수 있죠!",
+      "absent": true,
       "quotes": [
+        "햄버거 젤리 최고!",
         "첨점은 극값이 아닌데요?",
-        "적분상수가 다를 수도 있는데..."
+        "적분상수가 다를 수도 있는데...",
+        "저는 그냥 t 범위 구해서 계산을 해서 했었거든요",
+        "조용한 미적분1 질문=YS"
       ]
     },
     {
@@ -643,7 +668,7 @@
       "gender": "F",
       "role": "student",
       "hairStyle": "f_long",
-      "startDate": "2025-12-05",
+      "startDate": "2024-05-18",
       "room": "room2",
       "deskIndex": 4,
       "classGroup": "고2A",
@@ -663,7 +688,7 @@
         "핵심 개념 정리"
       ],
       "askReply": "잠깐만요 쌤! t가 접점이 아니라 y절편이잖아요!",
-      "absent": true,
+      "absent": false,
       "quotes": [
         "예들~",
         "뭐야?",
@@ -674,8 +699,8 @@
     },
     {
       "id": "ghost_02",
-      "name": "HG",
-      "gender": "F",
+      "name": "SM",
+      "gender": "M",
       "role": "ghost",
       "hairStyle": "ghost",
       "startDate": "2025-07-10",
@@ -689,6 +714,7 @@
       "subject": "공수1 복습 유령",
       "habit": "칠판 앞에서 후배들 풀이 구경",
       "quotes": [
+        "안녕히 갈지 안 갈지는 모르겠네요...",
         "어? 누가 칠판에 나보다 잘 푸네~ 👻",
         "예들수학에 뼈 묻으면 성불할 수 있을까 🦴"
       ]
