@@ -234,6 +234,17 @@
 const DEFAULT_ACADEMY_DATA = {
   updatedAt: "2026-12-09",
   academyName: "예들수학",
+  treasures: [
+    {
+      id: "tr_raph",
+      title: "1강의실 쌤책상 몰래 낙서",
+      x: 157,
+      y: 69,
+      hintColor: "#fef08a",
+      text: "저는 몰라도 RAPH는 학원에 뼈를 묻을 겁니다... - 학생 중 누군가(?)",
+      note: "원장님이 하도 그래프(GRAPH)를 그리라고 해서 G를 빼고 부르던 애칭 'RAPH'"
+    }
+  ],
   characters: [
     {
       id: "director", name: "원장님", gender: "M", role: "director", hairStyle: "m_short",
@@ -1007,10 +1018,15 @@ let showRobot = true;
 let showLabels = true;
 let selectedAgentId = null;
 let drawerMode = null;
+let discoveredTreasureIds = new Set();
 
 let selectedSession = getInitialSessionKey();
 let allAttendMode = false;
 let br31Override = false;
+
+function getTreasures() {
+  return Array.isArray(academyData.treasures) ? academyData.treasures : DEFAULT_ACADEMY_DATA.treasures;
+}
 
 function getSessionsConfig() {
   const src = academyData && academyData.sessions && typeof academyData.sessions === "object"
@@ -1098,7 +1114,6 @@ function panToRoom(key) {
 function clearChalkboards() {
   for (const cb of Object.values(CHALKBOARDS)) cb.occupant = null;
 }
-
 function applySessionSchedule(sessionKey, animateArrival = true) {
   selectedSession = sessionKey;
   bgDirty = true;
@@ -2105,7 +2120,6 @@ function updateCleanerIdle(a) {
     a.path = findPath(a.x, a.y, pick.x + (Math.random()-0.5)*14, pick.y + (Math.random()-0.5)*10, a);
   }
 }
-
 function updateSimulation(dt) {
   const sDt = dt * simSpeed;
   const sundayMode = isSundayDarkClean();
@@ -2728,6 +2742,12 @@ function bakeStaticWorld() {
   };
   drawShelf(444, 294, 16, 114); drawShelf(460, 392, 188, 16);
 
+  for (const t of getTreasures()) {
+    const col = t.hintColor || "#fef08a";
+    pxRect(t.x, t.y, 2, 1, col);
+    pxRect(t.x - 1, t.y + 1, 2, 1, "rgba(24, 18, 14, 0.72)");
+  }
+
   bgCtx.drawImage(pixCanvas, 0, 0);
   bgDirty = false;
 }
@@ -3315,6 +3335,49 @@ function openChalkboardDrawer(roomKey) {
   document.getElementById("infoDrawer").classList.add("open");
 }
 
+function getTreasureAreaLabel(x, y) {
+  if (x <= 218 && y <= 206) return "제1강의실";
+  if (x <= 436 && y <= 206) return "제2강의실";
+  if (x >= 442 && y <= 238) return "제3강의실";
+  if (x <= 436 && y <= 244) return "복도";
+  if (x <= 436) return "로비";
+  return "원장실";
+}
+
+function openTreasureDrawer(t) {
+  selectedAgentId = null;
+  drawerMode = "treasure";
+  discoveredTreasureIds.add(t.id);
+  const total = getTreasures().length;
+  const area = getTreasureAreaLabel(t.x, t.y);
+  document.getElementById("drawerTitle").textContent = `🔍 ${t.title || "숨은 낙서 발견!"}`;
+  const metaEl = document.getElementById("drawerMeta");
+  metaEl.innerHTML = `발견 위치: <b>${area}</b> (${t.x}, ${t.y}) · 발견 기록: <b>${discoveredTreasureIds.size} / ${total}</b>`;
+  if (t.note) {
+    const br = document.createElement("br");
+    const spNote = document.createElement("span");
+    spNote.textContent = `💡 비하인드: ${t.note}`;
+    metaEl.append(br, spNote);
+  }
+  document.getElementById("drawerQuote").textContent = `"${t.text || ""}"`;
+  const tagsEl = document.getElementById("drawerTags");
+  tagsEl.innerHTML = "";
+  ["🗝️ 보물찾기 성공!", area, t.text && t.text.includes("RAPH") ? "📈 GRAPH - G = RAPH" : null]
+    .filter(Boolean)
+    .forEach(lbl => {
+      const sp = document.createElement("span");
+      sp.className = "tag"; sp.textContent = lbl; tagsEl.appendChild(sp);
+    });
+  const actEl = document.getElementById("drawerActions");
+  actEl.innerHTML = "";
+  const bClose = document.createElement("button");
+  bClose.className = "action-btn amber";
+  bClose.textContent = "🤫 모른 척 다시 숨겨두기";
+  bClose.onclick = closeDrawer;
+  actEl.appendChild(bClose);
+  document.getElementById("infoDrawer").classList.add("open");
+}
+
 const activePointers = new Map();
 let dragging = false, moved = false, dragStart = { x: 0, y: 0 }, camStart = { x: 0, y: 0 };
 let pinchStartDist = 0, pinchStartZoom = zoomScale;
@@ -3371,6 +3434,24 @@ function handlePointerEnd(e) {
       if (d < minD) { minD = d; hit = a; }
     }
     if (hit) { triggerBubble(hit, hit.quotes[Math.floor(Math.random() * hit.quotes.length)], 5.2, true); openAgentDrawer(hit); return; }
+    const trHitRadius = e.pointerType === "touch" ? 13 : 9;
+    let hitTr = null, minTrD = trHitRadius;
+    for (const t of getTreasures()) {
+      const d = Math.hypot(t.x - w.x, t.y - w.y);
+      if (d < minTrD) { minTrD = d; hitTr = t; }
+    }
+    if (hitTr) {
+      addFloatingEffect(hitTr.x, hitTr.y - 12, "🔍 숨은 낙서 발견!", "#fde047");
+      for (let i = 0; i < 6; i++) {
+        particles.push({
+          x: hitTr.x + (Math.random() - 0.5) * 8, y: hitTr.y + (Math.random() - 0.5) * 6,
+          vx: (Math.random() - 0.5) * 18, vy: -10 - Math.random() * 10,
+          life: 0.9, color: hitTr.hintColor || "#fef08a"
+        });
+      }
+      openTreasureDrawer(hitTr);
+      return;
+    }
     for (const [rKey, cb] of Object.entries(CHALKBOARDS)) {
       if (w.x >= cb.x && w.x <= cb.x + cb.w && w.y >= cb.y && w.y <= cb.y + cb.h + 10) { openChalkboardDrawer(rKey); return; }
     }
@@ -3467,6 +3548,7 @@ async function boot() {
     if (res.ok) academyData = await res.json();
   } catch (_) {}
   if (!Array.isArray(academyData.characters)) academyData.characters = [...DEFAULT_ACADEMY_DATA.characters];
+  if (!Array.isArray(academyData.treasures)) academyData.treasures = JSON.parse(JSON.stringify(DEFAULT_ACADEMY_DATA.treasures));
   if (!academyData.characters.some(c => c.role === "robot" || c.id === "robot_01")) {
     const defRobot = DEFAULT_ACADEMY_DATA.characters.find(c => c.role === "robot");
     if (defRobot) academyData.characters.push(JSON.parse(JSON.stringify(defRobot)));
