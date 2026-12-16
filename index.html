@@ -3006,6 +3006,7 @@ function drawPixelCharactersOnBuffer() {
       : isEveHover
         ? Math.round(Math.sin(performance.now() / 140) * 2 - 1)
         : isWalking ? Math.round(Math.abs(Math.sin(a.animFrame * 2)) * -2) : (isGhost ? Math.round(Math.sin(a.ghostPhase) * 2) : 0);
+    if (isOwl) a._renderBob = bob;
     const px = Math.round(a.x), py = Math.round(a.y + bob - (a.ascendOffset || 0));
 
     let poseKey = "front";
@@ -3205,7 +3206,8 @@ function drawCrispScreenOverlays(cw, ch, scale) {
     return ay - by;
   });
   for (const a of visible) {
-    const sp = worldToScreen(a.x, a.y - (a.ascendOffset || 0), cw, ch, scale);
+    const yBob = a.role === "owl" ? (a._renderBob || 0) : 0;
+    const sp = worldToScreen(a.x, a.y + yBob - (a.ascendOffset || 0), cw, ch, scale);
     if (sp.x < -100 || sp.x > cw + 100 || sp.y < -100 || sp.y > ch + 100) continue;
 
     if (selectedAgentId === a.id) {
@@ -3215,12 +3217,17 @@ function drawCrispScreenOverlays(cw, ch, scale) {
     const tagText = `${a.badge.icon} ${a.name}${a.isSelfStudy ? "(자습)" : ""}`;
     ctx.font = mob ? "bold 10px Galmuri11, sans-serif" : "bold 11px Galmuri11, sans-serif";
     const tw = ctx.measureText(tagText).width + (mob ? 8 : 12);
-    const ny = sp.y + Math.round(5 * scale) + 1, nh = mob ? 15 : 18;
+    const ny = a.role === "owl"
+      ? (sp.y - Math.round((a.carryingLetter ? 2 : 5) * scale) + 3)
+      : (sp.y + Math.round(5 * scale) + 1);
+    const nh = mob ? 15 : 18;
     ctx.fillStyle = "rgba(22, 19, 16, 0.92)"; ctx.fillRect(sp.x - tw/2, ny, tw, nh);
     ctx.strokeStyle = a.badge.color; ctx.lineWidth = 1; ctx.strokeRect(sp.x - tw/2, ny, tw, nh);
     ctx.fillStyle = a.badge.color; ctx.fillText(tagText, sp.x, ny + (mob ? 11 : 13));
 
-    const ty = sp.y - Math.round(18 * scale) - (mob ? 16 : 18);
+    const ty = a.role === "owl"
+      ? (sp.y - Math.round(18 * scale) - (mob ? 18 : 21))
+      : (sp.y - Math.round(18 * scale) - (mob ? 16 : 18));
     if (a.role === "student" && (a.state === "studying" || a.state === "board_work" || a.state === "break_phone" || academyPhase === "break")) {
       let txt = formatSec(a.studySeconds), bg = "rgba(28, 24, 20, 0.92)", bd = a.focusAura ? "#f59e0b" : "#78695a", tc = "#ffcf6e", isTimer = true;
       if (a.raisingHand) { txt = "🙋 질문!"; bg = "#9a3412"; bd = "#fdba74"; tc = "#fff7ed"; isTimer = false; }
@@ -3286,13 +3293,14 @@ function drawCrispScreenOverlays(cw, ch, scale) {
 
   for (const a of visible) {
     if (!a.bubble || a.bubbleTimer <= 0) continue;
-    const sp = worldToScreen(a.x, a.y - (a.ascendOffset || 0), cw, ch, scale);
+    const yBob = a.role === "owl" ? (a._renderBob || 0) : 0;
+    const sp = worldToScreen(a.x, a.y + yBob - (a.ascendOffset || 0), cw, ch, scale);
     if (sp.x < -120 || sp.x > cw + 120 || sp.y < -120 || sp.y > ch + 120) continue;
     ctx.font = mob ? "10px Galmuri11, sans-serif" : "12px Galmuri11, sans-serif";
     const tw = Math.min(mob ? 190 : 250, ctx.measureText(a.bubble).width);
     const bw = tw + 14, bh = mob ? 20 : 24;
     const bx = Math.max(6, Math.min(cw - bw - 6, sp.x - bw / 2));
-    const by = Math.max(6, sp.y - Math.round(18 * scale) - (mob ? 40 : 46));
+    const by = Math.max(6, sp.y - Math.round(18 * scale) - (a.role === "owl" ? (mob ? 44 : 50) : (mob ? 40 : 46)));
     const isMo = a.role === "robot" && a.robotMode === "mo";
     ctx.fillStyle = isMo ? "#fee2e2" : a.role === "owl" ? "#fffbeb" : a.role === "cleaner" ? "#ecfdf5" : a.role === "robot" ? "#e0f2fe" : a.role === "ghost" ? "rgba(207, 250, 254, 0.96)" : a.role === "director" ? "#fef9c3" : a.role === "graduate" ? "#fef3c7" : "#fffdf7";
     ctx.fillRect(bx, by, bw, bh);
