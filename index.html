@@ -137,6 +137,37 @@
     .tt-c3b { background: rgba(100, 116, 139, 0.35); color: #e2e8f0; }
     .tt-self { background: rgba(14, 116, 144, 0.35); color: #a5f3fc; }
     .tt-closed { background: rgba(30, 41, 59, 0.7); color: #94a3b8; }
+    .letter-card {
+      position: relative; background: #f8f5ef; color: #27272a; border: 2px solid #cbd5e1;
+      border-radius: 6px; padding: 9px 10px; box-shadow: inset 0 0 0 1px #e2e8f0;
+    }
+    .letter-env-head {
+      display: flex; align-items: center; justify-content: space-between;
+      border-left: 4px solid #b91c1c; padding-left: 7px; margin-bottom: 7px;
+    }
+    .letter-logo { font-size: 11.5px; font-weight: bold; color: #18181b; }
+    .letter-month { font-size: 10px; color: #52525b; font-weight: bold; }
+    .letter-section-title { font-size: 10px; font-weight: bold; color: #991b1b; margin: 5px 0 3px; }
+    .letter-blur-line {
+      height: 7px; border-radius: 3px; background: repeating-linear-gradient(90deg, #a1a1aa 0 12px, transparent 12px 16px);
+      margin-bottom: 4px; opacity: 0.75;
+    }
+    .letter-log-mimic {
+      font-size: 10px; color: #3f3f46; background: #efeae0; border-radius: 4px;
+      padding: 4px 6px; margin-bottom: 4px; line-height: 1.4;
+    }
+    .letter-foot {
+      display: flex; align-items: center; justify-content: space-between; margin-top: 6px;
+      font-size: 10px; color: #52525b;
+    }
+    .stamp-good {
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 62px; height: 62px; border-radius: 50%; border: 2.5px dashed #dc2626;
+      background: rgba(254, 226, 226, 0.85); color: #dc2626; font-weight: bold;
+      font-size: 9.5px; line-height: 1.15; transform: rotate(-11deg); cursor: pointer;
+      box-shadow: inset 0 0 0 1.5px rgba(220, 38, 38, 0.45); transition: transform 0.15s;
+    }
+    .stamp-good.pop { transform: rotate(-8deg) scale(1.16); }
 
     @media (max-width: 759px) {
       .topbar { padding: 6px 8px; gap: 5px; }
@@ -631,7 +662,7 @@ const TEMPLATES = {
     ".KHHHHHHHHHHHHK.",".KHHHHddHHddHHK.",".KHHhhHHHHhhHHK.",".KHHHHHHHHHHHHK.",
     "..KHHHHHHHHHHK..","..KKKCCCCCCKKK..","..KCCcCCCCcCCK..","..KCCCCCCCCCCK..",
     "..KSCCCCCCCCSK..","..KKCCcCCcCCKK..","...KPPPPPPPPK...","...KPPpPPpPPK...",
-    "....KPPKKPPK....","....KPPKKPPK....","....KWWKKWWK....","....KKKKKKKK....",
+    "....KPPKKPPK....","....KPPKKPPK....","....KWWWKWWK....","....KKKKKKKK....",
     "................","................"
   ],
   m_short_front: [
@@ -711,6 +742,30 @@ const TEMPLATES = {
     "..KTTT....TTTK..","..KKKK....KKKK..","................","................",
     "................","................","................","................",
     "................","................"
+  ],
+  owl_fly1: [
+    "................",".KK..........KK.",".KWWK.KKKK.KWWK.",".KWWWKWWWWKWWWK.",
+    ".KwWWKYEWEYWWwK.","..KwWKWWOWKWwK..","..KKwWWWWWWwKK..","....KWWWWWWK....",
+    "....KWwWWwWK....","....KWWWWWWK....",".....KwwwwK.....",".....KY..YK.....",
+    "....pPPPPPPp....","....pPRPPPPp....","....pPPPPPPp....","....pppppppp....",
+    "................","................","................","................",
+    "................","................"
+  ],
+  owl_fly2: [
+    "................",".....KKKKKK.....","....KWWWWWWK....","....KYEWWEYK....",
+    "....KWWOWWWK....","..KKKWWWWWWKKK..",".KWWKWWWWWWKWWK.",".KwWKWWWWWWKWwK.",
+    ".KwWKWWwwWWKWwK.",".KKK.KwwwwK.KKK.",".....KY..YK.....","....pPPPPPPp....",
+    "....pPRPPPPp....","....pPPPPPPp....","....pppppppp....","................",
+    "................","................","................","................",
+    "................","................"
+  ],
+  owl_perch: [
+    "................",".....KKKKKK.....","....KWWWWWWK....","....KYEWWEYK....",
+    "....KWWOWWWK....","....KWWWWWWK....","...KWWwWWwWWK...","...KWwWWWWwWK...",
+    "...KWwWWWWwWK...","...KKWWWWWWKK...","....KKwwwwKK....",".....KY..YK.....",
+    ".....KK..KK.....","................","................","................",
+    "................","................","................","................",
+    "................","................"
   ]
 };
 
@@ -732,6 +787,26 @@ function getCharacterSprite(char, poseKey) {
   const off = document.createElement("canvas");
   off.width = 16; off.height = 22;
   const octx = off.getContext("2d");
+
+  if (char.role === "owl") {
+    const hideLetter = poseKey.endsWith("_empty");
+    const basePose = poseKey.replace(/_empty$/, "");
+    const oGrid = TEMPLATES[basePose] || TEMPLATES.owl_perch;
+    const pal = {
+      K: "#1c1917", W: "#f8fafc", w: "#cbd5e1",
+      Y: "#facc15", E: "#0f172a", O: "#f97316",
+      P: "#fffdf7", R: "#dc2626", p: "#334155"
+    };
+    for (let y = 0; y < oGrid.length; y++) {
+      for (let x = 0; x < oGrid[y].length; x++) {
+        const ch = oGrid[y][x];
+        if (hideLetter && (ch === "P" || ch === "R" || ch === "p")) continue;
+        if (ch !== "." && pal[ch]) { octx.fillStyle = pal[ch]; octx.fillRect(x, y, 1, 1); }
+      }
+    }
+    SPRITE_CACHE.set(key, off);
+    return off;
+  }
 
   if (char.role === "robot" || char.role === "cleaner") {
     const rGrid = TEMPLATES[poseKey] || TEMPLATES.robot_walle;
@@ -844,7 +919,6 @@ function getCharacterSprite(char, poseKey) {
   SPRITE_CACHE.set(key, off);
   return off;
 }
-
 const WORLD_W = 660;
 const WORLD_H = 420;
 function isMobileScreen() { return window.innerWidth < 760; }
@@ -918,7 +992,7 @@ for (const k of Object.keys(NAV_NODES)) ADJ[k] = [];
 for (const [a, b] of NAV_EDGES) { ADJ[a].push(b); ADJ[b].push(a); }
 
 function isNodeAllowedForAgent(nodeKey, agent) {
-  if (agent.role === "ghost") return true;
+  if (agent.role === "ghost" || agent.role === "owl") return true;
   if ((nodeKey.startsWith("dir_") || nodeKey === "lobby_dir_hall") && agent.role === "student") return false;
   if (agent.role === "student") {
     const r = agent.activeRoom || agent.room;
@@ -970,6 +1044,7 @@ function getGrowthBadge(char, refDateStr) {
   if (char.role === "director") return { icon: "👑", label: "원장님", color: "#ffcf6e" };
   if (char.role === "robot") return { icon: "🤖", label: "AI도우미", color: "#38bdf8" };
   if (char.role === "cleaner") return { icon: "🧹", label: "청소로봇", color: "#4ade80" };
+  if (char.role === "owl") return { icon: "🦉", label: "우편부엉이", color: "#fef08a" };
   if (char.role === "ghost") return { icon: "👻", label: "유령", color: "#a5f3fc" };
   if (char.role === "graduate") return { icon: "🎓", label: "졸업생", color: "#fde047" };
   const days = calcDays(char.startDate, refDateStr);
@@ -1023,6 +1098,34 @@ let discoveredTreasureIds = new Set();
 let selectedSession = getInitialSessionKey();
 let allAttendMode = false;
 let br31Override = false;
+let newsletterOverride = null;
+
+function isNewsletterDay() {
+  if (newsletterOverride !== null) return newsletterOverride;
+  const d = new Date().getDate();
+  return d >= 16 && d <= 18;
+}
+
+const OWL_DEF = {
+  id: "owl_01", name: "부엉이", gender: "F", role: "owl", hairStyle: "owl",
+  startDate: "2026-01-01", room: "lobby",
+  school: "매월 16·17·18일 우편 배달부",
+  subject: "가정통신문 & 수업일지 전달",
+  habit: "안내데스크 위에 얌전히 대기하다 등원 학생에게 봉투를 하나씩 배달 · 참 잘했어요 도장",
+  quotes: [
+    "부엉~ 이달의 가정통신문 배달 왔어요! ✉️",
+    "수업일지랑 참 잘했어요 도장 챙겨 가세요~ 🦉",
+    "16·17·18일은 예들수학 가정통신문 발송일!"
+  ]
+};
+
+const OWL_STUDENT_REACTIONS = [
+  "우와 가정통신문 왔다! 수업일지도 읽어봐야지~ ✉️",
+  "참 잘했어요 도장 받았다!! 기분 좋다 💮",
+  "내 수업일지 보니까 지난번에 푼 거 다 기억나네 ㅋㅋ",
+  "부엉이가 배달해 준 봉투! 집에 잘 가져가야지~ 🦉",
+  "수업일지 다시 읽으니까 개념이 더 잘 정리돼요! ✨"
+];
 
 function getTreasures() {
   return Array.isArray(academyData.treasures) ? academyData.treasures : DEFAULT_ACADEMY_DATA.treasures;
@@ -1114,6 +1217,7 @@ function panToRoom(key) {
 function clearChalkboards() {
   for (const cb of Object.values(CHALKBOARDS)) cb.occupant = null;
 }
+
 function applySessionSchedule(sessionKey, animateArrival = true) {
   selectedSession = sessionKey;
   bgDirty = true;
@@ -1132,7 +1236,9 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
       if (a.role === "student") {
         a.present = false; a.isSelfStudy = false; a.activeRoom = a.room;
         a.state = "away"; a.path = []; a.bubble = null; a.raisingHand = false;
-        a.clinicPaper = null; a.clinicStatus = null; a.snack = null;
+        a.clinicPaper = null; a.clinicStatus = null; a.snack = null; a.hasNewsletter = false;
+      } else if (a.role === "owl") {
+        a.x = 271; a.y = 284; a.owlState = "perched"; a.carryingLetter = false; a.owlTargetId = null; a.bubble = null;
       } else if (a.role === "robot") {
         a.robotMode = "mo"; a.speedBoost = 1.1; a.targetStudentId = null; a.robotQueue = [];
         a.x = NAV_NODES.corr_mid.x; a.y = NAV_NODES.corr_mid.y;
@@ -1188,7 +1294,7 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
 
   agents.forEach(a => {
     if (a.role !== "student") return;
-    a.clinicPaper = null; a.clinicStatus = null; a.clinicDueTimer = 0;
+    a.clinicPaper = null; a.clinicStatus = null; a.clinicDueTimer = 0; a.hasNewsletter = false;
     if (a.absent) {
       a.present = false; a.isSelfStudy = false; a.activeRoom = a.room;
       a.state = "away"; a.path = []; a.bubble = null;
@@ -1239,6 +1345,7 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
 
   agents.forEach(a => {
     if (a.role === "robot") { a.robotMode = "walle"; a.speedBoost = 1; a.timer = 1.5; }
+    if (a.role === "owl") { a.x = 271; a.y = 284; a.owlState = "perched"; a.carryingLetter = false; a.owlTargetId = null; a.timer = 3.2; }
     if (a.role !== "student" || !a.present) return;
     a.raisingHand = false;
     if (animateArrival) {
@@ -1252,10 +1359,11 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
   });
 
   const brText = isBaskinRobbinsDay() ? " · 🍨31일베라" : "";
+  const nlText = isNewsletterDay() ? " · 🦉가정통신문" : "";
   const studyTxt = currentStudyRooms.length ? `자습:${currentStudyRooms.map(r => r.replace("room", "") + "관").join("·")}` : "";
   document.getElementById("dayChip").textContent = allAttendMode
-    ? `전원 등원 모드${brText}`
-    : `${cfg.name} (${cfg.classes.length ? cfg.classes.map(c => c.group).join("·") : "자습"}${studyTxt ? " / " + studyTxt : ""})${brText}`;
+    ? `전원 등원 모드${brText}${nlText}`
+    : `${cfg.name} (${cfg.classes.length ? cfg.classes.map(c => c.group).join("·") : "자습"}${studyTxt ? " / " + studyTxt : ""})${brText}${nlText}`;
   updatePhaseUI(true);
 }
 
@@ -1297,14 +1405,18 @@ function initAgents() {
   for (const cl of SUNDAY_CLEANER_DEFS) {
     if (!baseChars.some(c => c.id === cl.id)) baseChars.push(JSON.parse(JSON.stringify(cl)));
   }
+  if (!baseChars.some(c => c.role === "owl" || c.id === "owl_01")) {
+    baseChars.push(JSON.parse(JSON.stringify(OWL_DEF)));
+  }
 
   agents = baseChars.map((c, idx) => {
     const normId = LEGACY_ID_NORM[c.id] || c.id;
     const isRobot = c.role === "robot" || normId === "robot_01";
     const isCleaner = c.role === "cleaner";
+    const isOwl = c.role === "owl" || normId === "owl_01";
     const isLegacyMask = /[ㄱ-ㅎ]\*+/.test(c.name || "");
-    const safeName = (isRobot || isCleaner)
-      ? (c.name || "에이~아임돠")
+    const safeName = (isRobot || isCleaner || isOwl)
+      ? (c.name || (isOwl ? "부엉이" : "에이~아임돠"))
       : ((ID_TO_INITIAL_MAP[normId] && (isLegacyMask || /^[가-힣]\*+$/.test(c.name || "")))
         ? ID_TO_INITIAL_MAP[normId]
         : (c.name || ID_TO_INITIAL_MAP[normId] || "ST"));
@@ -1322,6 +1434,8 @@ function initAgents() {
       homeX = gs.x; homeY = gs.y;
     } else if (c.role === "ghost") {
       homeX = 120 + (idx * 190) % 440; homeY = 70 + (idx * 140) % 270;
+    } else if (isOwl) {
+      homeX = 271; homeY = 284;
     } else if (isRobot || isCleaner) {
       homeX = NAV_NODES.lobby_printer.x - (isCleaner ? (c.followIndex || 1) * 14 : 0);
       homeY = NAV_NODES.lobby_printer.y;
@@ -1338,7 +1452,7 @@ function initAgents() {
       : safeColors;
 
     let fixedHair = c.hairStyle;
-    if (c.gender === "F" && !isRobot && !isCleaner) {
+    if (c.gender === "F" && !isRobot && !isCleaner && !isOwl) {
       fixedHair = (c.hairStyle === "f_bob" || c.hairStyle === "f_long")
         ? c.hairStyle
         : ((normId === "stu_04" || normId === "stu_09") ? "f_bob" : "f_long");
@@ -1355,20 +1469,23 @@ function initAgents() {
       ...(isRobot ? { modeQuotes: c.modeQuotes || JSON.parse(JSON.stringify(defRobot.modeQuotes)) } : {}),
       baseDeskIndex: baseDesk, activeRoom: c.room, present: !c.absent, absent: !!c.absent, isSelfStudy: false, snack: null,
       clinicPaper: null, clinicStatus: null, clinicDueTimer: 0, clinicWillBeLate: false,
+      hasNewsletter: false, newsletterStamped: false,
+      owlState: "perched", carryingLetter: false, owlTargetId: null,
       robotMode: "walle", robotQueue: [], clinicStats: { onTime: 0, late: 0 }, clinicPickToggle: false,
       raisingHand: false, targetStudentId: null, phoneRingTimer: 0,
       bonesBuried: false, ascended: false, ascendOffset: 0, speedBoost: 1,
       badge, x: homeX, y: homeY, homeX, homeY, sitDir, dir: sitDir,
       state: c.role === "student" ? "studying" : "wandering", path: [], targetAfterWalk: null,
-      timer: (isRobot || isCleaner) ? 1.8 : c.role === "graduate" ? 2 + (idx % 3) * 2 : 12 + (idx * 3.1) % 14,
+      timer: isOwl ? 3.2 : (isRobot || isCleaner) ? 1.8 : c.role === "graduate" ? 2 + (idx % 3) * 2 : 12 + (idx * 3.1) % 14,
       animFrame: 0, studySeconds: c.role === "student" ? (2410 + idx * 1317) : 0,
-      bubble: null, bubbleTimer: 0, bubbleCooldown: (isRobot || isCleaner) ? 2.5 : c.role === "graduate" ? 2 + idx : 3 + (idx * 2.1) % 7,
+      bubble: null, bubbleTimer: 0, bubbleCooldown: (isRobot || isCleaner || isOwl) ? 2.5 : c.role === "graduate" ? 2 + idx : 3 + (idx * 2.1) % 7,
       ghostPhase: idx * 2.1
     };
   });
 }
 
 function isAgentVisible(a) {
+  if (a.role === "owl") return isNewsletterDay() && !isSundayDarkClean();
   if (a.role === "cleaner") return isSundayDarkClean() && showRobot;
   if (isSundayDarkClean() && (a.role === "director" || a.role === "student" || a.role === "graduate")) return false;
   if (a.role === "student" && (!a.present || a.absent)) return false;
@@ -1419,6 +1536,95 @@ function getClinicEligibleStudents() {
     if (academyPhase === "lecture" && (st.activeRoom || st.room) === getCurrentLectureRoom()) return false;
     return true;
   });
+}
+
+function dispatchOwlToNext(forceReset = false) {
+  if (isSundayDarkClean()) return;
+  if (!isNewsletterDay()) newsletterOverride = true;
+  const owl = agents.find(a => a.role === "owl");
+  if (!owl) return;
+  if (forceReset) {
+    agents.forEach(s => { if (s.role === "student") s.hasNewsletter = false; });
+  }
+  const pool = agents.filter(s => isAgentVisible(s) && s.role === "student" && !s.hasNewsletter);
+  if (!pool.length) {
+    triggerBubble(owl, "오늘 등원한 학생 모두에게 가정통신문 배달 완료! 부엉~ 🦉", 4.0, true);
+    return;
+  }
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  owl.owlTargetId = pick.id;
+  owl.carryingLetter = true;
+  owl.owlState = "delivering";
+  triggerBubble(owl, `${pick.name} 자리로 가정통신문 배달 갑니다~ 부엉! ✉️`, 3.6, true);
+}
+
+function updateOwl(a, sDt) {
+  const perchX = 271, perchY = 284;
+  if (academyPhase === "test") {
+    a.owlTargetId = null; a.carryingLetter = false;
+    if (Math.hypot(a.x - perchX, a.y - perchY) > 4) {
+      a.owlState = "returning";
+      const dx = perchX - a.x, dy = perchY - a.y, dist = Math.hypot(dx, dy) || 1;
+      a.x += (dx / dist) * 34 * sDt; a.y += (dy / dist) * 34 * sDt;
+    } else {
+      a.x = perchX; a.y = perchY; a.owlState = "perched"; a.timer = 4.0;
+    }
+    return;
+  }
+
+  if (a.owlState === "delivering") {
+    const st = agents.find(o => o.id === a.owlTargetId);
+    if (!st || !isAgentVisible(st)) {
+      a.owlTargetId = null; a.carryingLetter = false; a.owlState = "returning";
+      return;
+    }
+    const tx = st.x + 8, ty = st.y - 12;
+    const dx = tx - a.x, dy = ty - a.y, dist = Math.hypot(dx, dy);
+    if (dist <= 38 * sDt + 3) {
+      st.hasNewsletter = true;
+      st.newsletterStamped = true;
+      addFloatingEffect(st.x, st.y - 22, "✉️ 가정통신문 도착!", "#fde047");
+      triggerBubble(a, `${st.name} 편지 배달 완료! 부엉~ 🦉`, 3.4);
+      delayedActions.push({
+        tag: "owl",
+        delay: 1.0,
+        fn: () => {
+          if (isAgentVisible(st)) {
+            const msg = OWL_STUDENT_REACTIONS[Math.floor(Math.random() * OWL_STUDENT_REACTIONS.length)];
+            triggerBubble(st, msg, 4.4);
+            addFloatingEffect(st.x, st.y - 18, "💮 참 잘했어요!", "#fca5a5");
+          }
+        }
+      });
+      a.owlTargetId = null; a.carryingLetter = false; a.owlState = "returning";
+    } else {
+      a.x += (dx / dist) * 38 * sDt; a.y += (dy / dist) * 38 * sDt;
+      a.dir = dx >= 0 ? "right" : "left";
+    }
+    return;
+  }
+
+  if (a.owlState === "returning") {
+    const dx = perchX - a.x, dy = perchY - a.y, dist = Math.hypot(dx, dy);
+    if (dist <= 34 * sDt + 2) {
+      a.x = perchX; a.y = perchY; a.owlState = "perched"; a.timer = 4.8 + Math.random() * 2.6;
+    } else {
+      a.x += (dx / dist) * 34 * sDt; a.y += (dy / dist) * 34 * sDt;
+      a.dir = dx >= 0 ? "right" : "left";
+    }
+    return;
+  }
+
+  a.timer -= sDt;
+  if (a.timer <= 0) {
+    const pool = agents.filter(st => isAgentVisible(st) && st.role === "student" && !st.hasNewsletter);
+    if (pool.length) {
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      a.owlTargetId = pick.id; a.carryingLetter = true; a.owlState = "delivering";
+    } else {
+      a.timer = 6.5;
+    }
+  }
 }
 
 function rallyCleanersToMo(announce = true) {
@@ -2120,6 +2326,7 @@ function updateCleanerIdle(a) {
     a.path = findPath(a.x, a.y, pick.x + (Math.random()-0.5)*14, pick.y + (Math.random()-0.5)*10, a);
   }
 }
+
 function updateSimulation(dt) {
   const sDt = dt * simSpeed;
   const sundayMode = isSundayDarkClean();
@@ -2237,6 +2444,11 @@ function updateSimulation(dt) {
     if (a.bubbleTimer <= 0) a.bubble = null;
     if (a.bubbleCooldown > 0) a.bubbleCooldown -= sDt;
     if (a.role === "student" && academyPhase !== "break" && (a.state === "studying" || a.state === "board_work")) a.studySeconds += sDt;
+
+    if (a.role === "owl") {
+      updateOwl(a, sDt);
+      continue;
+    }
 
     if (a.role === "ghost") {
       a.ghostPhase += sDt * 1.8;
@@ -2452,7 +2664,6 @@ function updateSimulation(dt) {
     camera.y += (camera.targetY - camera.y) * Math.min(1, dt * 8);
   }
 }
-
 function pxRect(x, y, w, h, c) { pctx.fillStyle = c; pctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
 function pxBox(x, y, w, h, fill, border = "#1f1713") { pxRect(x, y, w, h, border); pxRect(x + 1, y + 1, w - 2, h - 2, fill); }
 
@@ -2577,6 +2788,11 @@ function drawDynamicDeskExtras(d, student, nowTick) {
     const cHead = student.clinicStatus === "late" ? "#ef4444" : (student.clinicPaper === "딱딱이" ? "#ea580c" : "#059669");
     pxBox(x - 12, y - 13, 5, 6, cFill, "#1e293b");
     pxRect(x - 11, y - 12, 3, 1, cHead);
+  }
+  if (student.hasNewsletter && isNewsletterDay() && academyPhase !== "test") {
+    pxBox(x + 6, y - 8, 6, 4, "#fffdf7", "#334155");
+    pxRect(x + 7, y - 7, 1, 2, "#dc2626");
+    pxRect(x + 10, y - 6, 1, 1, "#ef4444");
   }
   if ((academyPhase === "break" || student.snack === "conv_kimbap") && student.snack) {
     drawSnackPixel(student.snack, x + 5, y - 11);
@@ -2771,21 +2987,35 @@ function drawWorldPixelArt() {
 }
 
 function drawPixelCharactersOnBuffer() {
-  const visible = agents.filter(isAgentVisible).sort((a, b) => a.y - b.y);
+  const visible = agents.filter(isAgentVisible).sort((a, b) => {
+    const ay = (a.role === "owl" && a.owlState !== "perched") ? 9999 : a.y;
+    const by = (b.role === "owl" && b.owlState !== "perched") ? 9999 : b.y;
+    return ay - by;
+  });
   const sirenTick = Math.floor(performance.now() / 160);
   for (const a of visible) {
     const isGhost = a.role === "ghost";
     const isRobot = a.role === "robot";
     const isCleaner = a.role === "cleaner";
+    const isOwl = a.role === "owl";
+    const isOwlFlying = isOwl && a.owlState !== "perched";
     const isWalking = a.path && a.path.length > 0;
     const isEveHover = isRobot && a.robotMode === "eve";
-    const bob = isEveHover
-      ? Math.round(Math.sin(performance.now() / 140) * 2 - 1)
-      : isWalking ? Math.round(Math.abs(Math.sin(a.animFrame * 2)) * -2) : (isGhost ? Math.round(Math.sin(a.ghostPhase) * 2) : 0);
+    const bob = isOwlFlying
+      ? Math.round(Math.sin(performance.now() / 120) * 2 - 5)
+      : isEveHover
+        ? Math.round(Math.sin(performance.now() / 140) * 2 - 1)
+        : isWalking ? Math.round(Math.abs(Math.sin(a.animFrame * 2)) * -2) : (isGhost ? Math.round(Math.sin(a.ghostPhase) * 2) : 0);
     const px = Math.round(a.x), py = Math.round(a.y + bob - (a.ascendOffset || 0));
 
     let poseKey = "front";
-    if (isRobot) {
+    if (isOwl) {
+      if (a.owlState === "perched") poseKey = "owl_perch";
+      else {
+        const flap = Math.floor(performance.now() / 170) % 2 === 0 ? "owl_fly1" : "owl_fly2";
+        poseKey = a.carryingLetter ? flap : `${flap}_empty`;
+      }
+    } else if (isRobot) {
       poseKey = a.robotMode === "eve" ? "robot_eve" : a.robotMode === "mo" ? "robot_mo" : "robot_walle";
     } else if (isCleaner) {
       poseKey = a.cleanerType === "mop" ? "cleaner_mop" : a.cleanerType === "grab" ? "cleaner_grab" : "cleaner_scan";
@@ -2798,8 +3028,8 @@ function drawPixelCharactersOnBuffer() {
     pctx.save();
     if (isGhost) pctx.globalAlpha = a.bonesBuried ? Math.max(0.15, 0.8 - a.ascendOffset / 180) : 0.65;
     if (isGhost && a.bonesBuried) { pxRect(px - 2, py - 24, 5, 22, "rgba(254, 240, 138, 0.3)"); pxRect(px - 4, py - 21, 8, 2, "#fde047"); }
-    pctx.fillStyle = isGhost ? "rgba(165, 243, 252, 0.25)" : isEveHover ? "rgba(56, 189, 248, 0.32)" : "rgba(0,0,0,0.36)";
-    pctx.fillRect(px - 5, Math.round(a.y) + 3, 10, 2);
+    pctx.fillStyle = isGhost ? "rgba(165, 243, 252, 0.25)" : isEveHover ? "rgba(56, 189, 248, 0.32)" : isOwlFlying ? "rgba(0,0,0,0.22)" : "rgba(0,0,0,0.36)";
+    pctx.fillRect(px - 5, Math.round(a.y) + (isOwlFlying ? 7 : 3), 10, 2);
 
     if (poseKey === "sit_up") {
       pctx.drawImage(sprite, 0, 0, 16, 17, px - 8, py - 12, 16, 17);
@@ -2969,7 +3199,11 @@ function drawCrispScreenOverlays(cw, ch, scale) {
     ctx.fillText(lb.text, sp.x, sp.y + (mob ? 3 : 4));
   }
 
-  const visible = agents.filter(isAgentVisible).sort((a, b) => a.y - b.y);
+  const visible = agents.filter(isAgentVisible).sort((a, b) => {
+    const ay = (a.role === "owl" && a.owlState !== "perched") ? 9999 : a.y;
+    const by = (b.role === "owl" && b.owlState !== "perched") ? 9999 : b.y;
+    return ay - by;
+  });
   for (const a of visible) {
     const sp = worldToScreen(a.x, a.y - (a.ascendOffset || 0), cw, ch, scale);
     if (sp.x < -100 || sp.x > cw + 100 || sp.y < -100 || sp.y > ch + 100) continue;
@@ -3013,6 +3247,13 @@ function drawCrispScreenOverlays(cw, ch, scale) {
       ctx.fillStyle = a.role === "director" ? "#1e3a5f" : "#422006"; ctx.fillRect(sp.x - lw/2, ty, lw, th);
       ctx.strokeStyle = "#facc15"; ctx.strokeRect(sp.x - lw/2, ty, lw, th);
       ctx.fillStyle = "#fef08a"; ctx.fillText(txt, sp.x, ty + (mob ? 10 : 12));
+    } else if (a.role === "owl") {
+      const txt = academyPhase === "test" ? "🦉 조용히대기" : a.owlState === "delivering" ? "✉️ 편지배달중" : a.owlState === "returning" ? "🦉 복귀중" : "🦉 통신문대기";
+      ctx.font = mob ? "bold 9px Galmuri11, sans-serif" : "bold 11px Galmuri11, sans-serif";
+      const lw = mob ? 68 : 80, th = mob ? 14 : 17;
+      ctx.fillStyle = "#422006"; ctx.fillRect(sp.x - lw/2, ty, lw, th);
+      ctx.strokeStyle = "#fde047"; ctx.strokeRect(sp.x - lw/2, ty, lw, th);
+      ctx.fillStyle = "#fef9c3"; ctx.fillText(txt, sp.x, ty + (mob ? 10 : 12));
     } else if (a.role === "robot") {
       let txt = "🤖 월E배부", bg = "#422006", bd = "#facc15", tc = "#fef08a";
       if (sundayMode) {
@@ -3053,9 +3294,9 @@ function drawCrispScreenOverlays(cw, ch, scale) {
     const bx = Math.max(6, Math.min(cw - bw - 6, sp.x - bw / 2));
     const by = Math.max(6, sp.y - Math.round(18 * scale) - (mob ? 40 : 46));
     const isMo = a.role === "robot" && a.robotMode === "mo";
-    ctx.fillStyle = isMo ? "#fee2e2" : a.role === "cleaner" ? "#ecfdf5" : a.role === "robot" ? "#e0f2fe" : a.role === "ghost" ? "rgba(207, 250, 254, 0.96)" : a.role === "director" ? "#fef9c3" : a.role === "graduate" ? "#fef3c7" : "#fffdf7";
+    ctx.fillStyle = isMo ? "#fee2e2" : a.role === "owl" ? "#fffbeb" : a.role === "cleaner" ? "#ecfdf5" : a.role === "robot" ? "#e0f2fe" : a.role === "ghost" ? "rgba(207, 250, 254, 0.96)" : a.role === "director" ? "#fef9c3" : a.role === "graduate" ? "#fef3c7" : "#fffdf7";
     ctx.fillRect(bx, by, bw, bh);
-    ctx.strokeStyle = isMo ? "#dc2626" : a.role === "cleaner" ? "#16a34a" : a.role === "robot" ? "#0284c7" : a.role === "ghost" ? "#0891b2" : a.role === "director" ? "#d97706" : a.role === "graduate" ? "#ca8a04" : "#3f3832";
+    ctx.strokeStyle = isMo ? "#dc2626" : a.role === "owl" ? "#b45309" : a.role === "cleaner" ? "#16a34a" : a.role === "robot" ? "#0284c7" : a.role === "ghost" ? "#0891b2" : a.role === "director" ? "#d97706" : a.role === "graduate" ? "#ca8a04" : "#3f3832";
     ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, bh);
     ctx.fillStyle = "#1c1917"; ctx.fillText(a.bubble, bx + bw / 2, by + (mob ? 14 : 16), bw - 10);
   }
@@ -3115,7 +3356,7 @@ function openTimetableDrawer() {
   };
 
   document.getElementById("drawerTitle").textContent = "📅 예들수학 강의실·자습실 시간표";
-  document.getElementById("drawerMeta").innerHTML = `휴원 요일은 소등 + 모 청소부대가 가동되며, <b>전원 등원</b>을 누르면 불이 켜집니다.`;
+  document.getElementById("drawerMeta").innerHTML = `휴원 요일은 소등 + 모 청소부대가 가동되며, <b>전원 등원</b>을 누르면 불이 켜집니다. (매월 16~18일은 부엉이 가정통신문 배달!)`;
   document.getElementById("drawerQuote").innerHTML = `
     <div style="overflow-x:auto;">
       <table class="tt-table">
@@ -3177,6 +3418,16 @@ function openTimetableDrawer() {
     openTimetableDrawer();
   };
 
+  const bOwl = document.createElement("button");
+  bOwl.className = "action-btn" + (isNewsletterDay() ? " amber" : "");
+  bOwl.textContent = isNewsletterDay() ? "🦉 가정통신문 ON" : "🦉 16~18일 부엉이 체험";
+  bOwl.onclick = () => {
+    newsletterOverride = !isNewsletterDay();
+    applySessionSchedule(selectedSession, false);
+    if (newsletterOverride && !isSundayDarkClean()) dispatchOwlToNext(true);
+    openTimetableDrawer();
+  };
+
   if (agents.some(a => a.role === "ghost" && a.ascended)) {
     const bRev = document.createElement("button");
     bRev.className = "action-btn purple"; bRev.textContent = "👻 승천 유령 불러오기";
@@ -3184,18 +3435,77 @@ function openTimetableDrawer() {
     actEl.appendChild(bRev);
   }
 
-  actEl.append(bReroll, bAll, bConv, bBr);
+  actEl.append(bReroll, bAll, bConv, bBr, bOwl);
+  document.getElementById("infoDrawer").classList.add("open");
+}
+
+function openNewsletterDrawer(student) {
+  selectedAgentId = student.id;
+  drawerMode = "newsletter";
+  const now = new Date();
+  const ymText = `${now.getFullYear()}년 ${now.getMonth() + 1}월 가정통신문`;
+  document.getElementById("drawerTitle").textContent = `✉️ ${student.name} 가정통신문 · 수업일지`;
+  document.getElementById("drawerMeta").innerHTML = `개인정보 보호를 위해 실제 점수·내용은 비공개이며, 귀여운 <b>도장 흉내 미리보기</b>만 보여집니다.`;
+
+  const qEl = document.getElementById("drawerQuote");
+  qEl.innerHTML = "";
+  const card = document.createElement("div");
+  card.className = "letter-card";
+  card.innerHTML = `
+    <div class="letter-env-head">
+      <span class="letter-logo">▣ 예들수학학원</span>
+      <span class="letter-month">${ymText}</span>
+    </div>
+    <div class="letter-section-title">📜 이달의 월간 총평</div>
+    <div class="letter-blur-line" style="width:94%;"></div>
+    <div class="letter-blur-line" style="width:82%;"></div>
+    <div class="letter-section-title">📖 나의 수업일지 복습</div>
+    <div class="letter-log-mimic">〰 왜 그 그래프지? 〰 조건 꼼꼼히! 〰<br>〰 직접 그래프 그리며 차분히 해결! 〰</div>
+    <div class="letter-foot">
+      <span>${student.badge.icon} ${student.name} ☆☆☆☆☆<br><span style="font-size:9px;color:#71717a;">▦ 학원 블로그</span></span>
+      <div class="stamp-good" id="goodStampBtn" title="클릭해서 도장 쾅!">
+        <span>💮</span><span>참 잘했어요!</span><span>예들수학</span>
+      </div>
+    </div>
+  `;
+  qEl.appendChild(card);
+
+  const stampEl = document.getElementById("goodStampBtn");
+  const popStamp = () => {
+    student.newsletterStamped = true;
+    stampEl.classList.remove("pop");
+    void stampEl.offsetWidth;
+    stampEl.classList.add("pop");
+    addFloatingEffect(student.x, student.y - 22, "💮 참 잘했어요! 쾅!", "#fca5a5");
+    triggerBubble(student, "참 잘했어요 도장 쾅! 오늘도 뿌듯해요 💮", 3.8, true);
+  };
+  stampEl.onclick = popStamp;
+
+  document.getElementById("drawerTags").innerHTML = `<span class="tag">✉️ 16·17·18일 발송</span><span class="tag">💮 참 잘했어요 도장</span>`;
+  const actEl = document.getElementById("drawerActions");
+  actEl.innerHTML = "";
+  const bStamp = document.createElement("button");
+  bStamp.className = "action-btn red"; bStamp.textContent = "💮 도장 한 번 더 찍기!";
+  bStamp.onclick = popStamp;
+  const bBack = document.createElement("button");
+  bBack.className = "action-btn"; bBack.textContent = "← 학생 정보로 돌아가기";
+  bBack.onclick = () => openAgentDrawer(student);
+  actEl.append(bStamp, bBack);
   document.getElementById("infoDrawer").classList.add("open");
 }
 
 function openAgentDrawer(a) {
   selectedAgentId = a.id;
   drawerMode = "agent";
-  const genderLabel = (a.role === "robot" || a.role === "cleaner") ? "AI" : (a.gender === "F" ? "여" : "남");
+  const genderLabel = (a.role === "robot" || a.role === "cleaner" || a.role === "owl") ? (a.role === "owl" ? "부엉이" : "AI") : (a.gender === "F" ? "여" : "남");
   const curRoom = a.activeRoom || a.room;
+  const visStus = agents.filter(s => isAgentVisible(s) && s.role === "student");
+  const deliveredCnt = visStus.filter(s => s.hasNewsletter).length;
+
   document.getElementById("drawerTitle").textContent = `${a.badge.icon} ${a.name} (${a.badge.label})`;
   document.getElementById("drawerMeta").innerHTML =
     `구분: ${a.school} (${genderLabel}) · 역할: ${a.subject}<br>특징: ${a.habit}` +
+    (a.role === "owl" ? `<br>배달 현황: <b>${deliveredCnt} / ${visStus.length}명</b> 가정통신문 전달 완료` : "") +
     (a.role === "student" ? `<br>위치: ${ROOM_LABEL[curRoom]} ${a.deskIndex + 1}번${a.isSelfStudy ? " (자습실)" : ""} · 공부: <b class="mono-num" id="drawerStudyTime">${formatSec(a.studySeconds)}</b>` : "");
   document.getElementById("drawerQuote").textContent = `"${a.bubble || a.quotes[Math.floor(Math.random() * a.quotes.length)]}"`;
 
@@ -3207,14 +3517,20 @@ function openAgentDrawer(a) {
   const snackTag = a.snack && SNACK_META[a.snack] ? `🍫 ${SNACK_META[a.snack].label}` : null;
   const clinicTag = a.clinicPaper ? `📄 진행중: ${a.clinicPaper}${a.clinicStatus === "late" ? "(지각!)" : ""}` : null;
   const robotModeLabels = { walle: "🤖 월E(배부·친절)", eve: "🛸 이브(수거·신속)", mo: isSundayDarkClean() ? "🚨 모(일요일 청소 대장)" : "🚨 모(지각독촉·화남)", report: "📋 원장님 보고중" };
-  const robotTag = a.role === "robot" ? (robotModeLabels[a.robotMode] || "🤖 월E") : a.role === "cleaner" ? "🌙 일요일 전담 청소" : null;
-  [(a.role === "robot" || a.role === "cleaner") ? "전 강의실 순회" : (roomNames[curRoom] || curRoom), a.isSelfStudy ? "✏️ 자습생" : null, robotTag, clinicTag, vestTag, snackTag, a.raisingHand ? "🙋 질문중" : null, a.hasCold ? "😷 마스크" : null, a.focusAura ? "🔥 초집중" : null]
+  const robotTag = a.role === "robot" ? (robotModeLabels[a.robotMode] || "🤖 월E") : a.role === "cleaner" ? "🌙 일요일 전담 청소" : a.role === "owl" ? "✉️ 매월 16·17·18일 우편배달" : null;
+  [(a.role === "robot" || a.role === "cleaner" || a.role === "owl") ? "전 강의실 순회" : (roomNames[curRoom] || curRoom), a.isSelfStudy ? "✏️ 자습생" : null, a.hasNewsletter ? "✉️ 가정통신문 수령" : null, robotTag, clinicTag, vestTag, snackTag, a.raisingHand ? "🙋 질문중" : null, a.hasCold ? "😷 마스크" : null, a.focusAura ? "🔥 초집중" : null]
     .filter(Boolean).forEach(t => {
       const sp = document.createElement("span"); sp.className = "tag"; sp.textContent = t; tagsEl.appendChild(sp);
     });
 
   const actEl = document.getElementById("drawerActions");
   actEl.innerHTML = "";
+  if (a.role === "student" && (isNewsletterDay() || a.hasNewsletter)) {
+    const bLetter = document.createElement("button");
+    bLetter.className = "action-btn purple"; bLetter.textContent = "✉️ 가정통신문·도장 보기";
+    bLetter.onclick = () => openNewsletterDrawer(a);
+    actEl.appendChild(bLetter);
+  }
   if (a.role === "student" && academyPhase !== "test") {
     const bAsk = document.createElement("button"); bAsk.className = "action-btn"; bAsk.textContent = "🙋 쌤께 질문하기";
     bAsk.onclick = () => { requestDirectorHelp(a); openAgentDrawer(a); };
@@ -3227,6 +3543,20 @@ function openAgentDrawer(a) {
     const bHome = document.createElement("button"); bHome.className = "action-btn amber"; bHome.textContent = "👋 하원하기";
     bHome.onclick = () => { sendStudentHome(a); closeDrawer(); };
     actEl.append(bAsk, bBoard, bRest, bTrash, bHome);
+  } else if (a.role === "owl") {
+    const allDone = visStus.length > 0 && deliveredCnt >= visStus.length;
+    const bFly = document.createElement("button");
+    bFly.className = "action-btn amber";
+    bFly.textContent = allDone ? "🔄 전원 다시 배달하기" : "✉️ 다음 학생에게 배달";
+    bFly.onclick = () => { if (academyPhase === "test") startQnaMode(); dispatchOwlToNext(allDone); openAgentDrawer(a); };
+    const sampleSt = visStus[0] || agents.find(s => s.role === "student");
+    if (sampleSt) {
+      const bSample = document.createElement("button");
+      bSample.className = "action-btn purple"; bSample.textContent = "💮 가정통신문·도장 보기";
+      bSample.onclick = () => openNewsletterDrawer(sampleSt);
+      actEl.appendChild(bSample);
+    }
+    actEl.appendChild(bFly);
   } else if (a.role === "director") {
     const bAskAll = document.createElement("button"); bAskAll.className = "action-btn"; bAskAll.textContent = "💬 학생들에게 질문";
     bAskAll.onclick = () => { askStudentsQuestion(); openAgentDrawer(a); };
