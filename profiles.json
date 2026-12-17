@@ -140,14 +140,19 @@
         {
           "room": "room3",
           "group": "고1A"
+        },
+        {
+          "room": "room2",
+          "group": "고2A"
         }
       ],
       "studyRooms": [
-        "room1",
-        "room2"
+        "room1"
       ],
       "fixedSelf": {
-        "stu_05": "room2"
+        "stu_05": "room2",
+        "stu_02": "room1",
+        "stu_03": "room1"
       }
     },
     "sat_am": {
@@ -389,6 +394,7 @@
         "공수1 복습, 공수2 진도",
         "핵심 개념 정리"
       ],
+      "askReply": "PA×PB는 PC×PD랑 똑같다",
       "quotes": [
         "공수1 복습, 공수2 진도 핵심 정리하는 중!",
         "쌤~ 오늘 목표 문제집 끝까지 풀게요!",
@@ -398,8 +404,7 @@
         "접선 길이 4√10",
         "AP=PQ",
         "x축 위에 있는 점"
-      ],
-      "askReply": "PA×PB는 PC×PD랑 똑같다"
+      ]
     },
     {
       "id": "stu_02",
