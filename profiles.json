@@ -151,7 +151,8 @@
       ],
       "fixedSelf": {
         "stu_05": "room2",
-        "stu_03": "room1"
+        "stu_03": "room1",
+        "stu_08": "room1"
       }
     },
     "sat_am": {
