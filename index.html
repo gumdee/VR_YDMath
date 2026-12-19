@@ -1352,7 +1352,7 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
       a.x = NAV_NODES.outside.x; a.y = NAV_NODES.outside.y;
       a.state = "going_stamp";
       a.path = findPath(a.x, a.y, NAV_NODES.lobby_stamp.x, NAV_NODES.lobby_stamp.y, a);
-      a.arrivalQuote = a.isSelfStudy ? `${ROOM_LABEL[a.activeRoom]} 자습하러 등원! ✏️` : "수업 들으러 등원했어요! 👋";
+      a.arrivalQuote = a.isSelfStudy ? `${ROOM_LABEL[a.activeRoom]} 자습하러 등원! ✏️` : "안녕하세요! 👋";
     } else {
       a.x = a.homeX; a.y = a.homeY; a.dir = a.sitDir; a.state = "studying"; a.path = [];
     }
@@ -1856,8 +1856,8 @@ function startBreakMode() {
       a.snack = brDay ? "br31" : "haribo_tub";
       a.state = "walking"; a.targetAfterWalk = "wandering";
       a.path = findPath(a.x, a.y, NAV_NODES.r3_aisle.x, NAV_NODES.r3_aisle.y, a);
-      triggerBubble(a, brDay ? "31일이다! 베스킨라빈스 이달의 맛 먹자 🍨" : "하리보 통에 초콜릿·젤리 담아왔다! 10분 쉬어~", 5.2, true);
-      addFloatingEffect(a.x, a.y - 24, brDay ? "🍨 31일 베라 휴식!" : "🍬 10분 휴식 시작!", "#5eead4");
+      triggerBubble(a, brDay ? "31일이다! 베스킨라빈스 이달의 맛 먹자 🍨" : "하리보 통에 초콜릿·젤리 담아왔다! 10분간 휴식!", 5.2, true);
+      addFloatingEffect(a.x, a.y - 24, brDay ? "🍨 31일 베라 휴식!" : "🍬 10분간 휴식!", "#5eead4");
     } else if (a.role === "robot") {
       a.robotMode = "walle"; a.targetStudentId = null;
       a.state = "walking"; a.targetAfterWalk = "wandering";
@@ -1984,7 +1984,7 @@ function updatePhaseUI(force = false) {
   } else if (academyPhase === "qna") {
     badge.classList.add("phase-qna"); labelEl.textContent = "🙋 질문·문제풀이"; btns.qna.classList.add("qna-active");
   } else if (academyPhase === "break") {
-    badge.classList.add("phase-break"); labelEl.textContent = isBaskinRobbinsDay() ? "🍨 31일 베라" : "🍬 10분 휴식"; btns.break.classList.add("break-active");
+    badge.classList.add("phase-break"); labelEl.textContent = isBaskinRobbinsDay() ? "🍨 31일 베라" : "🍬 10분간 휴식"; btns.break.classList.add("break-active");
   } else {
     badge.classList.add("phase-lecture"); labelEl.textContent = `🧑‍🏫 ${ROOM_LABEL[r]} 수업`; btns.lecture.classList.add("lecture-active");
   }
@@ -2051,7 +2051,7 @@ function reviveAwayStudents() {
       a.x = NAV_NODES.outside.x; a.y = NAV_NODES.outside.y;
       a.state = "going_stamp";
       a.path = findPath(a.x, a.y, NAV_NODES.lobby_stamp.x, NAV_NODES.lobby_stamp.y, a);
-      a.arrivalQuote = "다시 등원했어요! ✏️";
+      a.arrivalQuote = "다시 안녕하세요! ✏️";
     }
   });
   return count;
@@ -3143,7 +3143,7 @@ function drawCrispScreenOverlays(cw, ch, scale) {
       ctx.fillStyle = "#ffffff"; ctx.fillText(formatCountdown(phaseVirtualSec), sp.x, sp.y + (mob ? 11 : 14));
     } else if (academyPhase === "break") {
       ctx.font = mob ? "bold 10px Galmuri11, sans-serif" : "bold 13px Galmuri11, sans-serif";
-      ctx.fillStyle = "#99f6e4"; ctx.fillText(isBaskinRobbinsDay() ? "🍨 31일 베라!" : "🍬 10분 휴식!", sp.x, sp.y - (mob ? 3 : 5));
+      ctx.fillStyle = "#99f6e4"; ctx.fillText(isBaskinRobbinsDay() ? "🍨 31일 베라!" : "🍬 10분간 휴식!", sp.x, sp.y - (mob ? 3 : 5));
       ctx.font = mob ? "bold 11px monospace" : "bold 14px monospace";
       ctx.fillStyle = "#fde047"; ctx.fillText(formatCountdown(phaseVirtualSec), sp.x, sp.y + (mob ? 10 : 13));
     } else if (academyPhase === "lecture") {
