@@ -808,8 +808,12 @@ function getCharacterSprite(char, poseKey) {
     return off;
   }
 
+  const isWalk1 = poseKey.endsWith("_w1");
+  const isWalk2 = poseKey.endsWith("_w2");
+  const basePose = poseKey.replace(/_w[12]$/, "");
+
   if (char.role === "robot" || char.role === "cleaner") {
-    const rGrid = TEMPLATES[poseKey] || TEMPLATES.robot_walle;
+    const rGrid = TEMPLATES[basePose] || TEMPLATES.robot_walle;
     const rc = char.colors || {};
     const pal = {
       K: "#18181b", V: rc.visor || "#0f172a", E: rc.accent || "#38bdf8",
@@ -822,6 +826,21 @@ function getCharacterSprite(char, poseKey) {
       for (let x = 0; x < rGrid[y].length; x++) {
         const ch = rGrid[y][x];
         if (ch !== "." && pal[ch]) { octx.fillStyle = pal[ch]; octx.fillRect(x, y, 1, 1); }
+      }
+    }
+    if (isWalk1 || isWalk2) {
+      if (basePose === "robot_walle") {
+        octx.fillStyle = isWalk1 ? "#94a3b8" : "#475569";
+        octx.fillRect(isWalk1 ? 2 : 4, 15, 2, 1);
+        octx.fillRect(isWalk1 ? 10 : 12, 15, 2, 1);
+      } else if (basePose === "robot_mo") {
+        octx.fillStyle = "#94a3b8";
+        octx.fillRect(isWalk1 ? 3 : 5, 14, 2, 1);
+        octx.fillRect(isWalk1 ? 9 : 11, 14, 2, 1);
+      } else if (basePose === "cleaner_mop") {
+        octx.fillStyle = isWalk1 ? "#e0f2fe" : "#7dd3fc";
+        octx.fillRect(isWalk1 ? 3 : 5, 13, 3, 1);
+        octx.fillRect(isWalk1 ? 9 : 11, 13, 3, 1);
       }
     }
     SPRITE_CACHE.set(key, off);
@@ -842,7 +861,8 @@ function getCharacterSprite(char, poseKey) {
   }
 
   let tName = "m_short_front";
-  const isBack = poseKey === "back" || poseKey === "board" || poseKey === "sit_up" || poseKey === "wolverine";
+  const isSitWrite = basePose === "sit_write";
+  const isBack = basePose === "back" || basePose === "board" || basePose === "sit_up" || isSitWrite || basePose === "wolverine";
   if (char.gender === "F") {
     tName = char.hairStyle === "f_bob"
       ? (isBack ? "f_bob_back" : "f_bob_front")
@@ -872,17 +892,38 @@ function getCharacterSprite(char, poseKey) {
     }
   }
 
+  // 머리카락 정수리 하이라이트 및 의상(후드끈/가디건 단추) 디테일
+  octx.fillStyle = shadeHex(hair, 54);
+  if (tName === "m_part_front") {
+    octx.fillRect(5, 2, 1, 1); octx.fillRect(10, 2, 1, 1);
+  } else {
+    octx.fillRect(6, 2, 2, 1); octx.fillRect(9, 2, 1, 1);
+  }
+  if (!isBack && char.role !== "director") {
+    const styleCode = (char.id || "").charCodeAt((char.id || "a").length - 1) % 2;
+    if (styleCode === 0) {
+      octx.fillStyle = "#f8fafc";
+      octx.fillRect(6, 11, 1, 2); octx.fillRect(9, 11, 1, 2);
+    } else {
+      octx.fillStyle = shadeHex(shirt, -48);
+      octx.fillRect(7, 11, 1, 1); octx.fillRect(7, 13, 1, 1);
+    }
+  }
+
   if (char.role === "director" && char.vestColor) {
     const vBase = char.vestColor, vLight = shadeHex(vBase, 30), vDark = shadeHex(vBase, -36);
     if (!isBack) {
       octx.fillStyle = vBase;
       octx.fillRect(4, 9, 2, 5); octx.fillRect(10, 9, 2, 5); octx.fillRect(6, 11, 4, 3);
-      octx.fillStyle = vLight; octx.fillRect(4, 10, 2, 1); octx.fillRect(10, 10, 2, 1);
+      octx.fillStyle = vLight;
+      octx.fillRect(4, 10, 2, 1); octx.fillRect(10, 10, 2, 1);
+      octx.fillRect(5, 12, 1, 1); octx.fillRect(10, 12, 1, 1);
       octx.fillStyle = vDark; octx.fillRect(4, 11, 8, 1); octx.fillRect(4, 13, 8, 1);
-      octx.fillStyle = "#e2e8f0"; octx.fillRect(7, 11, 1, 3);
+      octx.fillStyle = "#f8fafc"; octx.fillRect(7, 10, 1, 4);
     } else {
       octx.fillStyle = vBase; octx.fillRect(4, 9, 8, 5);
-      octx.fillStyle = vLight; octx.fillRect(5, 9, 6, 1);
+      octx.fillStyle = vLight;
+      octx.fillRect(5, 9, 6, 1); octx.fillRect(6, 11, 1, 1); octx.fillRect(9, 11, 1, 1);
       octx.fillStyle = vDark; octx.fillRect(4, 10, 8, 1); octx.fillRect(4, 12, 8, 1);
     }
   }
@@ -898,17 +939,21 @@ function getCharacterSprite(char, poseKey) {
     octx.fillStyle = "#e0f2fe"; octx.fillRect(5, 5, 1, 1); octx.fillRect(10, 5, 1, 1);
   }
   if (char.hasCold && !isBack) { octx.fillStyle = "#ffffff"; octx.fillRect(5, 7, 6, 2); }
-  if (poseKey === "sit_up") {
+  if (basePose === "sit_up") {
     octx.fillStyle = "#1c1411"; octx.fillRect(13, 11, 2, 2);
     octx.fillStyle = skin; octx.fillRect(14, 11, 1, 1);
     octx.fillStyle = "#f43f5e"; octx.fillRect(15, 10, 1, 2);
+  } else if (isSitWrite) {
+    octx.fillStyle = "#1c1411"; octx.fillRect(12, 10, 3, 2);
+    octx.fillStyle = skin; octx.fillRect(13, 10, 1, 1);
+    octx.fillStyle = "#f43f5e"; octx.fillRect(14, 9, 1, 2);
   }
-  if (poseKey === "board") {
+  if (basePose === "board") {
     octx.fillStyle = "#1c1411"; octx.fillRect(13, 6, 2, 6);
     octx.fillStyle = skin; octx.fillRect(14, 7, 1, 4);
     octx.fillStyle = "#ffffff"; octx.fillRect(14, 5, 1, 2);
   }
-  if (poseKey === "wolverine") {
+  if (basePose === "wolverine") {
     octx.fillStyle = "#1c1411"; octx.fillRect(12, 7, 3, 4);
     octx.fillStyle = skin; octx.fillRect(13, 8, 2, 2);
     octx.fillStyle = "#ffffff"; octx.fillRect(14, 4, 1, 4);
@@ -916,6 +961,18 @@ function getCharacterSprite(char, poseKey) {
     octx.fillStyle = "#facc15"; octx.fillRect(13, 5, 1, 3);
     octx.fillStyle = "#3b82f6"; octx.fillRect(12, 6, 1, 2);
   }
+
+  // 걷기 2프레임 교차 발걸음 (왼발/오른발 1px 번갈아 들기)
+  if (isWalk1 || isWalk2) {
+    const splitX = (tName.startsWith("m_") || tName === "f_bob_back") ? 8 : 9;
+    const x0 = isWalk1 ? 0 : splitX;
+    const x1 = isWalk1 ? 7 : 15;
+    const w = x1 - x0 + 1;
+    const img = octx.getImageData(x0, 17, w, 4);
+    octx.clearRect(x0, 16, w, 5);
+    octx.putImageData(img, x0, 16);
+  }
+
   SPRITE_CACHE.set(key, off);
   return off;
 }
@@ -2885,6 +2942,61 @@ function bakeStaticWorld() {
   drawStaticClassroom(224, 6, 212, 200, "room2", 372);
   drawStaticClassroom(442, 6, 212, 234, "room3", 590);
 
+  // 강의실 창문 커튼·벽면 수학 포스터·3관 화분 입체 디테일
+  const roomSpecs = [
+    { rx: 6, rw: 212, tDeskX: 154, num: 1, doorX: 57, doorY: 196 },
+    { rx: 224, rw: 212, tDeskX: 372, num: 2, doorX: 300, doorY: 196 },
+    { rx: 442, rw: 212, tDeskX: 590, num: 3, doorX: 425, doorY: 207 }
+  ];
+  for (const rs of roomSpecs) {
+    // 창문 커튼 레일 및 좌우 주름
+    const winXs = rs.num === 3 ? [rs.rx + 4, rs.rx + rs.rw - 28] : [rs.rx + 4];
+    for (const wx of winXs) {
+      pxRect(wx - 1, 9, 24, 1, "#4a3222");
+      pxRect(wx + 1, 12, 3, 13, "#f1e8d6");
+      pxRect(wx + 2, 12, 1, 13, "#d6cbb5");
+      pxRect(wx + 18, 12, 3, 13, "#f1e8d6");
+      pxRect(wx + 19, 12, 1, 13, "#d6cbb5");
+    }
+    // 칠판과 시계 사이 벽면 미니 수학 그래프 포스터
+    pxBox(rs.rx + 137, 13, 12, 15, "#fffbeb", "#4b382a");
+    pxRect(rs.rx + 139, 15, 8, 2, rs.num === 1 ? "#ea580c" : rs.num === 2 ? "#db2777" : "#16a34a");
+    pxRect(rs.rx + 143, 18, 1, 8, "#94a3b8");
+    pxRect(rs.rx + 139, 22, 8, 1, "#94a3b8");
+    pxRect(rs.rx + 140, 24, 2, 1, "#2563eb");
+    pxRect(rs.rx + 142, 20, 3, 1, "#2563eb");
+    pxRect(rs.rx + 145, 24, 2, 1, "#2563eb");
+
+    // 선생님 책상 위 색분필·빨간 채점펜·머그컵 소품
+    pxRect(rs.tDeskX + 22, 65, 6, 1, "#dc2626");
+    pxBox(rs.tDeskX + 2, 60, 4, 4, "#0ea5e9", "#1e293b");
+    pxRect(rs.tDeskX + 3, 61, 2, 1, "#e0f2fe");
+
+    // 강의실 문 옆 호수 명패
+    pxBox(rs.doorX, rs.doorY, 10, 7, "#fef3c7", "#78350f");
+    drawTinyNum(rs.num, rs.doorX + 3, rs.doorY + 1, "#78350f");
+  }
+
+  // 3관 화분 잎사귀 입체 명암 & 흙 질감
+  pxRect(628, 217, 14, 2, "#5c4033");
+  pxRect(624, 205, 5, 6, "#15803d");
+  pxRect(640, 204, 6, 7, "#15803d");
+  pxRect(630, 196, 8, 5, "#22c55e");
+  pxRect(632, 199, 5, 4, "#86efac");
+
+  // 학생 책상별 필통·지우개·의자 그림자 디테일
+  const caseColors = ["#3b82f6", "#ec4899", "#10b981", "#8b5cf6", "#f59e0b"];
+  for (const rKey of ["room1", "room2", "room3"]) {
+    DESKS[rKey].forEach(d => {
+      const pc = caseColors[(d.num + rKey.length) % caseColors.length];
+      pxBox(d.x - 12, d.y - 7, 5, 3, pc, "#1e293b");
+      pxRect(d.x - 11, d.y - 6, 2, 1, "#f8fafc");
+      pxRect(d.x + 8, d.y - 7, 3, 2, "#ffffff");
+      pxRect(d.x + 10, d.y - 7, 1, 2, "#2563eb");
+      pxRect(d.x - 5, d.y + 9, 10, 2, "rgba(0,0,0,0.22)");
+    });
+  }
+
   drawPixelFloor(6, 206, 430, 36, false);
   drawPixelFloor(6, 242, 430, 172, false);
   drawPixelFloor(442, 246, 212, 168, false);
@@ -2902,62 +3014,115 @@ function bakeStaticWorld() {
   pxRect(244, 236, 70, 3, "#991b1b");
   pxRect(246, 241, 10, 5, "#ea580c"); pxRect(258, 241, 10, 5, "#db2777");
   pxRect(270, 241, 10, 5, "#16a34a"); pxRect(282, 241, 10, 5, "#64748b"); pxRect(294, 241, 18, 5, "#0284c7");
+  // 복도 상장 액자 & 안내문
+  pxBox(216, 233, 18, 12, "#fef9c3", "#78350f");
+  pxRect(220, 236, 10, 2, "#b45309"); pxRect(220, 240, 8, 2, "#94a3b8");
+  pxBox(326, 233, 20, 12, "#e0f2fe", "#1e3a8a");
+  pxRect(329, 236, 14, 2, "#0284c7"); pxRect(329, 240, 10, 2, "#64748b");
 
   pxRect(436, 240, 6, 10, wallC); drawDoorV(435, 250, 28); pxRect(436, 278, 6, 136, wallC);
   pxRect(0, 412, 22, 8, wallC); pxRect(58, 412, 602, 8, wallC);
   drawDoorH(22, 410, 36); pxBox(26, 398, 28, 10, "#15803d", "#052e16");
+  // 출입구 발판 매트
+  pxBox(22, 384, 36, 11, "#7f1d1d", "#271410");
+  pxRect(24, 386, 32, 2, "#b91c1c"); pxRect(24, 390, 32, 2, "#991b1b");
 
+  // 대기 테이블 + 잡지 + 미니 화분
   pxBox(8, 284, 74, 36, "#d79c63", "#231814"); pxRect(10, 286, 70, 3, "#eab681");
   pxBox(36, 296, 16, 11, "#f8fafc", "#475569");
+  pxBox(13, 291, 8, 8, "#78350f", "#271a12"); pxRect(14, 288, 6, 4, "#16a34a"); pxRect(15, 287, 3, 2, "#4ade80");
+  pxBox(60, 294, 12, 9, "#3b82f6", "#1e293b"); pxRect(62, 296, 8, 2, "#fef08a");
   pxBox(22, 277, 13, 6, "#523523", "#1d1511"); pxBox(52, 277, 13, 6, "#523523", "#1d1511");
   pxBox(22, 321, 13, 6, "#523523", "#1d1511"); pxBox(52, 321, 13, 6, "#523523", "#1d1511");
 
+  // 안내데스크 + 키보드 + 서류 + 스탠드
   pxRect(264, 268, 60, 62, "rgba(0,0,0,0.18)");
   pxBox(262, 266, 60, 16, "#d9a066", "#231814"); pxBox(262, 266, 18, 62, "#d9a066", "#231814");
   pxRect(264, 268, 56, 3, "#efc08e"); pxRect(264, 268, 14, 58, "#e6b17a");
   pxBox(284, 270, 14, 9, "#1e293b", "#0f172a"); pxRect(286, 272, 10, 5, "#38bdf8");
+  pxBox(285, 280, 11, 2, "#475569", "#0f172a");
+  pxBox(304, 270, 12, 8, "#ffffff", "#64748b"); pxRect(306, 272, 8, 1, "#ef4444");
+  pxBox(266, 270, 6, 6, "#f59e0b", "#78350f"); pxRect(267, 271, 4, 2, "#fef08a");
   pxBox(266, 294, 8, 7, "#0f172a", "#020617"); pxBox(267, 309, 6, 6, "#facc15", "#713f12");
   pxBox(290, 294, 11, 10, "#374151", "#111827");
 
+  // 정수기 + 물결 + 컵 디스펜서
   pxBox(68, 376, 18, 28, "#f8fafc", "#1e293b"); pxBox(71, 367, 12, 10, "#38bdf8", "#0369a1");
+  pxRect(72, 370, 10, 2, "#bae6fd"); pxRect(73, 373, 8, 2, "#0284c7");
   pxRect(72, 388, 3, 3, "#3b82f6"); pxRect(79, 388, 3, 3, "#ef4444");
+  pxBox(86, 378, 5, 11, "#e2e8f0", "#475569"); pxRect(87, 386, 3, 2, "#ffffff");
 
+  // 출석체크 키오스크 + 카메라·카드슬롯
   pxBox(96, 376, 26, 28, "#e2e8f0", "#1e293b"); pxBox(100, 379, 18, 10, "#0f172a", "#020617");
   pxRect(102, 382, 14, 4, "#22c55e"); pxRect(99, 392, 20, 8, "#94a3b8");
+  pxRect(108, 377, 2, 1, "#38bdf8");
+  pxRect(102, 394, 6, 2, "#334155"); pxRect(111, 394, 6, 3, "#facc15");
 
+  // 재활용 쓰레기통 4개
   for (let b = 0; b < 4; b++) {
     const bx = 132 + b * 18;
     pxBox(bx, 382, 15, 22, "#f8fafc", "#334155"); pxBox(bx, 380, 15, 6, "#facc15", "#854d0e");
+    pxRect(bx + 3, 383, 9, 1, "#a16207");
     pxRect(bx + 4, 391, 7, 6, ["#3b82f6", "#22c55e", "#f97316", "#64748b"][b]);
+    pxRect(bx + 6, 393, 3, 2, "#ffffff");
   }
 
+  // 프린터 + 용지함 + A4 박스
   pxBox(256, 372, 54, 32, "#f1f5f9", "#1e293b"); pxRect(260, 376, 46, 9, "#cbd5e1");
+  pxRect(262, 377, 26, 6, "#ffffff");
   pxRect(263, 388, 30, 7, "#94a3b8"); pxBox(314, 388, 16, 15, "#bae6fd", "#0369a1");
+  pxRect(317, 392, 10, 2, "#0284c7"); pxRect(318, 396, 8, 2, "#ffffff");
 
+  // 원장실 원탁 + 커피잔 받침 + 중앙 간식접시
   const tx = 498, ty = 282;
-  for (const [cx, cy] of [[-19,-9], [19,-9], [-19,10], [19,10]]) pxBox(tx + cx - 4, ty + cy - 4, 8, 8, "#374151", "#111827");
+  for (const [cx, cy] of [[-19,-9], [19,-9], [-19,10], [19,10]]) {
+    pxBox(tx + cx - 4, ty + cy - 4, 8, 8, "#374151", "#111827");
+    pxRect(tx + cx - 2, ty + cy - 2, 4, 4, "#4b5563");
+  }
   pctx.fillStyle = "#231814"; pctx.beginPath(); pctx.arc(tx, ty, 17, 0, Math.PI * 2); pctx.fill();
   pctx.fillStyle = "#e6c39c"; pctx.beginPath(); pctx.arc(tx, ty, 15, 0, Math.PI * 2); pctx.fill();
-  pxBox(tx - 6, ty - 4, 5, 5, "#ffffff", "#64748b"); pxBox(tx + 2, ty + 1, 5, 5, "#ffffff", "#64748b");
+  pxBox(tx - 7, ty - 5, 7, 7, "#cbd5e1", "#64748b"); pxBox(tx - 6, ty - 4, 5, 5, "#ffffff", "#64748b"); pxRect(tx - 5, ty - 3, 3, 3, "#451a03");
+  pxBox(tx + 1, ty, 7, 7, "#cbd5e1", "#64748b"); pxBox(tx + 2, ty + 1, 5, 5, "#ffffff", "#64748b"); pxRect(tx + 3, ty + 2, 3, 3, "#451a03");
+  pxBox(tx - 1, ty - 10, 7, 5, "#f8fafc", "#94a3b8"); pxRect(tx + 1, ty - 8, 3, 2, "#d97706");
 
+  // 냉장고 + 자석·메모
   pxBox(602, 250, 32, 32, "#f8fafc", "#1e293b"); pxRect(603, 264, 30, 2, "#94a3b8"); pxRect(627, 254, 2, 7, "#cbd5e1");
-  pxBox(602, 294, 32, 22, "#c58b52", "#231814");
+  pxRect(606, 254, 5, 5, "#fef08a"); pxRect(614, 254, 2, 2, "#ef4444"); pxRect(618, 256, 2, 2, "#3b82f6");
+  pxBox(602, 294, 32, 22, "#c58b52", "#231814"); pxRect(603, 295, 30, 2, "#eab681");
   if (isBaskinRobbinsDay()) { drawSnackPixel("br31", 606, 298); drawSnackPixel("br31", 617, 298); drawSnackPixel("br31", 612, 306); }
   else { drawSnackPixel("haribo_tub", 605, 297); drawSnackPixel("bouchard_mint", 616, 297); drawSnackPixel("bouchard_red", 624, 297); drawSnackPixel("haribo_mini", 617, 306); }
 
+  // 원장책상 + 키보드 + 마우스 + 시험지 뭉치 + 머그컵
   pxBox(528, 336, 82, 24, "#b87f49", "#231814"); pxRect(529, 337, 80, 3, "#d79c63");
   pxBox(546, 341, 24, 10, "#0f172a", "#020617"); pxRect(548, 343, 20, 6, "#38bdf8");
+  pxBox(548, 352, 16, 4, "#334155", "#0f172a"); pxBox(566, 352, 4, 4, "#475569", "#0f172a");
   pxBox(576, 341, 11, 11, "#1e293b", "#020617"); pxRect(577, 343, 2, 7, "#22d3ee");
-  pxBox(532, 343, 10, 8, "#dc2626", "#1e293b"); pxBox(560, 364, 14, 11, "#27272a", "#09090b");
+  pxBox(532, 343, 10, 8, "#dc2626", "#1e293b"); pxRect(534, 345, 6, 2, "#fca5a5");
+  pxBox(592, 341, 6, 6, "#f8fafc", "#475569"); pxRect(593, 342, 4, 3, "#451a03");
+  pxBox(592, 349, 13, 8, "#ffffff", "#64748b"); pxRect(594, 351, 8, 1, "#ef4444"); pxRect(594, 353, 9, 1, "#64748b");
+  pxBox(560, 364, 14, 11, "#27272a", "#09090b"); pxRect(562, 366, 10, 3, "#3f3f46");
 
+  // L자 책장 (책 높이·폭 다양화)
   const drawShelf = (bx, by, bw, bh) => {
     pxBox(bx, by, bw, bh, "#9f7045", "#231814");
-    const cols = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#f8fafc", "#8b5cf6"];
-    if (bw > bh) for (let px = bx + 3; px < bx + bw - 4; px += 4) pxRect(px, by + 3, 3, bh - 6, cols[px % cols.length]);
-    else for (let py = by + 3; py < by + bh - 4; py += 4) pxRect(bx + 3, py, bw - 6, 3, cols[py % cols.length]);
+    const cols = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#f8fafc", "#8b5cf6", "#f97316"];
+    if (bw > bh) {
+      for (let px = bx + 3; px < bx + bw - 5; px += 4) {
+        const shrink = (px % 3 === 0) ? 1 : 0;
+        pxRect(px, by + 3 + shrink, 3, bh - 6 - shrink, cols[px % cols.length]);
+        if (px % 24 === 0) pxRect(px + 2, by + 2, 1, bh - 4, "#5c3920");
+      }
+    } else {
+      for (let py = by + 3; py < by + bh - 5; py += 4) {
+        const shrink = (py % 3 === 0) ? 1 : 0;
+        pxRect(bx + 3 + shrink, py, bw - 6 - shrink, 3, cols[py % cols.length]);
+        if (py % 24 === 0) pxRect(bx + 2, py + 2, bw - 4, 1, "#5c3920");
+      }
+    }
   };
   drawShelf(444, 294, 16, 114); drawShelf(460, 392, 188, 16);
 
+  // 숨은 보물 미세 힌트 도트는 항상 최상단 레이어로 보존
   for (const t of getTreasures()) {
     const col = t.hintColor || "#fef08a";
     pxRect(t.x, t.y, 2, 1, col);
@@ -2976,7 +3141,56 @@ function drawWorldPixelArt() {
     drawDynamicChalkboard(cb, rKey);
   }
 
-  const nowTick = Math.floor(performance.now() / 160);
+  const nowMs = performance.now();
+  const nowTick = Math.floor(nowMs / 160);
+  const sundayMode = isSundayDarkClean();
+
+  // 3개 강의실 벽시계 실시간 시침·초침
+  const nowDate = new Date();
+  const secStep = nowDate.getSeconds();
+  const minStep = nowDate.getMinutes();
+  const secAng = (secStep / 60) * Math.PI * 2 - Math.PI / 2;
+  const minAng = (minStep / 60) * Math.PI * 2 - Math.PI / 2;
+  for (const [cx, cy] of [[162, 19], [380, 19], [598, 19]]) {
+    pxRect(cx - 2, cy - 2, 5, 5, "#f8fafc");
+    pxRect(cx + Math.round(Math.cos(minAng) * 2), cy + Math.round(Math.sin(minAng) * 2), 1, 1, "#1e293b");
+    pxRect(cx + Math.round(Math.cos(secAng) * 2), cy + Math.round(Math.sin(secAng) * 2), 1, 1, "#dc2626");
+    pxRect(cx, cy, 1, 1, "#111827");
+  }
+
+  // 복도 게시판 REC 표시등 점멸
+  if (Math.floor(nowMs / 550) % 2 === 0) pxRect(312, 236, 2, 2, "#ef4444");
+
+  // 로비 프린터 상태 LED 및 출력 용지 애니메이션
+  const robotAgent = agents.find(a => a.role === "robot");
+  const isPrinting = robotAgent && Math.hypot(robotAgent.x - 284, robotAgent.y - 360) < 28;
+  pxRect(302, 378, 2, 2, isPrinting ? (nowTick % 2 === 0 ? "#38bdf8" : "#facc15") : "#22c55e");
+  if (isPrinting && !sundayMode) {
+    const pLen = 2 + (nowTick % 4);
+    pxBox(273, 391, 10, pLen, "#ffffff", "#64748b");
+  }
+
+  // 원장실 PC RGB 본체 및 모니터·원탁 커피 김 연출
+  if (sundayMode) {
+    pxRect(577, 343, 1, 2, "#dc2626");
+  } else {
+    const rgbPalette = ["#22d3ee", "#a855f7", "#f43f5e", "#4ade80", "#facc15"];
+    const rgbIdx = Math.floor(nowMs / 420) % rgbPalette.length;
+    pxRect(577, 343, 2, 7, rgbPalette[rgbIdx]);
+    pxRect(581, 344, 4, 4, rgbPalette[(rgbIdx + 2) % rgbPalette.length]);
+    pxRect(549 + (nowTick % 8) * 2, 344, 3, 1, "#bae6fd");
+    pxRect(287 + (nowTick % 4) * 2, 273, 2, 1, "#e0f2fe");
+
+    // 원탁 위 두 잔의 커피에서 모락모락 피어오르는 김
+    const steamTick = Math.floor(nowMs / 280) % 4;
+    pxRect(493 + (steamTick % 2), 275 - steamTick, 1, 1, "rgba(255,255,255,0.65)");
+    pxRect(502 - (steamTick % 2), 280 - ((steamTick + 2) % 4), 1, 1, "rgba(255,255,255,0.65)");
+
+    // 1·3관 창문 햇살 속 미세 먼지 반짝임
+    if (nowTick % 3 === 0) pxRect(16 + (nowTick % 7), 34 + (nowTick % 12), 1, 1, "rgba(254, 249, 195, 0.7)");
+    if (nowTick % 4 === 1) pxRect(452 + (nowTick % 9), 36 + (nowTick % 14), 1, 1, "rgba(254, 249, 195, 0.7)");
+  }
+
   for (const rKey of ["room1", "room2", "room3"]) {
     const occByDesk = new Map();
     for (const a of agents) {
@@ -2992,7 +3206,8 @@ function drawPixelCharactersOnBuffer() {
     const by = (b.role === "owl" && b.owlState !== "perched") ? 9999 : b.y;
     return ay - by;
   });
-  const sirenTick = Math.floor(performance.now() / 160);
+  const nowMs = performance.now();
+  const sirenTick = Math.floor(nowMs / 160);
   for (const a of visible) {
     const isGhost = a.role === "ghost";
     const isRobot = a.role === "robot";
@@ -3000,11 +3215,13 @@ function drawPixelCharactersOnBuffer() {
     const isOwl = a.role === "owl";
     const isOwlFlying = isOwl && a.owlState !== "perched";
     const isWalking = a.path && a.path.length > 0;
+    const walkToggle = Math.floor(a.animFrame) % 2 === 0;
+    const writeToggle = Math.floor((nowMs + a.x * 13) / 480) % 2 === 0;
     const isEveHover = isRobot && a.robotMode === "eve";
     const bob = isOwlFlying
-      ? Math.round(Math.sin(performance.now() / 120) * 2 - 5)
+      ? Math.round(Math.sin(nowMs / 120) * 2 - 5)
       : isEveHover
-        ? Math.round(Math.sin(performance.now() / 140) * 2 - 1)
+        ? Math.round(Math.sin(nowMs / 140) * 2 - 1)
         : isWalking ? Math.round(Math.abs(Math.sin(a.animFrame * 2)) * -2) : (isGhost ? Math.round(Math.sin(a.ghostPhase) * 2) : 0);
     if (isOwl) a._renderBob = bob;
     const px = Math.round(a.x), py = Math.round(a.y + bob - (a.ascendOffset || 0));
@@ -3013,16 +3230,20 @@ function drawPixelCharactersOnBuffer() {
     if (isOwl) {
       if (a.owlState === "perched") poseKey = "owl_perch";
       else {
-        const flap = Math.floor(performance.now() / 170) % 2 === 0 ? "owl_fly1" : "owl_fly2";
+        const flap = Math.floor(nowMs / 170) % 2 === 0 ? "owl_fly1" : "owl_fly2";
         poseKey = a.carryingLetter ? flap : `${flap}_empty`;
       }
     } else if (isRobot) {
-      poseKey = a.robotMode === "eve" ? "robot_eve" : a.robotMode === "mo" ? "robot_mo" : "robot_walle";
+      const baseR = a.robotMode === "eve" ? "robot_eve" : a.robotMode === "mo" ? "robot_mo" : "robot_walle";
+      poseKey = (isWalking && baseR !== "robot_eve") ? `${baseR}_${walkToggle ? "w1" : "w2"}` : baseR;
     } else if (isCleaner) {
-      poseKey = a.cleanerType === "mop" ? "cleaner_mop" : a.cleanerType === "grab" ? "cleaner_grab" : "cleaner_scan";
+      const baseC = a.cleanerType === "mop" ? "cleaner_mop" : a.cleanerType === "grab" ? "cleaner_grab" : "cleaner_scan";
+      poseKey = isWalking ? `${baseC}_${walkToggle ? "w1" : "w2"}` : baseC;
     } else if (a.role === "director" && academyPhase === "lecture" && a.state === "teaching") poseKey = "wolverine";
     else if (a.state === "board_work") poseKey = "board";
+    else if (a.state === "studying" && academyPhase !== "break") poseKey = writeToggle ? "sit_write" : "sit_up";
     else if (a.state === "studying" || a.state === "break_phone") poseKey = "sit_up";
+    else if (isWalking) poseKey = `${a.dir === "up" ? "back" : "front"}_${walkToggle ? "w1" : "w2"}`;
     else if (a.dir === "up") poseKey = "back";
 
     const sprite = getCharacterSprite(a, poseKey);
@@ -3032,7 +3253,7 @@ function drawPixelCharactersOnBuffer() {
     pctx.fillStyle = isGhost ? "rgba(165, 243, 252, 0.25)" : isEveHover ? "rgba(56, 189, 248, 0.32)" : isOwlFlying ? "rgba(0,0,0,0.22)" : "rgba(0,0,0,0.36)";
     pctx.fillRect(px - 5, Math.round(a.y) + (isOwlFlying ? 7 : 3), 10, 2);
 
-    if (poseKey === "sit_up") {
+    if (poseKey === "sit_up" || poseKey === "sit_write") {
       pctx.drawImage(sprite, 0, 0, 16, 17, px - 8, py - 12, 16, 17);
     } else {
       pctx.drawImage(sprite, px - 8, py - 18);
