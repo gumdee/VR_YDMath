@@ -467,7 +467,6 @@ const DEFAULT_ACADEMY_DATA = {
     }
   ]
 };
-
 const SUNDAY_CLEANER_DEFS = [
   {
     id: "cleaner_01", name: "스캔봇", gender: "M", role: "cleaner", cleanerType: "scan", followIndex: 1,
@@ -695,6 +694,12 @@ const TEMPLATES = {
     ".KBBBBBBBBBBBBK.",".KBBBBBBBBBBBBK.",".KBBBBbBBbBBBBK.",".KBBBBbBBbBBBBK.",
     ".KBBBBBBBBBBBBK.",".KBBKBBKKBBKBBK.","..KK.KK..KK.KK..","................"
   ],
+  ghost_w2: [
+    ".....KKKKKK.....","...KKBBBBBBKK...","..KBBbbbbBBBBK..",".KBBBBBBBBBBBBK.",
+    ".KBBBEKBBKEBBBK.",".KBBBEKBBKEBBBK.",".KBBBBBBBBBBBBK.",".KBBssBBBBssBBK.",
+    ".KBBBBBBBBBBBBK.",".KBBBBBBBBBBBBK.",".KBBBBbBBbBBBBK.",".KBBBBbBBbBBBBK.",
+    ".KBBBBBBBBBBBBK.","..KBBKBBKBBKBBK.","...KK..KK..KK...","................"
+  ],
   robot_walle: [
     "................","...KKKK..KKKK...","..KVVVVK.KVVVVK.","..KVEEVK.KVEEVK.",
     "..KVVVVKKKVVVVK.","...KKKKSSKKKKK..","......KSSK......","..KKKKYYYYKKKK..",
@@ -848,7 +853,7 @@ function getCharacterSprite(char, poseKey) {
   }
 
   if (char.role === "ghost") {
-    const gGrid = TEMPLATES.ghost;
+    const gGrid = TEMPLATES[poseKey] || TEMPLATES.ghost;
     const pal = { K: char.colors.outline, B: char.colors.body, b: "#ffffff", s: char.colors.shade, E: "#0f172a" };
     for (let y = 0; y < gGrid.length; y++) {
       for (let x = 0; x < gGrid[y].length; x++) {
@@ -899,14 +904,32 @@ function getCharacterSprite(char, poseKey) {
   } else {
     octx.fillRect(6, 2, 2, 1); octx.fillRect(9, 2, 1, 1);
   }
+  const styleCode = (char.id || "").charCodeAt((char.id || "a").length - 1) % 2;
   if (!isBack && char.role !== "director") {
-    const styleCode = (char.id || "").charCodeAt((char.id || "a").length - 1) % 2;
     if (styleCode === 0) {
       octx.fillStyle = "#f8fafc";
       octx.fillRect(6, 11, 1, 2); octx.fillRect(9, 11, 1, 2);
     } else {
       octx.fillStyle = shadeHex(shirt, -48);
       octx.fillRect(7, 11, 1, 1); octx.fillRect(7, 13, 1, 1);
+    }
+  }
+
+  // 일부 학생 백팩 어깨끈(정면) & 미니 백팩(뒷모습 서 있을 때)
+  if (char.role === "student" && styleCode === 1) {
+    const strapC = shadeHex(pants, 38);
+    if (!isBack) {
+      octx.fillStyle = strapC;
+      octx.fillRect(4, 10, 1, 3); octx.fillRect(11, 10, 1, 3);
+      octx.fillStyle = "#cbd5e1";
+      octx.fillRect(4, 12, 1, 1); octx.fillRect(11, 12, 1, 1);
+    } else if (basePose === "back" || basePose === "board") {
+      octx.fillStyle = "#1c1411";
+      octx.fillRect(4, 9, 8, 5);
+      octx.fillStyle = strapC;
+      octx.fillRect(5, 10, 6, 3);
+      octx.fillStyle = "#cbd5e1";
+      octx.fillRect(7, 11, 2, 1);
     }
   }
 
@@ -931,14 +954,26 @@ function getCharacterSprite(char, poseKey) {
   if (char.role === "graduate") {
     octx.fillStyle = "#f8fafc"; octx.fillRect(2, 10, 2, 3); octx.fillRect(12, 10, 2, 3);
     octx.fillStyle = "#18181b"; octx.fillRect(2, 0, 12, 2); octx.fillRect(5, 2, 6, 1);
-    octx.fillStyle = "#facc15"; octx.fillRect(13, 1, 1, 3);
+    octx.fillStyle = "#facc15";
+    if (isWalk1) {
+      octx.fillRect(13, 1, 1, 2); octx.fillRect(14, 3, 1, 1);
+    } else if (isWalk2) {
+      octx.fillRect(12, 1, 1, 2); octx.fillRect(13, 3, 1, 1);
+    } else {
+      octx.fillRect(13, 1, 1, 3);
+    }
   }
 
   if (char.glasses && !isBack) {
     octx.fillStyle = "#0f172a"; octx.fillRect(4, 5, 3, 2); octx.fillRect(9, 5, 3, 2); octx.fillRect(7, 5, 2, 1);
     octx.fillStyle = "#e0f2fe"; octx.fillRect(5, 5, 1, 1); octx.fillRect(10, 5, 1, 1);
   }
-  if (char.hasCold && !isBack) { octx.fillStyle = "#ffffff"; octx.fillRect(5, 7, 6, 2); }
+  if (char.hasCold && !isBack) {
+    octx.fillStyle = "#ffffff"; octx.fillRect(5, 7, 6, 2);
+    octx.fillStyle = "#cbd5e1"; octx.fillRect(5, 8, 6, 1);
+    octx.fillStyle = "#e2e8f0"; octx.fillRect(7, 7, 2, 1);
+    octx.fillRect(4, 7, 1, 1); octx.fillRect(11, 7, 1, 1);
+  }
   if (basePose === "sit_up") {
     octx.fillStyle = "#1c1411"; octx.fillRect(13, 11, 2, 2);
     octx.fillStyle = skin; octx.fillRect(14, 11, 1, 1);
@@ -1683,7 +1718,6 @@ function updateOwl(a, sDt) {
     }
   }
 }
-
 function rallyCleanersToMo(announce = true) {
   const mo = agents.find(a => a.role === "robot");
   if (!mo) return;
@@ -2125,7 +2159,6 @@ function requestDirectorHelp(student) {
     dir.path = findPath(dir.x, dir.y, student.x, student.y + 14, dir);
   }
 }
-
 function updateRobotArrived(a) {
   if (a.targetAfterWalk === "sunday_clean") {
     a.robotMode = "mo";
@@ -2777,12 +2810,26 @@ function drawPixelWindow(x, y) {
   const night = isSundayDarkClean();
   pxBox(x, y, 22, 16, night ? "#0f172a" : "#7dd3fc", "#3e2719");
   pxRect(x + 1, y + 1, 20, 2, night ? "#1e293b" : "#bae6fd");
-  pxRect(x + 10, y + 2, 2, 12, "#6f4a32"); pxRect(x + 2, y + 7, 18, 2, "#6f4a32");
   if (night) {
-    pxRect(x + 4, y + 3, 2, 2, "#fef08a"); pxRect(x + 15, y + 10, 1, 1, "#e2e8f0");
-    pxRect(x + 17, y + 4, 1, 1, "#e2e8f0");
+    // 밤하늘 초승달 & 별
+    pxRect(x + 5, y + 3, 2, 1, "#fef08a");
+    pxRect(x + 4, y + 4, 1, 2, "#fef08a");
+    pxRect(x + 5, y + 6, 2, 1, "#fef08a");
+    pxRect(x + 14, y + 4, 1, 1, "#ffffff");
+    pxRect(x + 17, y + 5, 1, 1, "#fef9c3");
+    pxRect(x + 15, y + 10, 1, 1, "#e2e8f0");
+    pxRect(x + 5, y + 11, 1, 1, "#cbd5e1");
   } else {
-    pxRect(x + 4, y + 3, 3, 2, "#f0f9ff"); pxRect(x + 14, y + 10, 3, 2, "#f0f9ff");
+    // 푸른 하늘 구름 & 창밖 나무 끝 실루엣
+    pxRect(x + 4, y + 3, 3, 2, "#f0f9ff"); pxRect(x + 14, y + 4, 3, 2, "#f0f9ff");
+    pxRect(x + 2, y + 12, 18, 3, "#15803d");
+    pxRect(x + 3, y + 10, 6, 3, "#22c55e");
+    pxRect(x + 12, y + 11, 7, 3, "#22c55e");
+    pxRect(x + 5, y + 10, 2, 1, "#4ade80");
+    pxRect(x + 14, y + 11, 2, 1, "#4ade80");
+  }
+  pxRect(x + 10, y + 2, 2, 12, "#6f4a32"); pxRect(x + 2, y + 7, 18, 2, "#6f4a32");
+  if (!night) {
     pctx.fillStyle = "rgba(255, 247, 205, 0.14)";
     pctx.beginPath(); pctx.moveTo(x + 2, y + 18); pctx.lineTo(x + 20, y + 18);
     pctx.lineTo(x + 28, y + 62); pctx.lineTo(x - 6, y + 62); pctx.closePath(); pctx.fill();
@@ -2810,7 +2857,11 @@ function drawPixelFloor(x, y, w, h, isClassroom) {
       }
     }
   }
-  pxRect(x, y, w, 3, "rgba(18, 12, 8, 0.25)");
+  // 벽-바닥 경계 앰비언트 오클루전(1px 모서리 입체 음영)
+  pxRect(x, y, w, 3, "rgba(18, 12, 8, 0.24)");
+  pxRect(x, y, 1, h, "rgba(12, 8, 5, 0.22)");
+  pxRect(x + w - 1, y, 1, h, "rgba(12, 8, 5, 0.22)");
+  pxRect(x, y + h - 1, w, 1, "rgba(12, 8, 5, 0.22)");
 }
 
 function drawStaticDesk(d) {
@@ -2833,6 +2884,26 @@ function drawStaticDesk(d) {
 function drawDynamicDeskExtras(d, student, nowTick) {
   if (!student) return;
   const { x, y, num } = d;
+  const idStr = student.id || "stu";
+  let idHash = 0;
+  for (let i = 0; i < idStr.length; i++) idHash = (idHash + idStr.charCodeAt(i) * (i + 1)) % 97;
+
+  // 개인별 책상 위 교재 색상 차별화 (비시험 시간)
+  if (academyPhase !== "test") {
+    const bookColors = ["#dc2626", "#f59e0b", "#16a34a", "#2563eb", "#7c3aed"];
+    const bCol = bookColors[idHash % bookColors.length];
+    pxRect(x - 6, y - 6, 5, 1, bCol);
+    pxRect(x + 1, y - 6, 5, 1, bCol);
+  }
+
+  // 개인별 텀블러/물병 (책상 상단 귀퉁이)
+  const tumblerColors = ["#2dd4bf", "#f472b6", "#38bdf8", "#fbbf24", "#94a3b8"];
+  const tCol = tumblerColors[(idHash + 2) % tumblerColors.length];
+  const tx = idHash % 2 === 0 ? x - 13 : x + 10;
+  const ty = y - 18;
+  pxBox(tx, ty, 3, 5, tCol, "#1e293b");
+  pxRect(tx, ty - 1, 3, 1, "#e2e8f0");
+
   const auraType = academyPhase !== "break" && student.state === "studying"
     ? (academyPhase === "test" ? "dual" : student.focusAura) : null;
 
@@ -2865,6 +2936,10 @@ function drawDynamicDeskExtras(d, student, nowTick) {
     pxRect(fxL, fy - 4 - f, 3, 6 + f, "#f97316"); pxRect(fxR, fy - 5 + (f % 2), 3, 6, "#f97316");
     pxRect(fxL + 1, fy - 2, 2, 3, "#fde047"); pxRect(fxR + 1, fy - 2, 2, 3, "#fde047");
     if (auraType === "dual") { pxRect(fxL + 2, fy - 3, 1, 4, "#38bdf8"); pxRect(fxR, fy - 3, 1, 4, "#38bdf8"); }
+    // 집중 오라 불티 1px 상승
+    const spLift = (nowTick + num) % 4;
+    pxRect(fxL + 1, fy - 7 - spLift, 1, 1, spLift % 2 === 0 ? "#fef08a" : "#fb923c");
+    pxRect(fxR + 1, fy - 6 - ((spLift + 2) % 4), 1, 1, auraType === "dual" ? "#7dd3fc" : "#fde047");
     if ((nowTick + num) % 4 < 2) {
       pxRect(x - 13, y - 11, 3, 1, "#fef08a"); pxRect(x - 12, y - 12, 1, 3, "#fef08a");
       pxRect(x + 11, y - 10, 3, 1, "#bae6fd"); pxRect(x + 12, y - 11, 1, 3, "#bae6fd");
@@ -2894,6 +2969,27 @@ function drawStaticChalkboard(cb) {
   pxRect(cb.x + 37, cb.y + cb.h - 3, 7, 2, "#22c55e");
 }
 
+function getBoardGraphType(cb, roomKey) {
+  let refStudent = cb && cb.occupant ? agents.find(a => a.id === cb.occupant) : null;
+  if (!refStudent) {
+    const activeInRoom = agents.filter(a => isAgentVisible(a) && a.role === "student" && (a.activeRoom || a.room) === roomKey);
+    const pool = activeInRoom.length ? activeInRoom : agents.filter(a => a.role === "student" && a.room === roomKey);
+    if (pool.length) {
+      const idx = (academyPhase === "lecture" ? lectureIdx : 0) % pool.length;
+      refStudent = pool[idx];
+    }
+  }
+  if (refStudent) {
+    if (refStudent.boardGraphType && refStudent.boardGraphType !== "auto") return refStudent.boardGraphType;
+    const txt = `${(refStudent.boardFormula || []).join(" ")} ${refStudent.subject || ""}`;
+    if (/원|C₁|C1|교점/.test(txt)) return "circles";
+    if (/∫|삼차|접선|변곡|극값|t³|미적/.test(txt)) return "cubic";
+    if (/점근선|k\/|유리|쌍곡선/.test(txt)) return "rational";
+    if (/이차|포물선|f\(x\)=|꼭짓점/.test(txt)) return "parabola";
+  }
+  return roomKey === "room1" ? "circles" : roomKey === "room2" ? "cubic" : "rational";
+}
+
 function drawDynamicChalkboard(cb, roomKey) {
   if (isSundayDarkClean()) return;
   if (academyPhase !== "qna" && academyPhase !== "lecture") return;
@@ -2904,10 +3000,51 @@ function drawDynamicChalkboard(cb, roomKey) {
     pxRect(cb.x + 7, cb.y + 6 + i * 5, 3, 2, cols[i]);
     pxRect(cb.x + 13, cb.y + 6 + i * 5, 22 + (i * 7) % 24, 2, isLectureRoom ? cols[i] : "#e2e8f0");
   }
-  const gx = cb.x + cb.w - 32, gy = cb.y + 5;
-  pxRect(gx, gy + 10, 24, 1, "rgba(255,255,255,0.45)"); pxRect(gx + 12, gy + 2, 1, 16, "rgba(255,255,255,0.45)");
-  pctx.strokeStyle = isLectureRoom ? "#ef4444" : "#fde047"; pctx.lineWidth = 1;
-  pctx.beginPath(); pctx.moveTo(gx + 2, gy + 15); pctx.quadraticCurveTo(gx + 12, gy + 2, gx + 22, gy + 15); pctx.stroke();
+
+  const gx = cb.x + cb.w - 34, gy = cb.y + 5;
+  const gType = getBoardGraphType(cb, roomKey);
+  const mainC = isLectureRoom ? "#fef08a" : "#fde047";
+  const subC = isLectureRoom ? "#38bdf8" : "#93c5fd";
+
+  if (gType === "circles") {
+    // 두 원의 교점 & 공통현
+    pctx.strokeStyle = "#ffffff"; pctx.lineWidth = 1;
+    pctx.beginPath(); pctx.arc(gx + 10, gy + 10, 7, 0, Math.PI * 2); pctx.stroke();
+    pctx.strokeStyle = subC;
+    pctx.beginPath(); pctx.arc(gx + 18, gy + 10, 6, 0, Math.PI * 2); pctx.stroke();
+    pctx.strokeStyle = "#ef4444";
+    pctx.beginPath(); pctx.moveTo(gx + 15, gy + 2); pctx.lineTo(gx + 15, gy + 18); pctx.stroke();
+    pxRect(gx + 14, gy + 4, 2, 2, mainC);
+    pxRect(gx + 14, gy + 14, 2, 2, mainC);
+  } else if (gType === "cubic") {
+    // 삼차함수와 접선
+    pxRect(gx + 1, gy + 10, 26, 1, "rgba(255,255,255,0.4)");
+    pxRect(gx + 14, gy + 1, 1, 18, "rgba(255,255,255,0.4)");
+    pctx.strokeStyle = mainC; pctx.lineWidth = 1;
+    pctx.beginPath();
+    pctx.moveTo(gx + 3, gy + 17);
+    pctx.bezierCurveTo(gx + 9, gy + 1, gx + 18, gy + 19, gx + 25, gy + 3);
+    pctx.stroke();
+    pctx.strokeStyle = "#f43f5e";
+    pctx.beginPath(); pctx.moveTo(gx + 5, gy + 5); pctx.lineTo(gx + 22, gy + 14); pctx.stroke();
+    pxRect(gx + 10, gy + 7, 2, 2, subC);
+  } else if (gType === "rational") {
+    // 유리함수 점근선과 쌍곡선
+    pxRect(gx + 1, gy + 12, 26, 1, "rgba(255,255,255,0.35)");
+    pxRect(gx + 11, gy + 1, 1, 18, "rgba(255,255,255,0.35)");
+    for (let px = 2; px < 26; px += 3) pxRect(gx + px, gy + 8, 2, 1, "#ef4444");
+    for (let py = 2; py < 18; py += 3) pxRect(gx + 15, gy + py, 1, 2, "#ef4444");
+    pctx.strokeStyle = subC; pctx.lineWidth = 1;
+    pctx.beginPath(); pctx.moveTo(gx + 17, gy + 2); pctx.quadraticCurveTo(gx + 18, gy + 7, gx + 26, gy + 7); pctx.stroke();
+    pctx.beginPath(); pctx.moveTo(gx + 2, gy + 10); pctx.quadraticCurveTo(gx + 13, gy + 10, gx + 13, gy + 18); pctx.stroke();
+  } else {
+    // 이차함수 포물선
+    pxRect(gx + 1, gy + 11, 26, 1, "rgba(255,255,255,0.45)");
+    pxRect(gx + 14, gy + 2, 1, 16, "rgba(255,255,255,0.45)");
+    pctx.strokeStyle = mainC; pctx.lineWidth = 1;
+    pctx.beginPath(); pctx.moveTo(gx + 4, gy + 16); pctx.quadraticCurveTo(gx + 14, gy + 2, gx + 24, gy + 16); pctx.stroke();
+    pxRect(gx + 13, gy + 8, 2, 2, "#ef4444");
+  }
 }
 
 function drawClock(cx, cy, rimColor = "#4b382a") {
@@ -2942,14 +3079,12 @@ function bakeStaticWorld() {
   drawStaticClassroom(224, 6, 212, 200, "room2", 372);
   drawStaticClassroom(442, 6, 212, 234, "room3", 590);
 
-  // 강의실 창문 커튼·벽면 수학 포스터·3관 화분 입체 디테일
   const roomSpecs = [
     { rx: 6, rw: 212, tDeskX: 154, num: 1, doorX: 57, doorY: 196 },
     { rx: 224, rw: 212, tDeskX: 372, num: 2, doorX: 300, doorY: 196 },
     { rx: 442, rw: 212, tDeskX: 590, num: 3, doorX: 425, doorY: 207 }
   ];
   for (const rs of roomSpecs) {
-    // 창문 커튼 레일 및 좌우 주름
     const winXs = rs.num === 3 ? [rs.rx + 4, rs.rx + rs.rw - 28] : [rs.rx + 4];
     for (const wx of winXs) {
       pxRect(wx - 1, 9, 24, 1, "#4a3222");
@@ -2958,7 +3093,6 @@ function bakeStaticWorld() {
       pxRect(wx + 18, 12, 3, 13, "#f1e8d6");
       pxRect(wx + 19, 12, 1, 13, "#d6cbb5");
     }
-    // 칠판과 시계 사이 벽면 미니 수학 그래프 포스터
     pxBox(rs.rx + 137, 13, 12, 15, "#fffbeb", "#4b382a");
     pxRect(rs.rx + 139, 15, 8, 2, rs.num === 1 ? "#ea580c" : rs.num === 2 ? "#db2777" : "#16a34a");
     pxRect(rs.rx + 143, 18, 1, 8, "#94a3b8");
@@ -2967,24 +3101,20 @@ function bakeStaticWorld() {
     pxRect(rs.rx + 142, 20, 3, 1, "#2563eb");
     pxRect(rs.rx + 145, 24, 2, 1, "#2563eb");
 
-    // 선생님 책상 위 색분필·빨간 채점펜·머그컵 소품
     pxRect(rs.tDeskX + 22, 65, 6, 1, "#dc2626");
     pxBox(rs.tDeskX + 2, 60, 4, 4, "#0ea5e9", "#1e293b");
     pxRect(rs.tDeskX + 3, 61, 2, 1, "#e0f2fe");
 
-    // 강의실 문 옆 호수 명패
     pxBox(rs.doorX, rs.doorY, 10, 7, "#fef3c7", "#78350f");
     drawTinyNum(rs.num, rs.doorX + 3, rs.doorY + 1, "#78350f");
   }
 
-  // 3관 화분 잎사귀 입체 명암 & 흙 질감
   pxRect(628, 217, 14, 2, "#5c4033");
   pxRect(624, 205, 5, 6, "#15803d");
   pxRect(640, 204, 6, 7, "#15803d");
   pxRect(630, 196, 8, 5, "#22c55e");
   pxRect(632, 199, 5, 4, "#86efac");
 
-  // 학생 책상별 필통·지우개·의자 그림자 디테일
   const caseColors = ["#3b82f6", "#ec4899", "#10b981", "#8b5cf6", "#f59e0b"];
   for (const rKey of ["room1", "room2", "room3"]) {
     DESKS[rKey].forEach(d => {
@@ -3014,7 +3144,6 @@ function bakeStaticWorld() {
   pxRect(244, 236, 70, 3, "#991b1b");
   pxRect(246, 241, 10, 5, "#ea580c"); pxRect(258, 241, 10, 5, "#db2777");
   pxRect(270, 241, 10, 5, "#16a34a"); pxRect(282, 241, 10, 5, "#64748b"); pxRect(294, 241, 18, 5, "#0284c7");
-  // 복도 상장 액자 & 안내문
   pxBox(216, 233, 18, 12, "#fef9c3", "#78350f");
   pxRect(220, 236, 10, 2, "#b45309"); pxRect(220, 240, 8, 2, "#94a3b8");
   pxBox(326, 233, 20, 12, "#e0f2fe", "#1e3a8a");
@@ -3023,11 +3152,23 @@ function bakeStaticWorld() {
   pxRect(436, 240, 6, 10, wallC); drawDoorV(435, 250, 28); pxRect(436, 278, 6, 136, wallC);
   pxRect(0, 412, 22, 8, wallC); pxRect(58, 412, 602, 8, wallC);
   drawDoorH(22, 410, 36); pxBox(26, 398, 28, 10, "#15803d", "#052e16");
-  // 출입구 발판 매트
   pxBox(22, 384, 36, 11, "#7f1d1d", "#271410");
   pxRect(24, 386, 32, 2, "#b91c1c"); pxRect(24, 390, 32, 2, "#991b1b");
 
-  // 대기 테이블 + 잡지 + 미니 화분
+  // 출입구 왼쪽 벽 우산꽂이(우산 2개 · 동선과 분리)
+  pxBox(9, 398, 9, 11, "#475569", "#1e293b");
+  pxRect(10, 400, 7, 1, "#94a3b8");
+  pxRect(11, 392, 2, 7, "#38bdf8"); pxRect(11, 391, 2, 1, "#f8fafc");
+  pxRect(14, 393, 2, 6, "#f59e0b"); pxRect(14, 392, 2, 1, "#78350f");
+
+  // 로비-원장실 사이 벽면 빨간 미니 소화기(문 아래 벽 가장자리)
+  pxBox(427, 290, 8, 13, "#dc2626", "#1e293b");
+  pxRect(429, 292, 2, 8, "#f87171");
+  pxRect(428, 288, 6, 2, "#1e293b");
+  pxRect(432, 290, 2, 5, "#0f172a");
+  pxRect(427, 303, 8, 2, "#facc15");
+
+  // 대기 테이블
   pxBox(8, 284, 74, 36, "#d79c63", "#231814"); pxRect(10, 286, 70, 3, "#eab681");
   pxBox(36, 296, 16, 11, "#f8fafc", "#475569");
   pxBox(13, 291, 8, 8, "#78350f", "#271a12"); pxRect(14, 288, 6, 4, "#16a34a"); pxRect(15, 287, 3, 2, "#4ade80");
@@ -3035,7 +3176,7 @@ function bakeStaticWorld() {
   pxBox(22, 277, 13, 6, "#523523", "#1d1511"); pxBox(52, 277, 13, 6, "#523523", "#1d1511");
   pxBox(22, 321, 13, 6, "#523523", "#1d1511"); pxBox(52, 321, 13, 6, "#523523", "#1d1511");
 
-  // 안내데스크 + 키보드 + 서류 + 스탠드
+  // 안내데스크
   pxRect(264, 268, 60, 62, "rgba(0,0,0,0.18)");
   pxBox(262, 266, 60, 16, "#d9a066", "#231814"); pxBox(262, 266, 18, 62, "#d9a066", "#231814");
   pxRect(264, 268, 56, 3, "#efc08e"); pxRect(264, 268, 14, 58, "#e6b17a");
@@ -3046,35 +3187,42 @@ function bakeStaticWorld() {
   pxBox(266, 294, 8, 7, "#0f172a", "#020617"); pxBox(267, 309, 6, 6, "#facc15", "#713f12");
   pxBox(290, 294, 11, 10, "#374151", "#111827");
 
-  // 정수기 + 물결 + 컵 디스펜서
+  // 정수기
   pxBox(68, 376, 18, 28, "#f8fafc", "#1e293b"); pxBox(71, 367, 12, 10, "#38bdf8", "#0369a1");
   pxRect(72, 370, 10, 2, "#bae6fd"); pxRect(73, 373, 8, 2, "#0284c7");
   pxRect(72, 388, 3, 3, "#3b82f6"); pxRect(79, 388, 3, 3, "#ef4444");
   pxBox(86, 378, 5, 11, "#e2e8f0", "#475569"); pxRect(87, 386, 3, 2, "#ffffff");
 
-  // 출석체크 키오스크 + 카메라·카드슬롯
+  // 출석체크 키오스크
   pxBox(96, 376, 26, 28, "#e2e8f0", "#1e293b"); pxBox(100, 379, 18, 10, "#0f172a", "#020617");
   pxRect(102, 382, 14, 4, "#22c55e"); pxRect(99, 392, 20, 8, "#94a3b8");
   pxRect(108, 377, 2, 1, "#38bdf8");
   pxRect(102, 394, 6, 2, "#334155"); pxRect(111, 394, 6, 3, "#facc15");
 
-  // 재활용 쓰레기통 4개
+  // 재활용 쓰레기통 4개 (발판 페달·분리수거 띠 강화)
+  const binColors = ["#3b82f6", "#22c55e", "#f97316", "#64748b"];
   for (let b = 0; b < 4; b++) {
     const bx = 132 + b * 18;
     pxBox(bx, 382, 15, 22, "#f8fafc", "#334155"); pxBox(bx, 380, 15, 6, "#facc15", "#854d0e");
     pxRect(bx + 3, 383, 9, 1, "#a16207");
-    pxRect(bx + 4, 391, 7, 6, ["#3b82f6", "#22c55e", "#f97316", "#64748b"][b]);
+    pxRect(bx + 1, 387, 13, 2, binColors[b]);
+    pxRect(bx + 4, 391, 7, 6, binColors[b]);
     pxRect(bx + 6, 393, 3, 2, "#ffffff");
+    pxBox(bx + 5, 403, 5, 2, "#cbd5e1", "#334155");
   }
 
-  // 프린터 + 용지함 + A4 박스
+  // 프린터
   pxBox(256, 372, 54, 32, "#f1f5f9", "#1e293b"); pxRect(260, 376, 46, 9, "#cbd5e1");
   pxRect(262, 377, 26, 6, "#ffffff");
   pxRect(263, 388, 30, 7, "#94a3b8"); pxBox(314, 388, 16, 15, "#bae6fd", "#0369a1");
   pxRect(317, 392, 10, 2, "#0284c7"); pxRect(318, 396, 8, 2, "#ffffff");
 
-  // 원장실 원탁 + 커피잔 받침 + 중앙 간식접시
+  // 원장실 원탁 아래 격자 카펫 러그
   const tx = 498, ty = 282;
+  pxBox(473, 261, 50, 42, "#7f1d1d", "#e7d8c1");
+  pxRect(475, 263, 46, 38, "#991b1b");
+  for (let rx = 477; rx < 519; rx += 6) pxRect(rx, 263, 1, 38, "#b45309");
+  for (let ry = 265; ry < 300; ry += 6) pxRect(475, ry, 46, 1, "#b45309");
   for (const [cx, cy] of [[-19,-9], [19,-9], [-19,10], [19,10]]) {
     pxBox(tx + cx - 4, ty + cy - 4, 8, 8, "#374151", "#111827");
     pxRect(tx + cx - 2, ty + cy - 2, 4, 4, "#4b5563");
@@ -3085,14 +3233,14 @@ function bakeStaticWorld() {
   pxBox(tx + 1, ty, 7, 7, "#cbd5e1", "#64748b"); pxBox(tx + 2, ty + 1, 5, 5, "#ffffff", "#64748b"); pxRect(tx + 3, ty + 2, 3, 3, "#451a03");
   pxBox(tx - 1, ty - 10, 7, 5, "#f8fafc", "#94a3b8"); pxRect(tx + 1, ty - 8, 3, 2, "#d97706");
 
-  // 냉장고 + 자석·메모
+  // 냉장고 + 간식 테이블
   pxBox(602, 250, 32, 32, "#f8fafc", "#1e293b"); pxRect(603, 264, 30, 2, "#94a3b8"); pxRect(627, 254, 2, 7, "#cbd5e1");
   pxRect(606, 254, 5, 5, "#fef08a"); pxRect(614, 254, 2, 2, "#ef4444"); pxRect(618, 256, 2, 2, "#3b82f6");
   pxBox(602, 294, 32, 22, "#c58b52", "#231814"); pxRect(603, 295, 30, 2, "#eab681");
   if (isBaskinRobbinsDay()) { drawSnackPixel("br31", 606, 298); drawSnackPixel("br31", 617, 298); drawSnackPixel("br31", 612, 306); }
   else { drawSnackPixel("haribo_tub", 605, 297); drawSnackPixel("bouchard_mint", 616, 297); drawSnackPixel("bouchard_red", 624, 297); drawSnackPixel("haribo_mini", 617, 306); }
 
-  // 원장책상 + 키보드 + 마우스 + 시험지 뭉치 + 머그컵
+  // 원장책상
   pxBox(528, 336, 82, 24, "#b87f49", "#231814"); pxRect(529, 337, 80, 3, "#d79c63");
   pxBox(546, 341, 24, 10, "#0f172a", "#020617"); pxRect(548, 343, 20, 6, "#38bdf8");
   pxBox(548, 352, 16, 4, "#334155", "#0f172a"); pxBox(566, 352, 4, 4, "#475569", "#0f172a");
@@ -3102,7 +3250,7 @@ function bakeStaticWorld() {
   pxBox(592, 349, 13, 8, "#ffffff", "#64748b"); pxRect(594, 351, 8, 1, "#ef4444"); pxRect(594, 353, 9, 1, "#64748b");
   pxBox(560, 364, 14, 11, "#27272a", "#09090b"); pxRect(562, 366, 10, 3, "#3f3f46");
 
-  // L자 책장 (책 높이·폭 다양화)
+  // L자 책장 + 책장 위 트로피·미니 지구본·눕혀 쌓은 책
   const drawShelf = (bx, by, bw, bh) => {
     pxBox(bx, by, bw, bh, "#9f7045", "#231814");
     const cols = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#f8fafc", "#8b5cf6", "#f97316"];
@@ -3121,6 +3269,18 @@ function bakeStaticWorld() {
     }
   };
   drawShelf(444, 294, 16, 114); drawShelf(460, 392, 188, 16);
+  // 금빛 트로피
+  pxBox(473, 384, 7, 5, "#facc15", "#713f12");
+  pxRect(472, 385, 1, 2, "#fde047"); pxRect(480, 385, 1, 2, "#fde047");
+  pxRect(475, 389, 3, 2, "#ca8a04"); pxRect(474, 391, 5, 1, "#78350f");
+  // 미니 지구본
+  pxBox(493, 383, 7, 7, "#38bdf8", "#1e3a8a");
+  pxRect(495, 385, 3, 2, "#22c55e"); pxRect(497, 387, 2, 2, "#22c55e");
+  pxRect(495, 390, 3, 2, "#92400e");
+  // 눕혀 쌓은 책 3권
+  pxBox(510, 389, 12, 3, "#dc2626", "#450a0a");
+  pxBox(511, 386, 10, 3, "#2563eb", "#172554");
+  pxBox(512, 383, 9, 3, "#facc15", "#713f12");
 
   // 숨은 보물 미세 힌트 도트는 항상 최상단 레이어로 보존
   for (const t of getTreasures()) {
@@ -3145,6 +3305,22 @@ function drawWorldPixelArt() {
   const nowTick = Math.floor(nowMs / 160);
   const sundayMode = isSundayDarkClean();
 
+  // 복도 시간표 게시판 요일 동기화
+  const curCfg = getSessionsConfig()[selectedSession];
+  if (curCfg) {
+    const clsColor = { "중3A": "#ea580c", "고2A": "#db2777", "고1A": "#16a34a", "중3B": "#64748b" };
+    ["room1", "room2", "room3"].forEach((rk, idx) => {
+      const bx = 246 + idx * 12;
+      let col = "#334155";
+      if (!sundayMode) {
+        const cls = curCfg.classes.find(c => c.room === rk);
+        if (cls) col = clsColor[cls.group] || "#0284c7";
+        else if (curCfg.studyRooms.includes(rk)) col = "#0d9488";
+      }
+      pxRect(bx, 241, 10, 5, col);
+    });
+  }
+
   // 3개 강의실 벽시계 실시간 시침·초침
   const nowDate = new Date();
   const secStep = nowDate.getSeconds();
@@ -3161,10 +3337,31 @@ function drawWorldPixelArt() {
   // 복도 게시판 REC 표시등 점멸
   if (Math.floor(nowMs / 550) % 2 === 0) pxRect(312, 236, 2, 2, "#ef4444");
 
-  // 로비 프린터 상태 LED 및 출력 용지 애니메이션
+  // 16~18일 안내데스크 위 편지 봉투 더미
+  if (isNewsletterDay() && !sundayMode) {
+    pxBox(304, 271, 9, 6, "#fffdf7", "#475569");
+    pxBox(306, 269, 9, 6, "#ffffff", "#334155");
+    pxRect(309, 271, 2, 2, "#dc2626");
+  }
+
+  // 정수기 물통 기포 반짝임
+  if (!sundayMode) {
+    const b1 = nowTick % 6;
+    const b2 = (nowTick + 3) % 6;
+    pxRect(74, 374 - b1, 1, 1, "#ffffff");
+    pxRect(79, 374 - b2, 1, 1, "#e0f2fe");
+  }
+
+  // 로비 프린터 상태 LED, 출력 용지 및 클리닉 용지 뭉치 동적 반영
   const robotAgent = agents.find(a => a.role === "robot");
   const isPrinting = robotAgent && Math.hypot(robotAgent.x - 284, robotAgent.y - 360) < 28;
   pxRect(302, 378, 2, 2, isPrinting ? (nowTick % 2 === 0 ? "#38bdf8" : "#facc15") : "#22c55e");
+  const workingClinicCnt = agents.filter(a => isAgentVisible(a) && a.role === "student" && a.clinicPaper).length;
+  if (!sundayMode && (isPrinting || workingClinicCnt > 0)) {
+    const stackH = Math.min(4, 1 + Math.ceil(workingClinicCnt / 2));
+    pxBox(316, 388 - stackH, 12, stackH + 1, "#ffffff", "#64748b");
+    pxRect(318, 388 - stackH + 1, 6, 1, "#ea580c");
+  }
   if (isPrinting && !sundayMode) {
     const pLen = 2 + (nowTick % 4);
     pxBox(273, 391, 10, pLen, "#ffffff", "#64748b");
@@ -3181,12 +3378,10 @@ function drawWorldPixelArt() {
     pxRect(549 + (nowTick % 8) * 2, 344, 3, 1, "#bae6fd");
     pxRect(287 + (nowTick % 4) * 2, 273, 2, 1, "#e0f2fe");
 
-    // 원탁 위 두 잔의 커피에서 모락모락 피어오르는 김
     const steamTick = Math.floor(nowMs / 280) % 4;
     pxRect(493 + (steamTick % 2), 275 - steamTick, 1, 1, "rgba(255,255,255,0.65)");
     pxRect(502 - (steamTick % 2), 280 - ((steamTick + 2) % 4), 1, 1, "rgba(255,255,255,0.65)");
 
-    // 1·3관 창문 햇살 속 미세 먼지 반짝임
     if (nowTick % 3 === 0) pxRect(16 + (nowTick % 7), 34 + (nowTick % 12), 1, 1, "rgba(254, 249, 195, 0.7)");
     if (nowTick % 4 === 1) pxRect(452 + (nowTick % 9), 36 + (nowTick % 14), 1, 1, "rgba(254, 249, 195, 0.7)");
   }
@@ -3199,7 +3394,6 @@ function drawWorldPixelArt() {
     DESKS[rKey].forEach((d, idx) => drawDynamicDeskExtras(d, occByDesk.get(idx) || null, nowTick));
   }
 }
-
 function drawPixelCharactersOnBuffer() {
   const visible = agents.filter(isAgentVisible).sort((a, b) => {
     const ay = (a.role === "owl" && a.owlState !== "perched") ? 9999 : a.y;
@@ -3233,6 +3427,8 @@ function drawPixelCharactersOnBuffer() {
         const flap = Math.floor(nowMs / 170) % 2 === 0 ? "owl_fly1" : "owl_fly2";
         poseKey = a.carryingLetter ? flap : `${flap}_empty`;
       }
+    } else if (isGhost) {
+      poseKey = Math.floor(nowMs / 280) % 2 === 0 ? "ghost" : "ghost_w2";
     } else if (isRobot) {
       const baseR = a.robotMode === "eve" ? "robot_eve" : a.robotMode === "mo" ? "robot_mo" : "robot_walle";
       poseKey = (isWalking && baseR !== "robot_eve") ? `${baseR}_${walkToggle ? "w1" : "w2"}` : baseR;
@@ -3257,6 +3453,12 @@ function drawPixelCharactersOnBuffer() {
       pctx.drawImage(sprite, 0, 0, 16, 17, px - 8, py - 12, 16, 17);
     } else {
       pctx.drawImage(sprite, px - 8, py - 18);
+    }
+
+    if (isEveHover) {
+      const fLen = 1 + (sirenTick % 3);
+      pxRect(px - 1, py + 1, 2, fLen, "#38bdf8");
+      pxRect(px, py + 1, 1, Math.max(1, fLen - 1), sirenTick % 2 === 0 ? "#ffffff" : "#bae6fd");
     }
 
     if (isRobot) {
