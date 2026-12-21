@@ -56,14 +56,18 @@
         {
           "room": "room3",
           "group": "고1A"
+        },
+        {
+          "room": "room2",
+          "group": "고2A",
+          "excludeIds": [
+            "stu_04",
+            "stu_06"
+          ]
         }
       ],
-      "studyRooms": [
-        "room2"
-      ],
-      "fixedSelf": {
-        "stu_05": "room2"
-      }
+      "studyRooms": [],
+      "fixedSelf": {}
     },
     "tue": {
       "name": "화요일",
@@ -190,6 +194,464 @@
       "fixedSelf": {}
     }
   },
+  "furniture": [
+    {
+      "id": "board_r1",
+      "name": "1관 칠판",
+      "category": "room1",
+      "x": 30,
+      "y": 12,
+      "enabled": true
+    },
+    {
+      "id": "tdesk_r1",
+      "name": "1관 선생님책상",
+      "category": "room1",
+      "x": 154,
+      "y": 58,
+      "enabled": true
+    },
+    {
+      "id": "clock_r1",
+      "name": "1관 벽시계",
+      "category": "room1",
+      "x": 162,
+      "y": 19,
+      "enabled": true
+    },
+    {
+      "id": "win_r1",
+      "name": "1관 창문",
+      "category": "room1",
+      "x": 10,
+      "y": 11,
+      "enabled": true
+    },
+    {
+      "id": "desk_r1_1",
+      "name": "1관 1번 책상",
+      "category": "desks_r1",
+      "x": 42,
+      "y": 96,
+      "enabled": true
+    },
+    {
+      "id": "desk_r1_2",
+      "name": "1관 2번 책상",
+      "category": "desks_r1",
+      "x": 42,
+      "y": 134,
+      "enabled": true
+    },
+    {
+      "id": "desk_r1_3",
+      "name": "1관 3번 책상",
+      "category": "desks_r1",
+      "x": 42,
+      "y": 172,
+      "enabled": true
+    },
+    {
+      "id": "desk_r1_4",
+      "name": "1관 4번 책상",
+      "category": "desks_r1",
+      "x": 149,
+      "y": 96,
+      "enabled": true
+    },
+    {
+      "id": "desk_r1_5",
+      "name": "1관 5번 책상",
+      "category": "desks_r1",
+      "x": 149,
+      "y": 134,
+      "enabled": true
+    },
+    {
+      "id": "desk_r1_6",
+      "name": "1관 6번 책상",
+      "category": "desks_r1",
+      "x": 149,
+      "y": 172,
+      "enabled": true
+    },
+    {
+      "id": "desk_r1_7",
+      "name": "1관 7번 책상",
+      "category": "desks_r1",
+      "x": 182,
+      "y": 96,
+      "enabled": true
+    },
+    {
+      "id": "desk_r1_8",
+      "name": "1관 8번 책상",
+      "category": "desks_r1",
+      "x": 182,
+      "y": 134,
+      "enabled": true
+    },
+    {
+      "id": "desk_r1_9",
+      "name": "1관 9번 책상",
+      "category": "desks_r1",
+      "x": 182,
+      "y": 172,
+      "enabled": true
+    },
+    {
+      "id": "board_r2",
+      "name": "2관 칠판",
+      "category": "room2",
+      "x": 248,
+      "y": 12,
+      "enabled": true
+    },
+    {
+      "id": "tdesk_r2",
+      "name": "2관 선생님책상",
+      "category": "room2",
+      "x": 372,
+      "y": 58,
+      "enabled": true
+    },
+    {
+      "id": "clock_r2",
+      "name": "2관 벽시계",
+      "category": "room2",
+      "x": 380,
+      "y": 19,
+      "enabled": true
+    },
+    {
+      "id": "win_r2",
+      "name": "2관 창문",
+      "category": "room2",
+      "x": 228,
+      "y": 11,
+      "enabled": true
+    },
+    {
+      "id": "desk_r2_1",
+      "name": "2관 1번 책상",
+      "category": "desks_r2",
+      "x": 260,
+      "y": 96,
+      "enabled": true
+    },
+    {
+      "id": "desk_r2_2",
+      "name": "2관 2번 책상",
+      "category": "desks_r2",
+      "x": 260,
+      "y": 134,
+      "enabled": true
+    },
+    {
+      "id": "desk_r2_3",
+      "name": "2관 3번 책상",
+      "category": "desks_r2",
+      "x": 260,
+      "y": 172,
+      "enabled": true
+    },
+    {
+      "id": "desk_r2_4",
+      "name": "2관 4번 책상",
+      "category": "desks_r2",
+      "x": 367,
+      "y": 96,
+      "enabled": true
+    },
+    {
+      "id": "desk_r2_5",
+      "name": "2관 5번 책상",
+      "category": "desks_r2",
+      "x": 367,
+      "y": 134,
+      "enabled": true
+    },
+    {
+      "id": "desk_r2_6",
+      "name": "2관 6번 책상",
+      "category": "desks_r2",
+      "x": 367,
+      "y": 172,
+      "enabled": true
+    },
+    {
+      "id": "desk_r2_7",
+      "name": "2관 7번 책상",
+      "category": "desks_r2",
+      "x": 400,
+      "y": 96,
+      "enabled": true
+    },
+    {
+      "id": "desk_r2_8",
+      "name": "2관 8번 책상",
+      "category": "desks_r2",
+      "x": 400,
+      "y": 134,
+      "enabled": true
+    },
+    {
+      "id": "desk_r2_9",
+      "name": "2관 9번 책상",
+      "category": "desks_r2",
+      "x": 400,
+      "y": 172,
+      "enabled": true
+    },
+    {
+      "id": "board_r3",
+      "name": "3관 칠판",
+      "category": "room3",
+      "x": 466,
+      "y": 12,
+      "enabled": true
+    },
+    {
+      "id": "tdesk_r3",
+      "name": "3관 선생님책상",
+      "category": "room3",
+      "x": 590,
+      "y": 58,
+      "enabled": true
+    },
+    {
+      "id": "clock_r3",
+      "name": "3관 빨간벽시계",
+      "category": "room3",
+      "x": 598,
+      "y": 19,
+      "enabled": true
+    },
+    {
+      "id": "win_r3_l",
+      "name": "3관 좌측 창문",
+      "category": "room3",
+      "x": 446,
+      "y": 11,
+      "enabled": true
+    },
+    {
+      "id": "win_r3_r",
+      "name": "3관 우측 창문",
+      "category": "room3",
+      "x": 626,
+      "y": 11,
+      "enabled": false
+    },
+    {
+      "id": "plant_r3",
+      "name": "3관 화분",
+      "category": "room3",
+      "x": 628,
+      "y": 226,
+      "enabled": true
+    },
+    {
+      "id": "desk_r3_1",
+      "name": "3관 1번 책상",
+      "category": "desks_r3",
+      "x": 478,
+      "y": 92,
+      "enabled": true
+    },
+    {
+      "id": "desk_r3_2",
+      "name": "3관 2번 책상",
+      "category": "desks_r3",
+      "x": 478,
+      "y": 128,
+      "enabled": true
+    },
+    {
+      "id": "desk_r3_3",
+      "name": "3관 3번 책상",
+      "category": "desks_r3",
+      "x": 478,
+      "y": 164,
+      "enabled": true
+    },
+    {
+      "id": "desk_r3_4",
+      "name": "3관 4번 책상",
+      "category": "desks_r3",
+      "x": 585,
+      "y": 92,
+      "enabled": true
+    },
+    {
+      "id": "desk_r3_5",
+      "name": "3관 5번 책상",
+      "category": "desks_r3",
+      "x": 585,
+      "y": 128,
+      "enabled": true
+    },
+    {
+      "id": "desk_r3_6",
+      "name": "3관 6번 책상",
+      "category": "desks_r3",
+      "x": 585,
+      "y": 164,
+      "enabled": true
+    },
+    {
+      "id": "desk_r3_7",
+      "name": "3관 7번 책상",
+      "category": "desks_r3",
+      "x": 585,
+      "y": 200,
+      "enabled": true
+    },
+    {
+      "id": "desk_r3_8",
+      "name": "3관 8번 책상",
+      "category": "desks_r3",
+      "x": 619,
+      "y": 92,
+      "enabled": true
+    },
+    {
+      "id": "desk_r3_9",
+      "name": "3관 9번 책상",
+      "category": "desks_r3",
+      "x": 619,
+      "y": 128,
+      "enabled": true
+    },
+    {
+      "id": "desk_r3_10",
+      "name": "3관 10번 책상",
+      "category": "desks_r3",
+      "x": 619,
+      "y": 200,
+      "enabled": true
+    },
+    {
+      "id": "timetable_board",
+      "name": "복도 시간표 게시판",
+      "category": "lobby",
+      "x": 242,
+      "y": 234,
+      "enabled": true
+    },
+    {
+      "id": "wait_table",
+      "name": "로비 대기테이블",
+      "category": "lobby",
+      "x": 8,
+      "y": 284,
+      "enabled": true
+    },
+    {
+      "id": "info_desk",
+      "name": "안내데스크",
+      "category": "lobby",
+      "x": 327,
+      "y": 296,
+      "enabled": true
+    },
+    {
+      "id": "water_cooler",
+      "name": "정수기",
+      "category": "lobby",
+      "x": 133,
+      "y": 376,
+      "enabled": true
+    },
+    {
+      "id": "stamp_kiosk",
+      "name": "출석체크 키오스크",
+      "category": "lobby",
+      "x": 171,
+      "y": 376,
+      "enabled": true
+    },
+    {
+      "id": "recycle_bins",
+      "name": "재활용 쓰레기통(4개)",
+      "category": "lobby",
+      "x": 217,
+      "y": 382,
+      "enabled": true
+    },
+    {
+      "id": "printer_station",
+      "name": "프린터·용지함",
+      "category": "lobby",
+      "x": 326,
+      "y": 372,
+      "enabled": true
+    },
+    {
+      "id": "umbrella_stand",
+      "name": "우산꽂이",
+      "category": "lobby",
+      "x": 204,
+      "y": 256,
+      "enabled": true
+    },
+    {
+      "id": "extinguisher",
+      "name": "미니 소화기",
+      "category": "lobby",
+      "x": 10,
+      "y": 213,
+      "enabled": true
+    },
+    {
+      "id": "round_table",
+      "name": "원장실 원탁·러그",
+      "category": "director",
+      "x": 513,
+      "y": 282,
+      "enabled": true
+    },
+    {
+      "id": "fridge",
+      "name": "냉장고",
+      "category": "director",
+      "x": 602,
+      "y": 250,
+      "enabled": true
+    },
+    {
+      "id": "snack_table",
+      "name": "간식 테이블(하리보·부샤드)",
+      "category": "director",
+      "x": 602,
+      "y": 294,
+      "enabled": true
+    },
+    {
+      "id": "director_desk",
+      "name": "원장책상·PC",
+      "category": "director",
+      "x": 543,
+      "y": 336,
+      "enabled": true
+    },
+    {
+      "id": "bookshelf_v",
+      "name": "세로 책장",
+      "category": "director",
+      "x": 444,
+      "y": 294,
+      "enabled": true
+    },
+    {
+      "id": "bookshelf_h",
+      "name": "가로 책장(트로피·지구본)",
+      "category": "director",
+      "x": 460,
+      "y": 392,
+      "enabled": true
+    }
+  ],
   "treasures": [
     {
       "id": "tr_raph",
@@ -388,7 +850,6 @@
         "공수1 복습, 공수2 진도",
         "핵심 개념 정리"
       ],
-      "askReply": "PA×PB는 PC×PD랑 똑같다",
       "quotes": [
         "공수1 복습, 공수2 진도 핵심 정리하는 중!",
         "쌤~ 오늘 목표 문제집 끝까지 풀게요!",
@@ -401,7 +862,8 @@
         "선생님, 좌표평면에서 저 식이 있는데...",
         "다음 그림에서 PE랑 PF는 직각...",
         "너무 부담스러워요, 여기 조금 안 보이거든요"
-      ]
+      ],
+      "askReply": "PA×PB는 PC×PD랑 똑같다"
     },
     {
       "id": "stu_02",
