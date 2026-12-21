@@ -1013,30 +1013,30 @@ function buildNavGrid() {
   markNavRect(434, 239, 9, 11, 1);
   markNavRect(434, 278, 9, 136, 1);
 
-  // 6) 현재 배치된 모든 활성 가구 히트박스 반영 (패딩 포함)
+  // 6) 현재 배치된 모든 활성 가구·작은 사물 히트박스 반영 (스침 방지 확장 패딩 적용)
   for (const f of getFurnitureList()) {
     if (f.enabled === false) continue;
     const id = f.id;
     if (id.startsWith("clock_") || id.startsWith("win_")) continue;
-    if (id.startsWith("board_")) markNavRect(f.x - 1, f.y - 1, 112, 32, 1);
-    else if (id.startsWith("tdesk_")) markNavRect(f.x - 1, f.y - 1, 46, 17, 1);
-    else if (id === "plant_r3") markNavRect(f.x - 1, f.y - 2, 28, 24, 1);
-    else if (id.startsWith("desk_")) markNavRect(f.x - 12, f.y - 15, 24, 11, 1); // 책상 상판만 차단, 의자(f.y) 개방
-    else if (id === "timetable_board") markNavRect(f.x - 1, f.y - 1, 76, 16, 1);
-    else if (id === "wait_table") markNavRect(f.x - 1, f.y - 7, 76, 50, 1);
-    else if (id === "info_desk") { markNavRect(f.x - 1, f.y - 1, 62, 18, 1); markNavRect(f.x - 1, f.y - 1, 20, 64, 1); }
-    else if (id === "water_cooler") markNavRect(f.x - 1, f.y - 1, 20, 30, 1);
-    else if (id === "stamp_kiosk") markNavRect(f.x - 1, f.y - 1, 28, 30, 1);
-    else if (id === "recycle_bins") markNavRect(f.x - 1, f.y - 2, 71, 25, 1);
-    else if (id === "printer_station") markNavRect(f.x - 1, f.y - 1, 56, 34, 1);
-    else if (id === "umbrella_stand") markNavRect(f.x - 1, f.y - 1, 11, 13, 1);
-    else if (id === "extinguisher") markNavRect(f.x - 1, f.y - 1, 10, 15, 1);
-    else if (id === "round_table") markNavRect(f.x - 22, f.y - 18, 44, 36, 1);
-    else if (id === "fridge") markNavRect(f.x - 1, f.y - 1, 34, 34, 1);
-    else if (id === "snack_table") markNavRect(f.x - 1, f.y - 1, 34, 24, 1);
-    else if (id === "director_desk") markNavRect(f.x - 1, f.y - 1, 84, 26, 1);
-    else if (id === "bookshelf_v") markNavRect(f.x - 1, f.y - 1, 18, 116, 1);
-    else if (id === "bookshelf_h") markNavRect(f.x - 1, f.y - 1, 190, 18, 1);
+    if (id.startsWith("board_")) markNavRect(f.x - 4, f.y - 3, 118, 36, 1);
+    else if (id.startsWith("tdesk_")) markNavRect(f.x - 4, f.y - 4, 52, 21, 1);
+    else if (id === "plant_r3") markNavRect(f.x - 4, f.y - 8, 34, 33, 1);
+    else if (id.startsWith("desk_")) markNavRect(f.x - 16, f.y - 18, 32, 14, 1); // 책상 상판 여유 확장, 의자(f.y) 개방
+    else if (id === "timetable_board") markNavRect(f.x - 4, f.y - 4, 82, 21, 1);
+    else if (id === "wait_table") markNavRect(f.x - 4, f.y - 10, 82, 56, 1);
+    else if (id === "info_desk") { markNavRect(f.x - 4, f.y - 4, 68, 24, 1); markNavRect(f.x - 4, f.y - 4, 26, 70, 1); }
+    else if (id === "water_cooler") markNavRect(f.x - 4, f.y - 4, 31, 35, 1); // 우측 컵꽂이 포함
+    else if (id === "stamp_kiosk") markNavRect(f.x - 4, f.y - 4, 34, 35, 1);
+    else if (id === "recycle_bins") markNavRect(f.x - 4, f.y - 5, 77, 30, 1);
+    else if (id === "printer_station") { markNavRect(f.x - 4, f.y - 4, 62, 40, 1); markNavRect(f.x + 54, f.y + 12, 24, 23, 1); } // 우측 용지함 포함
+    else if (id === "umbrella_stand") markNavRect(f.x - 4, f.y - 9, 16, 23, 1); // 우산 손잡이 포함
+    else if (id === "extinguisher") markNavRect(f.x - 4, f.y - 4, 16, 21, 1);
+    else if (id === "round_table") markNavRect(f.x - 27, f.y - 23, 54, 46, 1);
+    else if (id === "fridge") markNavRect(f.x - 4, f.y - 4, 40, 40, 1);
+    else if (id === "snack_table") markNavRect(f.x - 4, f.y - 4, 40, 30, 1);
+    else if (id === "director_desk") markNavRect(f.x - 4, f.y - 4, 90, 31, 1);
+    else if (id === "bookshelf_v") markNavRect(f.x - 4, f.y - 4, 24, 122, 1);
+    else if (id === "bookshelf_h") markNavRect(f.x - 4, f.y - 10, 196, 30, 1); // 트로피·지구본 포함
   }
 }
 
