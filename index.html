@@ -974,7 +974,120 @@ function getOwlPerch() {
     : { x: 271, y: 284 };
 }
 
+const NAV_CELL = 4;
+const NAV_COLS = Math.ceil(WORLD_W / NAV_CELL);
+const NAV_ROWS = Math.ceil(WORLD_H / NAV_CELL);
+let navGrid = new Uint8Array(NAV_COLS * NAV_ROWS);
+
+function markNavRect(rx, ry, rw, rh, val = 1) {
+  const x0 = Math.max(0, Math.floor(rx / NAV_CELL));
+  const y0 = Math.max(0, Math.floor(ry / NAV_CELL));
+  const x1 = Math.min(NAV_COLS - 1, Math.floor((rx + rw - 0.01) / NAV_CELL));
+  const y1 = Math.min(NAV_ROWS - 1, Math.floor((ry + rh - 0.01) / NAV_CELL));
+  for (let gy = y0; gy <= y1; gy++) {
+    const rowOff = gy * NAV_COLS;
+    for (let gx = x0; gx <= x1; gx++) navGrid[rowOff + gx] = val;
+  }
+}
+
+function buildNavGrid() {
+  navGrid.fill(0);
+  // 1) 학원 외벽 및 강의실 상단 벽돌벽
+  markNavRect(0, 0, 7, WORLD_H, 1);
+  markNavRect(WORLD_W - 7, 0, 7, WORLD_H, 1);
+  markNavRect(0, 0, WORLD_W, 47, 1);
+  markNavRect(0, 411, 22, 9, 1);
+  markNavRect(58, 411, WORLD_W - 58, 9, 1);
+  // 2) 강의실 세로벽 (3강의실 문 y:208..238 개방)
+  markNavRect(216, 6, 9, 202, 1);
+  markNavRect(434, 6, 9, 202, 1);
+  // 3) 1·2강의실 하단 가로벽 (문 x:70..104, x:313..347 개방)
+  markNavRect(6, 202, 64, 8, 1);
+  markNavRect(104, 202, 118, 8, 1);
+  markNavRect(222, 202, 91, 8, 1);
+  markNavRect(347, 202, 94, 8, 1);
+  // 4) 3강의실-원장실 가로벽 & 복도-로비 가로벽 (좌측 아치 x:6..196 개방)
+  markNavRect(440, 237, 214, 8, 1);
+  markNavRect(196, 239, 246, 8, 1);
+  // 5) 원장실 좌측 세로벽 (원장실 문 y:250..278 개방)
+  markNavRect(434, 239, 9, 11, 1);
+  markNavRect(434, 278, 9, 136, 1);
+
+  // 6) 현재 배치된 모든 활성 가구 히트박스 반영 (패딩 포함)
+  for (const f of getFurnitureList()) {
+    if (f.enabled === false) continue;
+    const id = f.id;
+    if (id.startsWith("clock_") || id.startsWith("win_")) continue;
+    if (id.startsWith("board_")) markNavRect(f.x - 1, f.y - 1, 112, 32, 1);
+    else if (id.startsWith("tdesk_")) markNavRect(f.x - 1, f.y - 1, 46, 17, 1);
+    else if (id === "plant_r3") markNavRect(f.x - 1, f.y - 2, 28, 24, 1);
+    else if (id.startsWith("desk_")) markNavRect(f.x - 12, f.y - 15, 24, 11, 1); // 책상 상판만 차단, 의자(f.y) 개방
+    else if (id === "timetable_board") markNavRect(f.x - 1, f.y - 1, 76, 16, 1);
+    else if (id === "wait_table") markNavRect(f.x - 1, f.y - 7, 76, 50, 1);
+    else if (id === "info_desk") { markNavRect(f.x - 1, f.y - 1, 62, 18, 1); markNavRect(f.x - 1, f.y - 1, 20, 64, 1); }
+    else if (id === "water_cooler") markNavRect(f.x - 1, f.y - 1, 20, 30, 1);
+    else if (id === "stamp_kiosk") markNavRect(f.x - 1, f.y - 1, 28, 30, 1);
+    else if (id === "recycle_bins") markNavRect(f.x - 1, f.y - 2, 71, 25, 1);
+    else if (id === "printer_station") markNavRect(f.x - 1, f.y - 1, 56, 34, 1);
+    else if (id === "umbrella_stand") markNavRect(f.x - 1, f.y - 1, 11, 13, 1);
+    else if (id === "extinguisher") markNavRect(f.x - 1, f.y - 1, 10, 15, 1);
+    else if (id === "round_table") markNavRect(f.x - 22, f.y - 18, 44, 36, 1);
+    else if (id === "fridge") markNavRect(f.x - 1, f.y - 1, 34, 34, 1);
+    else if (id === "snack_table") markNavRect(f.x - 1, f.y - 1, 34, 24, 1);
+    else if (id === "director_desk") markNavRect(f.x - 1, f.y - 1, 84, 26, 1);
+    else if (id === "bookshelf_v") markNavRect(f.x - 1, f.y - 1, 18, 116, 1);
+    else if (id === "bookshelf_h") markNavRect(f.x - 1, f.y - 1, 190, 18, 1);
+  }
+}
+
+function isCellAllowedForAgent(gx, gy, agent) {
+  if (gx < 0 || gx >= NAV_COLS || gy < 0 || gy >= NAV_ROWS) return false;
+  if (navGrid[gy * NAV_COLS + gx] !== 0) return false;
+  if (!agent || agent.role !== "student") return true;
+  const wx = gx * NAV_CELL + 2, wy = gy * NAV_CELL + 2, r = agent.activeRoom || agent.room;
+  if (wx >= 438 && wy >= 242) return false;
+  if (wx <= 220 && wy <= 205 && r !== "room1") return false;
+  if (wx >= 220 && wx <= 438 && wy <= 205 && r !== "room2") return false;
+  if (wx >= 438 && wy <= 240 && r !== "room3") return false;
+  return true;
+}
+
+function snapToWalkableCell(wx, wy, agent, maxRadius = 16) {
+  const sx = Math.max(0, Math.min(NAV_COLS - 1, Math.floor(wx / NAV_CELL)));
+  const sy = Math.max(0, Math.min(NAV_ROWS - 1, Math.floor(wy / NAV_CELL)));
+  if (isCellAllowedForAgent(sx, sy, agent)) return { gx: sx, gy: sy };
+  let best = null, bestD = Infinity;
+  for (let r = 1; r <= maxRadius; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+        const nx = sx + dx, ny = sy + dy;
+        if (!isCellAllowedForAgent(nx, ny, agent)) continue;
+        const d = dx * dx + dy * dy;
+        if (d < bestD) { bestD = d; best = { gx: nx, gy: ny }; }
+      }
+    }
+    if (best) return best;
+  }
+  return { gx: sx, gy: sy };
+}
+
+function hasGridLineOfSight(x0, y0, x1, y1, agent) {
+  const dist = Math.hypot(x1 - x0, y1 - y0);
+  const steps = Math.max(1, Math.ceil(dist / 2));
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const gx = Math.floor((x0 + (x1 - x0) * t) / NAV_CELL);
+    const gy = Math.floor((y0 + (y1 - y0) * t) / NAV_CELL);
+    if (!isCellAllowedForAgent(gx, gy, agent)) return false;
+  }
+  return true;
+}
+
 function syncFurnitureLayout() {
+  if (!syncFurnitureLayout._baseNodes) syncFurnitureLayout._baseNodes = JSON.parse(JSON.stringify(NAV_NODES));
+  for (const [k, v] of Object.entries(syncFurnitureLayout._baseNodes)) NAV_NODES[k] = { x: v.x, y: v.y };
+
   [["room1", 1, 9], ["room2", 2, 9], ["room3", 3, 10]].forEach(([rKey, rNum, cnt]) => {
     for (let i = 0; i < cnt; i++) {
       const f = getFurn(`desk_r${rNum}_${i + 1}`);
@@ -991,6 +1104,7 @@ function syncFurnitureLayout() {
     if (cb) NAV_NODES[bKey] = { x: cb.standX, y: cb.standY };
     if (td && td.enabled !== false) NAV_NODES[tdKey] = { x: clampCoord(td.x + 20, 16, WORLD_W - 16), y: clampCoord(td.y + 20, 48, WORLD_H - 16) };
   });
+
   const mapNav = [
     ["water_cooler", "lobby_water", 9, -12], ["stamp_kiosk", "lobby_stamp", 12, -12],
     ["recycle_bins", "lobby_trash", 36, -18], ["printer_station", "lobby_printer", 28, -12],
@@ -1000,6 +1114,17 @@ function syncFurnitureLayout() {
   for (const [fId, nKey, ox, oy] of mapNav) {
     const f = getFurn(fId);
     if (f && f.enabled !== false) NAV_NODES[nKey] = { x: clampCoord(f.x + ox, 16, WORLD_W - 16), y: clampCoord(f.y + oy, 48, WORLD_H - 16) };
+  }
+
+  buildNavGrid();
+  for (const [k, pt] of Object.entries(NAV_NODES)) {
+    if (k === "outside") continue;
+    const roleHint = k.startsWith("dir_") ? "director" : "robot";
+    const snapped = snapToWalkableCell(pt.x, pt.y, { role: roleHint }, 12);
+    if (!isCellAllowedForAgent(Math.floor(pt.x / NAV_CELL), Math.floor(pt.y / NAV_CELL), { role: roleHint })) {
+      pt.x = snapped.gx * NAV_CELL + 2;
+      pt.y = snapped.gy * NAV_CELL + 2;
+    }
   }
   bgDirty = true;
 }
@@ -1015,25 +1140,112 @@ function isNodeAllowedForAgent(nodeKey, agent) {
   }
   return true;
 }
+
 function nearestNodeForAgent(x, y, agent) {
   let best = null, bestD = Infinity;
   for (const [k, n] of Object.entries(NAV_NODES)) {
     if (!isNodeAllowedForAgent(k, agent)) continue;
-    const d = (n.x - x)**2 + (n.y - y)**2;
+    const d = (n.x - x) ** 2 + (n.y - y) ** 2;
     if (d < bestD) { bestD = d; best = k; }
   }
   return best || "lobby_arch";
 }
+
 function findPath(sx, sy, tx, ty, agent = { role: "director" }) {
-  const start = nearestNodeForAgent(sx, sy, agent), goal = nearestNodeForAgent(tx, ty, agent);
-  const q = [[start]], visited = new Set([start]); let nodePath = [start];
-  while (q.length) {
-    const cur = q.shift(), last = cur[cur.length - 1];
-    if (last === goal) { nodePath = cur; break; }
-    for (const nxt of ADJ[last]) if (!visited.has(nxt) && isNodeAllowedForAgent(nxt, agent)) { visited.add(nxt); q.push([...cur, nxt]); }
+  if (agent && (agent.role === "ghost" || agent.role === "owl")) return [{ x: tx, y: ty }];
+  if (hasGridLineOfSight(sx, sy, tx, ty, agent)) return [{ x: tx, y: ty }];
+
+  const sCell = snapToWalkableCell(sx, sy, agent, 18);
+  const gCell = snapToWalkableCell(tx, ty, agent, 18);
+  const startIdx = sCell.gy * NAV_COLS + sCell.gx;
+  const goalIdx = gCell.gy * NAV_COLS + gCell.gx;
+  const goalWorldX = isCellAllowedForAgent(Math.floor(tx / NAV_CELL), Math.floor(ty / NAV_CELL), agent) ? tx : (gCell.gx * NAV_CELL + 2);
+  const goalWorldY = isCellAllowedForAgent(Math.floor(tx / NAV_CELL), Math.floor(ty / NAV_CELL), agent) ? ty : (gCell.gy * NAV_CELL + 2);
+  if (startIdx === goalIdx) return [{ x: goalWorldX, y: goalWorldY }];
+
+  const total = NAV_COLS * NAV_ROWS;
+  const gScore = new Float32Array(total).fill(Infinity);
+  const cameFrom = new Int32Array(total).fill(-1);
+  const closed = new Uint8Array(total);
+  const heap = [];
+  const pushHeap = (idx, f) => {
+    heap.push({ idx, f });
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heap[p].f <= heap[i].f) break;
+      const tmp = heap[p]; heap[p] = heap[i]; heap[i] = tmp; i = p;
+    }
+  };
+  const popHeap = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      let i = 0, n = heap.length;
+      while (true) {
+        let l = i * 2 + 1, r = l + 1, m = i;
+        if (l < n && heap[l].f < heap[m].f) m = l;
+        if (r < n && heap[r].f < heap[m].f) m = r;
+        if (m === i) break;
+        const tmp = heap[i]; heap[i] = heap[m]; heap[m] = tmp; i = m;
+      }
+    }
+    return top;
+  };
+
+  gScore[startIdx] = 0;
+  pushHeap(startIdx, Math.hypot(gCell.gx - sCell.gx, gCell.gy - sCell.gy));
+  const dirs = [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[-1,1,1.414],[1,-1,1.414],[-1,-1,1.414]];
+  let found = false;
+
+  while (heap.length) {
+    const cur = popHeap().idx;
+    if (cur === goalIdx) { found = true; break; }
+    if (closed[cur]) continue;
+    closed[cur] = 1;
+    const cx = cur % NAV_COLS, cy = (cur / NAV_COLS) | 0;
+    for (let d = 0; d < 8; d++) {
+      const dx = dirs[d][0], dy = dirs[d][1], cost = dirs[d][2];
+      const nx = cx + dx, ny = cy + dy;
+      if (!isCellAllowedForAgent(nx, ny, agent)) continue;
+      if (dx !== 0 && dy !== 0) {
+        if (!isCellAllowedForAgent(cx + dx, cy, agent) || !isCellAllowedForAgent(cx, cy + dy, agent)) continue;
+      }
+      const nIdx = ny * NAV_COLS + nx;
+      if (closed[nIdx]) continue;
+      const ng = gScore[cur] + cost;
+      if (ng < gScore[nIdx]) {
+        gScore[nIdx] = ng;
+        cameFrom[nIdx] = cur;
+        const h = Math.hypot(gCell.gx - nx, gCell.gy - ny);
+        pushHeap(nIdx, ng + h);
+      }
+    }
   }
-  const pts = nodePath.map(k => ({ x: NAV_NODES[k].x, y: NAV_NODES[k].y }));
-  pts.push({ x: tx, y: ty }); return pts;
+
+  if (!found) return [{ x: sCell.gx * NAV_CELL + 2, y: sCell.gy * NAV_CELL + 2 }];
+
+  const rawPts = [];
+  let cur = goalIdx;
+  while (cur !== -1 && cur !== startIdx) {
+    rawPts.push({ x: (cur % NAV_COLS) * NAV_CELL + 2, y: ((cur / NAV_COLS) | 0) * NAV_CELL + 2 });
+    cur = cameFrom[cur];
+  }
+  rawPts.reverse();
+  if (rawPts.length) { rawPts[rawPts.length - 1].x = goalWorldX; rawPts[rawPts.length - 1].y = goalWorldY; }
+
+  const smooth = [];
+  let anchorX = sx, anchorY = sy, i = 0;
+  while (i < rawPts.length) {
+    let farthest = i;
+    for (let j = rawPts.length - 1; j > i; j--) {
+      if (hasGridLineOfSight(anchorX, anchorY, rawPts[j].x, rawPts[j].y, agent)) { farthest = j; break; }
+    }
+    smooth.push(rawPts[farthest]);
+    anchorX = rawPts[farthest].x; anchorY = rawPts[farthest].y;
+    i = farthest + 1;
+  }
+  return smooth.length ? smooth : [{ x: goalWorldX, y: goalWorldY }];
 }
 
 function calcDays(startDateStr, refDateStr) {
