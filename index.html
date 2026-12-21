@@ -1098,12 +1098,20 @@ function getSessionsConfig() {
   const out = {};
   for (const [k, def] of Object.entries(SESSION_CONFIGS)) {
     const cur = src[k] || {};
+    const isClosed = typeof cur.isClosed === "boolean" ? cur.isClosed : !!def.isClosed;
+    const curSS = cur.selfStudy && typeof cur.selfStudy === "object" ? cur.selfStudy : {};
+    const mode = ["random", "all", "none"].includes(curSS.mode) ? curSS.mode : (isClosed ? "none" : "random");
+    const minVal = Math.max(0, Math.min(28, Number.isFinite(Number(curSS.min)) ? Math.round(Number(curSS.min)) : 2));
+    const maxVal = Math.max(minVal, Math.min(28, Number.isFinite(Number(curSS.max)) ? Math.round(Number(curSS.max)) : 4));
     out[k] = {
-      name: cur.name || def.name, short: cur.short || def.short,
-      isClosed: typeof cur.isClosed === "boolean" ? cur.isClosed : !!def.isClosed,
+      name: cur.name || def.name, short: cur.short || def.short, isClosed,
       classes: Array.isArray(cur.classes) ? cur.classes : def.classes,
       studyRooms: Array.isArray(cur.studyRooms) ? cur.studyRooms : def.studyRooms,
-      fixedSelf: cur.fixedSelf && typeof cur.fixedSelf === "object" ? cur.fixedSelf : (def.fixedSelf || {})
+      fixedSelf: cur.fixedSelf && typeof cur.fixedSelf === "object" ? cur.fixedSelf : (def.fixedSelf || {}),
+      selfStudy: {
+        mode, min: minVal, max: maxVal,
+        excludeIds: Array.isArray(curSS.excludeIds) ? curSS.excludeIds.map(id => (typeof LEGACY_ID_NORM !== "undefined" && LEGACY_ID_NORM[id]) || id) : []
+      }
     };
   }
   return out;
@@ -1162,31 +1170,48 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
     updatePhaseUI(true); return;
   }
 
+  const hasStudyRoom = currentStudyRooms.length > 0;
   const regularClassByStudent = new Map(), fixedSelfIds = new Set();
   agents.forEach(a => {
     if (a.role !== "student" || a.absent) return;
     const cls = classByGroup.get(a.classGroup);
     if (cls && !(cls.excludeIds || []).includes(a.id)) regularClassByStudent.set(a.id, cls);
-    else if (cfg.fixedSelf && cfg.fixedSelf[a.id]) fixedSelfIds.add(a.id);
+    else if (hasStudyRoom && cfg.fixedSelf && cfg.fixedSelf[a.id] && currentStudyRooms.includes(cfg.fixedSelf[a.id])) fixedSelfIds.add(a.id);
   });
 
-  const randomCandidates = agents.filter(a => a.role === "student" && !a.absent && !regularClassByStudent.has(a.id) && !fixedSelfIds.has(a.id));
-  const shuffled = [...randomCandidates].sort(() => Math.random() - 0.5);
-  const randomSelfSet = new Set(shuffled.slice(0, Math.min(shuffled.length, 2 + Math.floor(Math.random() * 3))).map(a => a.id));
+  const ssCfg = cfg.selfStudy || { mode: "random", min: 2, max: 4, excludeIds: [] };
+  const ssExSet = new Set(ssCfg.excludeIds || []);
+  let randomSelfSet = new Set();
+  if (hasStudyRoom && !allAttendMode && ssCfg.mode !== "none") {
+    const randomCandidates = agents.filter(a =>
+      a.role === "student" && !a.absent && !regularClassByStudent.has(a.id) && !fixedSelfIds.has(a.id) &&
+      a.allowRandomSelf !== false && !ssExSet.has(a.id)
+    );
+    if (ssCfg.mode === "all") {
+      randomSelfSet = new Set(randomCandidates.map(a => a.id));
+    } else {
+      const shuffled = [...randomCandidates].sort(() => Math.random() - 0.5);
+      const minC = Math.max(0, ssCfg.min ?? 2), maxC = Math.max(minC, ssCfg.max ?? 4);
+      const pickCnt = Math.min(shuffled.length, minC + Math.floor(Math.random() * (maxC - minC + 1)));
+      randomSelfSet = new Set(shuffled.slice(0, pickCnt).map(a => a.id));
+    }
+  }
   const claimedDesks = new Set();
 
-  function findEmptyDesk(preferredRoom, preferredIdx) {
-    if (preferredIdx >= 0 && DESKS[preferredRoom] && DESKS[preferredRoom][preferredIdx] && DESKS[preferredRoom][preferredIdx].enabled !== false && !claimedDesks.has(`${preferredRoom}_${preferredIdx}`)) {
+  function findEmptyDesk(preferredRoom, preferredIdx, allowedRooms = null) {
+    const searchRooms = Array.isArray(allowedRooms) ? allowedRooms : ["room1", "room2", "room3"];
+    if (preferredRoom && searchRooms.includes(preferredRoom) && preferredIdx >= 0 && DESKS[preferredRoom] && DESKS[preferredRoom][preferredIdx] && DESKS[preferredRoom][preferredIdx].enabled !== false && !claimedDesks.has(`${preferredRoom}_${preferredIdx}`)) {
       return { room: preferredRoom, idx: preferredIdx };
     }
-    const empties = [];
-    if (DESKS[preferredRoom]) {
+    if (preferredRoom && searchRooms.includes(preferredRoom) && DESKS[preferredRoom]) {
+      const empties = [];
       for (let k = 0; k < DESKS[preferredRoom].length; k++) {
         if (DESKS[preferredRoom][k].enabled !== false && !claimedDesks.has(`${preferredRoom}_${k}`)) empties.push(k);
       }
+      if (empties.length) return { room: preferredRoom, idx: empties[Math.floor(Math.random() * empties.length)] };
     }
-    if (empties.length) return { room: preferredRoom, idx: empties[Math.floor(Math.random() * empties.length)] };
-    for (const rKey of ["room1", "room2", "room3"]) {
+    for (const rKey of searchRooms) {
+      if (!DESKS[rKey]) continue;
       for (let k = 0; k < DESKS[rKey].length; k++) {
         if (DESKS[rKey][k].enabled !== false && !claimedDesks.has(`${rKey}_${k}`)) return { room: rKey, idx: k };
       }
@@ -1194,8 +1219,12 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
     return { room: preferredRoom, idx: -1 };
   }
 
-  function assignSeatToStudent(a, targetRoom, preferredIdx) {
-    const seat = findEmptyDesk(targetRoom, preferredIdx);
+  function assignSeatToStudent(a, targetRoom, preferredIdx, allowedRooms = null) {
+    const seat = findEmptyDesk(targetRoom, preferredIdx, allowedRooms);
+    if (Array.isArray(allowedRooms) && seat.idx < 0) {
+      a.present = false; a.isSelfStudy = false; a.activeRoom = a.room; a.state = "away"; a.path = []; a.bubble = null;
+      return false;
+    }
     a.activeRoom = seat.room;
     if (seat.idx >= 0) {
       claimedDesks.add(`${seat.room}_${seat.idx}`);
@@ -1208,6 +1237,7 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
       a.homeX = rc.x; a.homeY = rc.y; a.sitDir = "down";
     }
     a.present = true;
+    return true;
   }
 
   agents.forEach(a => {
@@ -1218,16 +1248,15 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
     a.isSelfStudy = !allAttendMode && fixedSelfIds.has(a.id);
     const clsObj = regularClassByStudent.get(a.id);
     const desiredRoom = a.isSelfStudy ? cfg.fixedSelf[a.id] : (allAttendMode ? a.room : (clsObj ? clsObj.room : a.room));
-    assignSeatToStudent(a, desiredRoom, desiredRoom === a.room ? a.baseDeskIndex : -1);
+    assignSeatToStudent(a, desiredRoom, desiredRoom === a.room ? a.baseDeskIndex : -1, a.isSelfStudy ? currentStudyRooms : null);
   });
 
   agents.forEach(a => {
     if (a.role !== "student" || a.absent || allAttendMode || regularClassByStudent.has(a.id) || fixedSelfIds.has(a.id)) return;
-    if (!randomSelfSet.has(a.id)) { a.present = false; a.isSelfStudy = false; a.activeRoom = a.room; a.state = "away"; a.path = []; a.bubble = null; return; }
+    if (!hasStudyRoom || !randomSelfSet.has(a.id)) { a.present = false; a.isSelfStudy = false; a.activeRoom = a.room; a.state = "away"; a.path = []; a.bubble = null; return; }
     a.isSelfStudy = true;
-    let targetRoom = a.room;
-    if (currentStudyRooms.length) targetRoom = currentStudyRooms.includes(a.room) ? a.room : currentStudyRooms[Math.floor(Math.random() * currentStudyRooms.length)];
-    assignSeatToStudent(a, targetRoom, targetRoom === a.room ? a.baseDeskIndex : -1);
+    const targetRoom = currentStudyRooms.includes(a.room) ? a.room : currentStudyRooms[Math.floor(Math.random() * currentStudyRooms.length)];
+    assignSeatToStudent(a, targetRoom, targetRoom === a.room ? a.baseDeskIndex : -1, currentStudyRooms);
   });
 
   const stampOn = isFurnEnabled("stamp_kiosk"), perch = getOwlPerch();
@@ -1248,8 +1277,8 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
   });
 
   const brText = isBaskinRobbinsDay() ? " · 🍨31일베라" : "", nlText = isNewsletterDay() ? " · 🦉가정통신문" : "";
-  const studyTxt = currentStudyRooms.length ? `자습:${currentStudyRooms.map(r => r.replace("room", "") + "관").join("·")}` : "";
-  document.getElementById("dayChip").textContent = allAttendMode ? `전원 등원 모드${brText}${nlText}` : `${cfg.name} (${cfg.classes.length ? cfg.classes.map(c => c.group).join("·") : "자습"}${studyTxt ? " / " + studyTxt : ""})${brText}${nlText}`;
+  const studyTxt = currentStudyRooms.length ? `자습:${currentStudyRooms.map(r => r.replace("room", "") + "관").join("·")}` : "자습실없음";
+  document.getElementById("dayChip").textContent = allAttendMode ? `전원 등원 모드${brText}${nlText}` : `${cfg.name} (${cfg.classes.length ? cfg.classes.map(c => c.group).join("·") : "자습"} / ${studyTxt})${brText}${nlText}`;
   updatePhaseUI(true);
 }
 
