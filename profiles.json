@@ -116,14 +116,19 @@
         {
           "room": "room3",
           "group": "고1A"
+        },
+        {
+          "room": "room2",
+          "group": "중3B",
+          "excludeIds": [
+            "stu_12",
+            "stu_13",
+            "stu_10"
+          ]
         }
       ],
-      "studyRooms": [
-        "room2"
-      ],
-      "fixedSelf": {
-        "stu_05": "room2"
-      },
+      "studyRooms": [],
+      "fixedSelf": {},
       "selfStudy": {
         "mode": "random",
         "min": 2,
