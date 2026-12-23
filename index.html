@@ -73,6 +73,7 @@
     .pill-status {
       padding: 4px 10px; border-radius: 999px; background: #c2410c; color: #fff; font-size: 11px; font-weight: bold;
       border: 2px solid #fdba74; width: 228px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums;
+      overflow: hidden; text-overflow: ellipsis;
     }
     .mono-num {
       font-family: ui-monospace, Consolas, 'Courier New', monospace; font-variant-numeric: tabular-nums;
@@ -83,9 +84,10 @@
     .pill-status.phase-break { background: #0d9488; border-color: #5eead4; }
     .pill-status.phase-lecture { background: #2563eb; border-color: #93c5fd; }
     .pill-status.phase-sunday { background: #1e293b; border-color: #38bdf8; color: #bae6fd; }
+    .pill-status.phase-holiday { background: #7f1d1d; border-color: #fde047; color: #fef9c3; }
     .date-chip {
       font-size: 11px; color: #ffcf6e; background: #332c26; padding: 3px 8px; border-radius: 5px;
-      border: 1px solid #6b5847; white-space: nowrap; font-weight: bold;
+      border: 1px solid #6b5847; white-space: nowrap; font-weight: bold; max-width: 310px; overflow: hidden; text-overflow: ellipsis;
     }
     .clock-box { display: flex; align-items: baseline; gap: 6px; }
     .clock-label { font-size: 10px; color: #b5a695; white-space: nowrap; }
@@ -137,6 +139,10 @@
     .tt-c3b { background: rgba(100, 116, 139, 0.35); color: #e2e8f0; }
     .tt-self { background: rgba(14, 116, 144, 0.35); color: #a5f3fc; }
     .tt-closed { background: rgba(30, 41, 59, 0.7); color: #94a3b8; }
+    .holiday-select {
+      width: 100%; margin-top: 6px; padding: 6px 8px; border-radius: 6px;
+      background: #1b1714; color: #fef08a; border: 1px solid #854d0e; font-family: inherit; font-size: 11.5px;
+    }
     .letter-card {
       position: relative; background: #f8f5ef; color: #27272a; border: 2px solid #cbd5e1;
       border-radius: 6px; padding: 9px 10px; box-shadow: inset 0 0 0 1px #e2e8f0;
@@ -182,7 +188,7 @@
       .tabs-scroll { order: 3; width: 100%; }
       .tab-btn, .speed-btn, .ask-btn, .joke-btn, .tt-btn { font-size: 11px; padding: 4px 7px; }
       .clock-label { display: none; }
-      .date-chip { font-size: 10px; padding: 2px 6px; }
+      .date-chip { font-size: 10px; padding: 2px 6px; max-width: 210px; }
       .clock-val { font-size: 13px; width: 68px; }
       .pill-status { font-size: 10px; padding: 3px 6px; width: 186px; }
       .mono-num { min-width: 50px; }
@@ -325,236 +331,184 @@ const DEFAULT_FURNITURE = [
 const DEFAULT_ACADEMY_DATA = {
   updatedAt: "2026-12-09",
   academyName: "예들수학",
+  customHolidays: [],
   furniture: JSON.parse(JSON.stringify(DEFAULT_FURNITURE)),
-  treasures: [
-    {
-      id: "tr_raph",
-      title: "1강의실 쌤책상 몰래 낙서",
-      x: 157,
-      y: 69,
-      hintColor: "#fef08a",
-      text: "저는 몰라도 RAPH는 학원에 뼈를 묻을 겁니다... - 학생 중 누군가(?)",
-      note: "원장님이 하도 그래프(GRAPH)를 그리라고 해서 G를 빼고 부르던 애칭 'RAPH'"
-    }
-  ],
+  treasures: [{ id: "tr_raph", title: "1강의실 쌤책상 몰래 낙서", x: 157, y: 69, hintColor: "#fef08a", text: "저는 몰라도 RAPH는 학원에 뼈를 묻을 겁니다... - 학생 중 누군가(?)", note: "원장님이 하도 그래프(GRAPH)를 그리라고 해서 G를 빼고 부르던 애칭 'RAPH'" }],
   characters: [
-    {
-      id: "director", name: "원장님", gender: "M", role: "director", hairStyle: "m_short",
-      startDate: "2018-03-01", room: "dir", school: "전 강의실 순찰",
-      colors: { hair: "#9ca3af", shirt: "#d6d3d1", pants: "#1f2937", skin: "#f5cba7" },
-      vestColors: ["#2563eb", "#dc2626", "#16a34a"], glasses: true, subject: "전 학년 수학 지도",
-      habit: "회색 머리 · 안경 · 파랑/빨강/녹색 패딩조끼 · 울버린 4색 분필 판서",
-      quotes: [
-        "질문 완전 환영! 왜 그 그래프지?",
-        "넓이를 구하래?! 조건부터 다시 보자",
-        "0은 왜 비교를 안 했어?",
-        "해설지 보지 말고 정의부터 설명해봐!",
-        "좋은 질문이다! 단원 자체가 어려워진 거란다",
-        "그래프 개형 먼저 그려보자!"
-      ]
-    },
-    {
-      id: "stu_01", name: "ES", gender: "F", role: "student", hairStyle: "f_long",
-      startDate: "2026-08-28", room: "room1", deskIndex: 1, classGroup: "중3A", school: "중3",
-      colors: { hair: "#3b2924", shirt: "#7582db", pants: "#312e4a", skin: "#fad9bf", acc: "#fbcfe8" },
-      subject: "공수1 복습 · 공수2 진도", habit: "깔끔한 필기 정리 · 두 원의 교점 방정식",
-      boardFormula: ["C₁ - mC₂ = 0", "(1-m) 나누기!"],
-      askReply: "(1-m)으로 나눠서 최고차항 계수 1 맞추면 돼요!",
-      quotes: ["쌤~ 정석 3-2 14번 질문 있어요!", "상단에 문제 적고 아래에 풀어야 깔끔하죠", "(1-m)으로 나눠서 최고차항 계수 1 맞추기!", "ㅎㅎ 선생님 농담 재밌어요"]
-    },
-    {
-      id: "stu_02", name: "GY", gender: "F", role: "student", hairStyle: "f_long",
-      startDate: "2026-08-10", room: "room1", deskIndex: 4, classGroup: "중3A", school: "중3",
-      colors: { hair: "#543222", shirt: "#f26b52", pants: "#374151", skin: "#f9d5b7", acc: "#fde047" },
-      focusAura: "fire", subject: "공수1 복습 · 공수2 진도", habit: "밝고 명랑한 리액션 · 매개변수 t 넓이 변화 훈련",
-      boardFormula: ["P(2t, t)", "넓이 S = f(t)"],
-      askReply: "에?! t가 고정값이 아니라 변하는 거였어요?!",
-      quotes: ["에?! 선생님 답이 이게 아니었어요?!", "아, 이렇게 t에 따라 넓이가 바뀌는 거구나!", "네 쌤~ 겨울방학엔 국어 다독도 챙길게요!", "오답 다 풀고 공수1 정석 꺼내야지~"]
-    },
-    {
-      id: "stu_03", name: "JH", gender: "F", role: "student", hairStyle: "f_long",
-      startDate: "2026-12-02", room: "room1", deskIndex: 5, classGroup: "중3A", school: "중3",
-      colors: { hair: "#261e1c", shirt: "#63c25b", pants: "#2f3e46", skin: "#fbe1c9", acc: "#fef08a" },
-      subject: "공수1 · 공수2 복습", habit: "새싹 신입생 · 끝까지 숫자로 검증하는 끈기",
-      boardFormula: ["A = BQ + R", "0 ≤ R차 < B차"],
-      askReply: "아! 숫자 직접 넣어보니까 항등식 이해돼요!",
-      quotes: ["쌤~ 이해를 못 했어요... 어떻게 해야 될지", "아! ÷ 기호 대신 A = BQ + R 항등식이구나!", "n=3, 4, 5, 6 직접 넣어보니 확실히 알겠어요", "카톡 오답 1장 1문제씩 깔끔하게 찍어야지!"]
-    },
-    {
-      id: "stu_04", name: "SJ", gender: "F", role: "student", hairStyle: "f_bob",
-      startDate: "2025-10-20", room: "room2", deskIndex: 1, classGroup: "고2A", school: "고2",
-      colors: { hair: "#543224", shirt: "#f25574", pants: "#2b2d42", skin: "#fad7ba", acc: "#fda4af" },
-      focusAura: "dual", subject: "미적분1 내신대비", habit: "쾌활하고 빠른 감각 · 토 오후 2관 고정 자습",
-      boardFormula: ["∫ v(t) dt", "t³-12t²+45t"],
-      askReply: "선생님! 변곡점에서 접선 기울기 최소 맞죠 ㅋㅋ",
-      quotes: ["선생님! 아 적분을 안 했네 ㅋㅋㅋ", "쌤~ 3차함수 접선 기울기 최소는 항상 변곡접선!", "YS야~ 겨울방학 공식 프린트 잠깐만!", "닫힌구간 양 끝점이랑 절댓값 절대 안 빼먹는다!"]
-    },
-    {
-      id: "stu_05", name: "ED", gender: "F", role: "student", hairStyle: "f_long",
-      startDate: "2025-12-05", room: "room2", deskIndex: 4, classGroup: "고2A", school: "고2",
-      colors: { hair: "#2b2020", shirt: "#5b89c4", pants: "#1f2937", skin: "#f8d4b6", acc: "#93c5fd" },
-      focusAura: "fire", subject: "미적분1 내신대비", habit: "혼잣말 추론 · 월/수/금/토오후 2관 고정 자습",
-      boardFormula: ["y = x + t 접선", "S=1/12(3α)⁴"],
-      askReply: "잠깐만요 쌤! t가 접점이 아니라 y절편이잖아요!",
-      quotes: ["쌤! 뭐야? 내가 뭘 한 거야 ㅠㅠ", "아니네 내가 잘못 봤네 ㅋㅋㅋ", "정보가 없는 거 같아... 아 t가 y절편이었구나!", "삼차함수 먼저 그려서 직선이랑 교점 확인!"]
-    },
-    {
-      id: "stu_06", name: "YS", gender: "F", role: "student", hairStyle: "f_long",
-      startDate: "2026-03-03", room: "room2", deskIndex: 5, classGroup: "고2A", school: "고2",
-      colors: { hair: "#261d1c", shirt: "#e6cfa8", pants: "#3f3a36", skin: "#fad9c1", acc: "#fed7aa" },
-      hasCold: true, subject: "미적분1 내신대비", habit: "차분한 개념 질문 · 공식 프린트 깔끔 보관",
-      boardFormula: ["첨점 ≠ 극값?", "적분상수 C 소거"],
-      askReply: "선생님~ 첨점도 좌우 부호가 바뀌면 극값 될 수 있죠!",
-      quotes: ["선생님~ 첨점은 미분이 안 돼도 극값이 될 수 있나요?", "구간별 적분상수 C가 다를 수도 있는데...", "(콜록) 컨디션 관리하면서 숙제 밀리지 말자!", "작년 겨울방학 공식 프린트 여기 잘 있네~"]
-    },
-    {
-      id: "stu_07", name: "DY", gender: "F", role: "student", hairStyle: "f_long",
-      startDate: "2026-07-15", room: "room3", deskIndex: 0, classGroup: "고1A", school: "고1",
-      colors: { hair: "#1f1b18", shirt: "#45997a", pants: "#293241", skin: "#f8d4b6", acc: "#a7f3d0" },
-      focusAura: "dual", subject: "공수2 내신대비", habit: "소음에 흔들리지 않는 초집중 자습 · 차분한 설명",
-      boardFormula: ["기출 오답 정리", "함수 그래프 개형"],
-      askReply: "선생님, 제가 푼 순서대로 먼저 설명드려도 될까요?",
-      quotes: ["쌤~ 지금 저 아직 받은 프린트를 다 못 풀어서...", "선생님, 제가 푼 순서대로 먼저 설명드려도 될까요?", "주변이 시끄러워도 내 프린트에 집중!"]
-    },
-    {
-      id: "stu_08", name: "SI", gender: "F", role: "student", hairStyle: "f_long",
-      startDate: "2026-05-04", room: "room3", deskIndex: 2, classGroup: "고1A", school: "고1",
-      colors: { hair: "#4a2a20", shirt: "#e35b84", pants: "#2b2d42", skin: "#fad7ba", acc: "#fde047" },
-      focusAura: "dual", subject: "공수2 내신대비", habit: "빠른 말투 · 대칭성/출제 허점 분석 · 직관 추론",
-      boardFormula: ["f(x)=(x-4)²", "PQRS=12√10"],
-      askReply: "쌤~ 대칭성 쓰면 교점이 바로 나오거든요!",
-      quotes: ["선생님 제가요~ 이거 조건 오류 아니에요?", "귀찮아서 직관으로 풀었는데 다시 검증할게요!", "진짜 이상해요 쌤! 정의역이랑 치역이 충돌해요", "대칭성 쓰면 교점이 바로 나오거든요~"]
-    },
-    {
-      id: "stu_09", name: "SY", gender: "F", role: "student", hairStyle: "f_bob",
-      startDate: "2026-10-08", room: "room3", deskIndex: 4, classGroup: "고1A", school: "고1",
-      colors: { hair: "#2e201b", shirt: "#f09b37", pants: "#334155", skin: "#f8d3b4", acc: "#f43f5e" },
-      subject: "공수2 내신대비", habit: "솔직한 리액션 · 점근선/절댓값 정의 복기중",
-      boardFormula: ["y=k/(x-p)+4", "|x| < a 범위"],
-      askReply: "쌤~ 다 까먹었어요 ㅠㅠ 점근선 y=4 맞죠?!",
-      quotes: ["쌤~ 이거 잘 모르겠어요 ㅠㅠ", "다 까먹었어요... 선생님 다시 설명해주세요!", "대박이네! 점근선이 y=4라서 안 되는 거였구나!", "어려운데요~ 그래도 해설지 안 보고 해볼게요"]
-    },
-    {
-      id: "stu_10", name: "GJ", gender: "M", role: "student", hairStyle: "m_part",
-      startDate: "2026-09-14", room: "room3", deskIndex: 1, classGroup: "중3B", school: "중3",
-      colors: { hair: "#1a1b20", shirt: "#64748b", pants: "#1e293b", skin: "#f0c09b" },
-      hidesNote: true, subject: "공수1 · 공수2 복습", habit: "노트 손으로 가리며 설명 · 연습장 풀이 연습중",
-      boardFormula: ["f(α), f(β)", "등변사다리꼴"],
-      askReply: "선생님, 대변 두 개 길이 같을 때 등변사다리꼴 맞나요?",
-      quotes: ["선생님 질문 있는데요, 두 변 길이가 같으면 무조건...", "앗 쌤, 책 여백 말고 연습장에 풀어야죠!", "대칭식 치환해서 x²-3x+1=0 인수 연결!", "공수1이랑 공수2 완성도부터 단단히 잡아야지"]
-    },
-    {
-      id: "stu_11", name: "HJ", gender: "F", role: "student", hairStyle: "f_long",
-      startDate: "2026-10-01", room: "room3", deskIndex: 2, classGroup: "중3B", school: "중3",
-      colors: { hair: "#3a241f", shirt: "#b277e0", pants: "#2e294e", skin: "#f9d6ba", acc: "#f9a8d4" },
-      focusAura: "fire", subject: "공수1 진도 · 중3 복습", habit: "하루 5시간 수학 의지 · 결론부터 정리해 질문하기",
-      boardFormula: ["(x+2)² 나머지", "내심 보조선"],
-      askReply: "아니 근데... 선생님! 이차식 나머지는 1차죠!",
-      quotes: ["아니 근데... 선생님! 이건 왜 0이 안 나와요?", "오늘도 하루 5시간 수학 공부 채운다!", "쌤~ 결론이랑 막힌 지점부터 정리해서 여쭤볼게요", "정석 복소수 단원도 얼른 예습하고 싶어요"]
-    },
-    {
-      id: "stu_12", name: "JY", gender: "M", role: "student", hairStyle: "m_short",
-      startDate: "2026-04-01", room: "room3", deskIndex: 5, classGroup: "중3B", school: "중3",
-      colors: { hair: "#1c1d22", shirt: "#3b7dd4", pants: "#1e293b", skin: "#f2c39e" },
-      subject: "공수1 복습 · 공수2 진도", habit: "깊은 논리 탐구 · 미활용 조건 스스로 되짚기",
-      boardFormula: ["p⇒q (P=∅)", "넓이 비 1 : 3"],
-      askReply: "선생님, 가정이 공집합일 때도 따져봐야 하죠!",
-      quotes: ["어, 이거~ 이용을 안 한 게 뭐가 있을까 생각해보니...", "쌤~ 가정이 공집합일 때 명제 참 거짓은 어떻게 돼요?", "여기가 3/2이고 꼭짓점 부호가 음수거든요", "동아리 마감했으니 이제 숙제 100% 채우자!"]
-    },
-    {
-      id: "stu_13", name: "TM", gender: "M", role: "student", hairStyle: "m_short",
-      startDate: "2026-06-12", room: "room3", deskIndex: 8, classGroup: "중3B", school: "중3",
-      colors: { hair: "#29221d", shirt: "#2bb593", pants: "#1f2937", skin: "#f4c8a4" },
-      focusAura: "fire", subject: "공수1 · 공수2 복습", habit: "응용 사고력 · 면접준비(화목) 병행",
-      boardFormula: ["고쟁이 #349", "5분 구술 정리"],
-      askReply: "쌤~ 실수 찾았어요! 조건 하나만 더 보면 돼요!",
-      quotes: ["쌤~ 실수 찾았어요! 식을 이렇게 세우면 되네요", "말이 안 돼요! 조건 하나가 더 있을 텐데...", "새 클리닉 전 유형 5개씩 다 풀고 싶어요!", "면접 제시문 읽고 5분 발표 연습도 해야지"]
-    },
-    {
-      id: "grad_01", name: "MS", gender: "M", role: "graduate", hairStyle: "m_short",
-      startDate: "2023-03-01", room: "lobby", school: "졸업생 · 공대",
-      colors: { hair: "#1f1f22", shirt: "#1d4ed8", pants: "#1e293b", skin: "#f3c7a4" },
-      subject: "대학 미적분학 A+ 달성", habit: "원장실 원탁 단골 선배 · 하리보 통 단골",
-      quotes: ["원장님! 저 또 놀러 왔어요 ㅋㅋ", "원탁에서 커피 마시니까 고딩 때 생각나요!", "후배들아 딱딱이 끝까지 돌리면 진짜 남는다~"]
-    },
-    {
-      id: "grad_02", name: "JW", gender: "F", role: "graduate", hairStyle: "f_long",
-      startDate: "2022-05-01", room: "lobby", school: "졸업생 · 의예/자연대",
-      colors: { hair: "#3d2720", shirt: "#991b1b", pants: "#27272a", skin: "#fad7ba", acc: "#fde047" },
-      subject: "후배 응원 방문", habit: "원탁에서 원장님과 수다 떠는 선배",
-      quotes: ["원장님~ 지나가다가 커피 사들고 들렀어요!", "원탁 자리에서 후배들 얘기 듣는 게 제일 재밌어요", "부샤드 초콜릿 진짜 맛있죠 ㅋㅋ"]
-    },
-    {
-      id: "grad_03", name: "HS", gender: "M", role: "graduate", hairStyle: "m_part",
-      startDate: "2024-01-10", room: "lobby", school: "졸업생 · 이공대",
-      colors: { hair: "#262322", shirt: "#15803d", pants: "#1e293b", skin: "#f2c39e" },
-      subject: "방학 맞이 방문", habit: "원장실 원탁에서 원장님과 대화 즐기는 선배",
-      quotes: ["원장님 안녕하세요! 원탁 자리 비어있죠?", "수능 때 원장님 '왜 그 그래프지?' 떠올랐어요!", "다들 칠판에 직접 풀어보는 게 진짜 좋아요!"]
-    },
-    {
-      id: "ghost_01", name: "JG", gender: "M", role: "ghost", hairStyle: "ghost",
-      startDate: "2025-04-01", room: "ghost", school: "퇴원생 유령",
-      colors: { body: "#a5f3fc", shade: "#67e8f9", outline: "#0e7490" },
-      subject: "자율 유령 스터디중", habit: "벽 통과 유영 · 뼈 묻기 고민중",
-      quotes: ["그때 정석 연습문제 다 풀고 갈걸... 👻", "벽 통과해서 3강의실 몰래 구경중~", "여기에 뼈를 묻어야 승천할 텐데... 🦴"]
-    },
-    {
-      id: "ghost_02", name: "HG", gender: "F", role: "ghost", hairStyle: "ghost",
-      startDate: "2025-07-10", room: "ghost", school: "퇴원생 유령",
-      colors: { body: "#e9d5ff", shade: "#c4b5fd", outline: "#6d28d9" },
-      subject: "공수1 복습 유령", habit: "칠판 앞에서 후배들 풀이 구경하기 좋아함",
-      quotes: ["어? 누가 칠판에 나보다 잘 푸네~ 👻", "감기 조심하고 열공해라 후배들아!", "예들수학에 뼈 묻으면 성불할 수 있을까 🦴"]
-    },
-    {
-      id: "robot_01", name: "에이~아임돠", gender: "M", role: "robot", hairStyle: "robot",
-      startDate: "2026-01-01", room: "lobby", school: "클리닉 AI 도우미",
-      colors: { walle: "#eab308", eve: "#f8fafc", mo: "#e2e8f0", visor: "#0f172a", accent: "#38bdf8" },
-      subject: "딱딱이·말랑이 클리닉 배부 및 수거",
-      habit: "배부(월E·친절) ↔ 수거(이브·신속) ↔ 지각독촉(모·경광등) 3단 변신 · 일요일 청소 대장",
-      quotes: [
-        "에이~아임돠! 오늘도 클리닉 풀기 딱 좋은 날이네요~ 🤖",
-        "딱딱이 받으세요~ 천천히 꼼꼼히 풀어봐요!",
-        "말랑이 받으세요~ 기본기 튼튼히 다져요!",
-        "이브 모드! 제때 제출 감사합니다~ 슈웅! ✨",
-        "삐용삐용! 클리닉 제출이 늦었습니다! 얼른 내세요! 🚨",
-        "원장님! 오늘 클리닉 배부·수거 결과 보고드립니다! 📋"
-      ],
-      modeQuotes: {
-        walle: ["딱딱이 받으세요~ 친절한 월E 모드입니다! 🤖📄", "말랑이 받으세요~ 막히면 원장님께 바로 질문해요! 📄", "에이~아임돠! 따끈한 클리닉 시험지 배달 왔어요~"],
-        eve: ["이브 모드 전환! 제때 풀어주셔서 신속 회수합니다! ✨", "스캔 완료! 완벽 제출 확인, 빛의 속도로 수거! 🛸"],
-        mo: ["삐용삐용! 모 모드 발동! 제출 시간이 지났습니다! 🚨", "모 모드 화남! 클리닉 시험지 지금 바로 제출하세요! 💢"],
-        report: ["원장님! 딱딱이·말랑이 수거 현황 보고드립니다! 📊", "원장님! 전원 클리닉 점검 완료했습니다! 🫡"]
-      }
-    }
+    { id: "director", name: "원장님", gender: "M", role: "director", hairStyle: "m_short", startDate: "2018-03-01", room: "dir", school: "전 강의실 순찰", colors: { hair: "#9ca3af", shirt: "#d6d3d1", pants: "#1f2937", skin: "#f5cba7" }, vestColors: ["#2563eb", "#dc2626", "#16a34a"], glasses: true, subject: "전 학년 수학 지도", habit: "회색 머리 · 안경 · 파랑/빨강/녹색 패딩조끼 · 울버린 4색 분필 판서", quotes: ["질문 완전 환영! 왜 그 그래프지?", "넓이를 구하래?! 조건부터 다시 보자", "0은 왜 비교를 안 했어?", "해설지 보지 말고 정의부터 설명해봐!", "좋은 질문이다! 단원 자체가 어려워진 거란다", "그래프 개형 먼저 그려보자!"] },
+    { id: "stu_01", name: "ES", gender: "F", role: "student", hairStyle: "f_long", startDate: "2026-08-28", room: "room1", deskIndex: 1, classGroup: "중3A", school: "중3", colors: { hair: "#3b2924", shirt: "#7582db", pants: "#312e4a", skin: "#fad9bf", acc: "#fbcfe8" }, subject: "공수1 복습 · 공수2 진도", habit: "깔끔한 필기 정리 · 두 원의 교점 방정식", boardFormula: ["C₁ - mC₂ = 0", "(1-m) 나누기!"], askReply: "(1-m)으로 나눠서 최고차항 계수 1 맞추면 돼요!", quotes: ["쌤~ 정석 3-2 14번 질문 있어요!", "상단에 문제 적고 아래에 풀어야 깔끔하죠", "(1-m)으로 나눠서 최고차항 계수 1 맞추기!", "ㅎㅎ 선생님 농담 재밌어요"] },
+    { id: "stu_02", name: "GY", gender: "F", role: "student", hairStyle: "f_long", startDate: "2026-08-10", room: "room1", deskIndex: 4, classGroup: "중3A", school: "중3", colors: { hair: "#543222", shirt: "#f26b52", pants: "#374151", skin: "#f9d5b7", acc: "#fde047" }, focusAura: "fire", subject: "공수1 복습 · 공수2 진도", habit: "밝고 명랑한 리액션 · 매개변수 t 넓이 변화 훈련", boardFormula: ["P(2t, t)", "넓이 S = f(t)"], askReply: "에?! t가 고정값이 아니라 변하는 거였어요?!", quotes: ["에?! 선생님 답이 이게 아니었어요?!", "아, 이렇게 t에 따라 넓이가 바뀌는 거구나!", "네 쌤~ 겨울방학엔 국어 다독도 챙길게요!", "오답 다 풀고 공수1 정석 꺼내야지~"] },
+    { id: "stu_03", name: "JH", gender: "F", role: "student", hairStyle: "f_long", startDate: "2026-12-02", room: "room1", deskIndex: 5, classGroup: "중3A", school: "중3", colors: { hair: "#261e1c", shirt: "#63c25b", pants: "#2f3e46", skin: "#fbe1c9", acc: "#fef08a" }, subject: "공수1 · 공수2 복습", habit: "새싹 신입생 · 끝까지 숫자로 검증하는 끈기", boardFormula: ["A = BQ + R", "0 ≤ R차 < B차"], askReply: "아! 숫자 직접 넣어보니까 항등식 이해돼요!", quotes: ["쌤~ 이해를 못 했어요... 어떻게 해야 될지", "아! ÷ 기호 대신 A = BQ + R 항등식이구나!", "n=3, 4, 5, 6 직접 넣어보니 확실히 알겠어요", "카톡 오답 1장 1문제씩 깔끔하게 찍어야지!"] },
+    { id: "stu_04", name: "SJ", gender: "F", role: "student", hairStyle: "f_bob", startDate: "2025-10-20", room: "room2", deskIndex: 1, classGroup: "고2A", school: "고2", colors: { hair: "#543224", shirt: "#f25574", pants: "#2b2d42", skin: "#fad7ba", acc: "#fda4af" }, focusAura: "dual", subject: "미적분1 내신대비", habit: "쾌활하고 빠른 감각 · 토 오후 2관 고정 자습", boardFormula: ["∫ v(t) dt", "t³-12t²+45t"], askReply: "선생님! 변곡점에서 접선 기울기 최소 맞죠 ㅋㅋ", quotes: ["선생님! 아 적분을 안 했네 ㅋㅋㅋ", "쌤~ 3차함수 접선 기울기 최소는 항상 변곡접선!", "YS야~ 겨울방학 공식 프린트 잠깐만!", "닫힌구간 양 끝점이랑 절댓값 절대 안 빼먹는다!"] },
+    { id: "stu_05", name: "ED", gender: "F", role: "student", hairStyle: "f_long", startDate: "2025-12-05", room: "room2", deskIndex: 4, classGroup: "고2A", school: "고2", colors: { hair: "#2b2020", shirt: "#5b89c4", pants: "#1f2937", skin: "#f8d4b6", acc: "#93c5fd" }, focusAura: "fire", subject: "미적분1 내신대비", habit: "혼잣말 추론 · 월/수/금/토오후 2관 고정 자습", boardFormula: ["y = x + t 접선", "S=1/12(3α)⁴"], askReply: "잠깐만요 쌤! t가 접점이 아니라 y절편이잖아요!", quotes: ["쌤! 뭐야? 내가 뭘 한 거야 ㅠㅠ", "아니네 내가 잘못 봤네 ㅋㅋㅋ", "정보가 없는 거 같아... 아 t가 y절편이었구나!", "삼차함수 먼저 그려서 직선이랑 교점 확인!"] },
+    { id: "stu_06", name: "YS", gender: "F", role: "student", hairStyle: "f_long", startDate: "2026-03-03", room: "room2", deskIndex: 5, classGroup: "고2A", school: "고2", colors: { hair: "#261d1c", shirt: "#e6cfa8", pants: "#3f3a36", skin: "#fad9c1", acc: "#fed7aa" }, hasCold: true, subject: "미적분1 내신대비", habit: "차분한 개념 질문 · 공식 프린트 깔끔 보관", boardFormula: ["첨점 ≠ 극값?", "적분상수 C 소거"], askReply: "선생님~ 첨점도 좌우 부호가 바뀌면 극값 될 수 있죠!", quotes: ["선생님~ 첨점은 미분이 안 돼도 극값이 될 수 있나요?", "구간별 적분상수 C가 다를 수도 있는데...", "(콜록) 컨디션 관리하면서 숙제 밀리지 말자!", "작년 겨울방학 공식 프린트 여기 잘 있네~"] },
+    { id: "stu_07", name: "DY", gender: "F", role: "student", hairStyle: "f_long", startDate: "2026-07-15", room: "room3", deskIndex: 0, classGroup: "고1A", school: "고1", colors: { hair: "#1f1b18", shirt: "#45997a", pants: "#293241", skin: "#f8d4b6", acc: "#a7f3d0" }, focusAura: "dual", subject: "공수2 내신대비", habit: "소음에 흔들리지 않는 초집중 자습 · 차분한 설명", boardFormula: ["기출 오답 정리", "함수 그래프 개형"], askReply: "선생님, 제가 푼 순서대로 먼저 설명드려도 될까요?", quotes: ["쌤~ 지금 저 아직 받은 프린트를 다 못 풀어서...", "선생님, 제가 푼 순서대로 먼저 설명드려도 될까요?", "주변이 시끄러워도 내 프린트에 집중!"] },
+    { id: "stu_08", name: "SI", gender: "F", role: "student", hairStyle: "f_long", startDate: "2026-05-04", room: "room3", deskIndex: 2, classGroup: "고1A", school: "고1", colors: { hair: "#4a2a20", shirt: "#e35b84", pants: "#2b2d42", skin: "#fad7ba", acc: "#fde047" }, focusAura: "dual", subject: "공수2 내신대비", habit: "빠른 말투 · 대칭성/출제 허점 분석 · 직관 추론", boardFormula: ["f(x)=(x-4)²", "PQRS=12√10"], askReply: "쌤~ 대칭성 쓰면 교점이 바로 나오거든요!", quotes: ["선생님 제가요~ 이거 조건 오류 아니에요?", "귀찮아서 직관으로 풀었는데 다시 검증할게요!", "진짜 이상해요 쌤! 정의역이랑 치역이 충돌해요", "대칭성 쓰면 교점이 바로 나오거든요~"] },
+    { id: "stu_09", name: "SY", gender: "F", role: "student", hairStyle: "f_bob", startDate: "2026-10-08", room: "room3", deskIndex: 4, classGroup: "고1A", school: "고1", colors: { hair: "#2e201b", shirt: "#f09b37", pants: "#334155", skin: "#f8d3b4", acc: "#f43f5e" }, subject: "공수2 내신대비", habit: "솔직한 리액션 · 점근선/절댓값 정의 복기중", boardFormula: ["y=k/(x-p)+4", "|x| < a 범위"], askReply: "쌤~ 다 까먹었어요 ㅠㅠ 점근선 y=4 맞죠?!", quotes: ["쌤~ 이거 잘 모르겠어요 ㅠㅠ", "다 까먹었어요... 선생님 다시 설명해주세요!", "대박이네! 점근선이 y=4라서 안 되는 거였구나!", "어려운데요~ 그래도 해설지 안 보고 해볼게요"] },
+    { id: "stu_10", name: "GJ", gender: "M", role: "student", hairStyle: "m_part", startDate: "2026-09-14", room: "room3", deskIndex: 1, classGroup: "중3B", school: "중3", colors: { hair: "#1a1b20", shirt: "#64748b", pants: "#1e293b", skin: "#f0c09b" }, hidesNote: true, subject: "공수1 · 공수2 복습", habit: "노트 손으로 가리며 설명 · 연습장 풀이 연습중", boardFormula: ["f(α), f(β)", "등변사다리꼴"], askReply: "선생님, 대변 두 개 길이 같을 때 등변사다리꼴 맞나요?", quotes: ["선생님 질문 있는데요, 두 변 길이가 같으면 무조건...", "앗 쌤, 책 여백 말고 연습장에 풀어야죠!", "대칭식 치환해서 x²-3x+1=0 인수 연결!", "공수1이랑 공수2 완성도부터 단단히 잡아야지"] },
+    { id: "stu_11", name: "HJ", gender: "F", role: "student", hairStyle: "f_long", startDate: "2026-10-01", room: "room3", deskIndex: 2, classGroup: "중3B", school: "중3", colors: { hair: "#3a241f", shirt: "#b277e0", pants: "#2e294e", skin: "#f9d6ba", acc: "#f9a8d4" }, focusAura: "fire", subject: "공수1 진도 · 중3 복습", habit: "하루 5시간 수학 의지 · 결론부터 정리해 질문하기", boardFormula: ["(x+2)² 나머지", "내심 보조선"], askReply: "아니 근데... 선생님! 이차식 나머지는 1차죠!", quotes: ["아니 근데... 선생님! 이건 왜 0이 안 나와요?", "오늘도 하루 5시간 수학 공부 채운다!", "쌤~ 결론이랑 막힌 지점부터 정리해서 여쭤볼게요", "정석 복소수 단원도 얼른 예습하고 싶어요"] },
+    { id: "stu_12", name: "JY", gender: "M", role: "student", hairStyle: "m_short", startDate: "2026-04-01", room: "room3", deskIndex: 5, classGroup: "중3B", school: "중3", colors: { hair: "#1c1d22", shirt: "#3b7dd4", pants: "#1e293b", skin: "#f2c39e" }, subject: "공수1 복습 · 공수2 진도", habit: "깊은 논리 탐구 · 미활용 조건 스스로 되짚기", boardFormula: ["p⇒q (P=∅)", "넓이 비 1 : 3"], askReply: "선생님, 가정이 공집합일 때도 따져봐야 하죠!", quotes: ["어, 이거~ 이용을 안 한 게 뭐가 있을까 생각해보니...", "쌤~ 가정이 공집합일 때 명제 참 거짓은 어떻게 돼요?", "여기가 3/2이고 꼭짓점 부호가 음수거든요", "동아리 마감했으니 이제 숙제 100% 채우자!"] },
+    { id: "stu_13", name: "TM", gender: "M", role: "student", hairStyle: "m_short", startDate: "2026-06-12", room: "room3", deskIndex: 8, classGroup: "중3B", school: "중3", colors: { hair: "#29221d", shirt: "#2bb593", pants: "#1f2937", skin: "#f4c8a4" }, focusAura: "fire", subject: "공수1 · 공수2 복습", habit: "응용 사고력 · 면접준비(화목) 병행", boardFormula: ["고쟁이 #349", "5분 구술 정리"], askReply: "쌤~ 실수 찾았어요! 조건 하나만 더 보면 돼요!", quotes: ["쌤~ 실수 찾았어요! 식을 이렇게 세우면 되네요", "말이 안 돼요! 조건 하나가 더 있을 텐데...", "새 클리닉 전 유형 5개씩 다 풀고 싶어요!", "면접 제시문 읽고 5분 발표 연습도 해야지"] },
+    { id: "grad_01", name: "MS", gender: "M", role: "graduate", hairStyle: "m_short", startDate: "2023-03-01", room: "lobby", school: "졸업생 · 공대", colors: { hair: "#1f1f22", shirt: "#1d4ed8", pants: "#1e293b", skin: "#f3c7a4" }, subject: "대학 미적분학 A+ 달성", habit: "원장실 원탁 단골 선배 · 하리보 통 단골", quotes: ["원장님! 저 또 놀러 왔어요 ㅋㅋ", "원탁에서 커피 마시니까 고딩 때 생각나요!", "후배들아 딱딱이 끝까지 돌리면 진짜 남는다~"] },
+    { id: "grad_02", name: "JW", gender: "F", role: "graduate", hairStyle: "f_long", startDate: "2022-05-01", room: "lobby", school: "졸업생 · 의예/자연대", colors: { hair: "#3d2720", shirt: "#991b1b", pants: "#27272a", skin: "#fad7ba", acc: "#fde047" }, subject: "후배 응원 방문", habit: "원탁에서 원장님과 수다 떠는 선배", quotes: ["원장님~ 지나가다가 커피 사들고 들렀어요!", "원탁 자리에서 후배들 얘기 듣는 게 제일 재밌어요", "부샤드 초콜릿 진짜 맛있죠 ㅋㅋ"] },
+    { id: "grad_03", name: "HS", gender: "M", role: "graduate", hairStyle: "m_part", startDate: "2024-01-10", room: "lobby", school: "졸업생 · 이공대", colors: { hair: "#262322", shirt: "#15803d", pants: "#1e293b", skin: "#f2c39e" }, subject: "방학 맞이 방문", habit: "원장실 원탁에서 원장님과 대화 즐기는 선배", quotes: ["원장님 안녕하세요! 원탁 자리 비어있죠?", "수능 때 원장님 '왜 그 그래프지?' 떠올랐어요!", "다들 칠판에 직접 풀어보는 게 진짜 좋아요!"] },
+    { id: "ghost_01", name: "JG", gender: "M", role: "ghost", hairStyle: "ghost", startDate: "2025-04-01", room: "ghost", school: "퇴원생 유령", colors: { body: "#a5f3fc", shade: "#67e8f9", outline: "#0e7490" }, subject: "자율 유령 스터디중", habit: "벽 통과 유영 · 뼈 묻기 고민중", quotes: ["그때 정석 연습문제 다 풀고 갈걸... 👻", "벽 통과해서 3강의실 몰래 구경중~", "여기에 뼈를 묻어야 승천할 텐데... 🦴"] },
+    { id: "ghost_02", name: "HG", gender: "F", role: "ghost", hairStyle: "ghost", startDate: "2025-07-10", room: "ghost", school: "퇴원생 유령", colors: { body: "#e9d5ff", shade: "#c4b5fd", outline: "#6d28d9" }, subject: "공수1 복습 유령", habit: "칠판 앞에서 후배들 풀이 구경하기 좋아함", quotes: ["어? 누가 칠판에 나보다 잘 푸네~ 👻", "감기 조심하고 열공해라 후배들아!", "예들수학에 뼈 묻으면 성불할 수 있을까 🦴"] },
+    { id: "robot_01", name: "에이~아임돠", gender: "M", role: "robot", hairStyle: "robot", startDate: "2026-01-01", room: "lobby", school: "클리닉 AI 도우미", colors: { walle: "#eab308", eve: "#f8fafc", mo: "#e2e8f0", visor: "#0f172a", accent: "#38bdf8" }, subject: "딱딱이·말랑이 클리닉 배부 및 수거", habit: "배부(월E·친절) ↔ 수거(이브·신속) ↔ 지각독촉(모·경광등) 3단 변신 · 일요일 청소 대장", quotes: ["에이~아임돠! 오늘도 클리닉 풀기 딱 좋은 날이네요~ 🤖", "딱딱이 받으세요~ 천천히 꼼꼼히 풀어봐요!", "말랑이 받으세요~ 기본기 튼튼히 다져요!", "이브 모드! 제때 제출 감사합니다~ 슈웅! ✨", "삐용삐용! 클리닉 제출이 늦었습니다! 얼른 내세요! 🚨", "원장님! 오늘 클리닉 배부·수거 결과 보고드립니다! 📋"], modeQuotes: { walle: ["딱딱이 받으세요~ 친절한 월E 모드입니다! 🤖📄", "말랑이 받으세요~ 막히면 원장님께 바로 질문해요! 📄", "에이~아임돠! 따끈한 클리닉 시험지 배달 왔어요~"], eve: ["이브 모드 전환! 제때 풀어주셔서 신속 회수합니다! ✨", "스캔 완료! 완벽 제출 확인, 빛의 속도로 수거! 🛸"], mo: ["삐용삐용! 모 모드 발동! 제출 시간이 지났습니다! 🚨", "모 모드 화남! 클리닉 시험지 지금 바로 제출하세요! 💢"], report: ["원장님! 딱딱이·말랑이 수거 현황 보고드립니다! 📊", "원장님! 전원 클리닉 점검 완료했습니다! 🫡"] } }
   ]
 };
-const SUNDAY_CLEANER_DEFS = [
-  {
-    id: "cleaner_01", name: "스캔봇", gender: "M", role: "cleaner", cleanerType: "scan", followIndex: 1,
-    school: "일요일 청소부대 · 레이저 스캔", subject: "바닥 먼지·분필가루 탐지 및 흡입",
-    habit: "모 대장 뒤를 따라 초록 레이저 스캔 빔으로 바닥 이물질을 찾아 흡입",
-    quotes: ["지이잉~ 바닥 이물질 스캔 중!", "분필가루 감지! 즉시 흡입합니다! 🔍", "모 대장님, 이 구역 먼지 0%예요!"]
-  },
-  {
-    id: "cleaner_02", name: "물걸레봇", gender: "F", role: "cleaner", cleanerType: "mop", followIndex: 2,
-    school: "일요일 청소부대 · 바닥 광택", subject: "회전 브러시 물걸레질 및 광택",
-    habit: "둥근 본체 아래 회전 브러시로 강의실과 복도 바닥을 반짝반짝 닦음",
-    quotes: ["쓱싹쓱싹~ 물걸레질 중입니다! 🧽", "바닥 광택 완료! 거울처럼 반짝여요 ✨", "발자국 하나 없이 깔끔하게 닦았어요!"]
-  },
-  {
-    id: "cleaner_03", name: "수거봇", gender: "M", role: "cleaner", cleanerType: "grab", followIndex: 3,
-    school: "일요일 청소부대 · 집게 수거", subject: "떨어진 휴지·분필 조각 수거 및 분리수거",
-    habit: "집게 팔로 교실 책상 밑 쓰레기를 주워 로비 재활용함으로 운반",
-    quotes: ["집게 출동! 떨어진 지우개가루 수거~ 🦾", "로비 재활용 쓰레기통까지 안전 운반! ♻️", "모 대장님, 오늘 수거 작업 이상 무!"]
-  }
-];
 
-const SUNDAY_MO_QUOTES = [
-  "삐용삐용! 불 꺼진 일요일, 청소 대장 모 출동! 🚨",
-  "이물질 발견! 다들 여기 모여서 싹 닦아! ✨",
-  "먼지 한 톨도 용납 못 해! 대열 맞춰 전진!",
-  "위잉~ 분필가루까지 깔끔하게 청소 완료! 🧹"
+const SUNDAY_CLEANER_DEFS = [
+  { id: "cleaner_01", name: "스캔봇", gender: "M", role: "cleaner", cleanerType: "scan", followIndex: 1, school: "일요일 청소부대 · 레이저 스캔", subject: "바닥 먼지·분필가루 탐지 및 흡입", habit: "모 대장 뒤를 따라 초록 레이저 스캔 빔으로 바닥 이물질을 찾아 흡입", quotes: ["지이잉~ 바닥 이물질 스캔 중!", "분필가루 감지! 즉시 흡입합니다! 🔍", "모 대장님, 이 구역 먼지 0%예요!"] },
+  { id: "cleaner_02", name: "물걸레봇", gender: "F", role: "cleaner", cleanerType: "mop", followIndex: 2, school: "일요일 청소부대 · 바닥 광택", subject: "회전 브러시 물걸레질 및 광택", habit: "둥근 본체 아래 회전 브러시로 강의실과 복도 바닥을 반짝반짝 닦음", quotes: ["쓱싹쓱싹~ 물걸레질 중입니다! 🧽", "바닥 광택 완료! 거울처럼 반짝여요 ✨", "발자국 하나 없이 깔끔하게 닦았어요!"] },
+  { id: "cleaner_03", name: "수거봇", gender: "M", role: "cleaner", cleanerType: "grab", followIndex: 3, school: "일요일 청소부대 · 집게 수거", subject: "떨어진 휴지·분필 조각 수거 및 분리수거", habit: "집게 팔로 교실 책상 밑 쓰레기를 주워 로비 재활용함으로 운반", quotes: ["집게 출동! 떨어진 지우개가루 수거~ 🦾", "로비 재활용 쓰레기통까지 안전 운반! ♻️", "모 대장님, 오늘 수거 작업 이상 무!"] }
 ];
+const SUNDAY_MO_QUOTES = ["삐용삐용! 불 꺼진 일요일, 청소 대장 모 출동! 🚨", "이물질 발견! 다들 여기 모여서 싹 닦아! ✨", "먼지 한 톨도 용납 못 해! 대열 맞춰 전진!", "위잉~ 분필가루까지 깔끔하게 청소 완료! 🧹"];
+
+const LUNAR_HOLIDAY_MAP = {
+  2026: { seollal: "2026-02-17", buddha: "2026-05-24", chuseok: "2026-09-25" },
+  2027: { seollal: "2027-02-07", buddha: "2027-05-13", chuseok: "2027-09-15" },
+  2028: { seollal: "2028-01-27", buddha: "2028-05-02", chuseok: "2028-10-03" },
+  2029: { seollal: "2029-02-13", buddha: "2029-05-20", chuseok: "2029-09-22" },
+  2030: { seollal: "2030-02-03", buddha: "2030-05-09", chuseok: "2030-09-12" },
+  2031: { seollal: "2031-01-23", buddha: "2031-05-28", chuseok: "2031-10-01" },
+  2032: { seollal: "2032-02-11", buddha: "2032-05-16", chuseok: "2032-09-19" },
+  2033: { seollal: "2033-01-31", buddha: "2033-05-06", chuseok: "2033-09-08" },
+  2034: { seollal: "2034-02-19", buddha: "2034-05-25", chuseok: "2034-09-27" },
+  2035: { seollal: "2035-02-08", buddha: "2035-05-15", chuseok: "2035-09-16" }
+};
+const HOLIDAY_THEMES = {
+  christmas: { icon: "🎄", name: "크리스마스", short: "성탄절", boardTop: "🎄 메리 크리스마스!", boardSub: "🎅 산타 열공 선물 배달중", sky: "snow", quote: "메리 크리스마스! 열공한 학생 책상에 산타 선물 놓아두고 가야지~ 🎁" },
+  newyear: { icon: "🌅", name: "신정", short: "신정", boardTop: "🌅 새해 복 많이 받으세요!", boardSub: "☀️ 올해도 수학 1등급!", sky: "sunrise", quote: "새해 첫날! 떠오르는 해처럼 수학 실력도 쑥쑥 오를 거야! 🌅" },
+  seollal: { icon: "🧧", name: "설날", short: "설날", boardTop: "🧧 설날 연휴 휴원", boardSub: "🐦 까치가 복주머니 배달!", sky: "lantern_gold", quote: "까치 까치 설날~ 책상마다 수학 만점 복주머니 놓고 갑니다! 🧧" },
+  samil: { icon: "🇰🇷", name: "삼일절", short: "삼일절", boardTop: "🇰🇷 3·1절 기념 휴원", boardSub: "🕊️ 대한독립 만세의 뜻 기림", sky: "taegeuk", quote: "삼일절을 맞아 태극기를 게양하고 숭고한 정신을 기립니다 🇰🇷" },
+  labor: { icon: "🛠️", name: "노동절", short: "노동절", boardTop: "🛠️ 노동절 휴원", boardSub: "☕ 원장님·로봇 전원 꿀휴식!", sky: "chill", quote: "오늘은 근로자의 날! 원장님도 에이~아임돠도 충전하며 푹 쉽니다 ☕🔋" },
+  children: { icon: "🎈", name: "어린이날", short: "어린이날", boardTop: "🎈 어린이날 휴원", boardSub: "🍬 오색 풍선 & 하리보 축제!", sky: "balloon", quote: "어린이날! 학원 안에 알록달록 풍선이 둥둥 떠다녀요~ 🎈" },
+  buddha: { icon: "🪷", name: "부처님오신날", short: "석가탄신", boardTop: "🪷 부처님 오신 날", boardSub: "🏮 오색 연등 환히 점등!", sky: "lotus", quote: "마음이 평온해지는 오색 연등 불빛 아래 휴원 중입니다 🪷" },
+  memorial: { icon: "🎗️", name: "현충일", short: "현충일", boardTop: "🎗️ 현충일 추모 휴원", boardSub: "🕯️ 조기 게양 & 감사 묵념", sky: "candle", quote: "나라를 위해 헌신하신 분들을 기억하며 조기와 촛불을 켭니다 🕯️" },
+  constitution: { icon: "📜", name: "제헌절", short: "제헌절", boardTop: "📜 제헌절 기념 휴원", boardSub: "⚖️ 약속과 원칙의 예들수학!", sky: "taegeuk", quote: "대한민국 헌법 제정일! 수학의 정의와 약속도 흔들리지 않게 📜" },
+  liberation: { icon: "🎆", name: "광복절", short: "광복절", boardTop: "🇰🇷 8·15 광복절 휴원", boardSub: "🎆 빛을 되찾은 날 불꽃!", sky: "firework", quote: "빛을 되찾은 기쁜 광복절! 밤하늘에 축하 불꽃이 피어오릅니다 🎆" },
+  chuseok: { icon: "🌕", name: "추석", short: "추석", boardTop: "🌕 풍성한 한가위 휴원", boardSub: "🐇 달토끼가 송편 배달중!", sky: "moon", quote: "보름달 뜬 한가위~ 달토끼가 책상마다 꿀송편 놓고 가요! 🍡" },
+  foundation: { icon: "🐻", name: "개천절", short: "개천절", boardTop: "🐻 개천절 기념 휴원", boardSub: "✨ 홍익인간! 널리 수학을 이롭게", sky: "taegeuk", quote: "하늘이 열린 날 개천절! 예들수학도 널리 이로운 배움을 엽니다 ✨" },
+  hangeul: { icon: "✍️", name: "한글날", short: "한글날", boardTop: "✍️ 한글날 기념 휴원", boardSub: "📖 ㄱㄴㄷ 자모 반짝반짝!", sky: "hangeul", quote: "아름다운 우리 글 한글날! 서술형 풀이도 또박또박 바르게~ ✍️" },
+  vacation: { icon: "🏖️", name: "학원 방학", short: "방학", boardTop: "🏖️ 즐거운 방학 휴원!", boardSub: "☀️ 푹 쉬고 에너지 충전중!", sky: "vacation", quote: "즐거운 학원 방학! 푹 쉬고 재충전해서 만나요~ 🏖️" },
+  special_off: { icon: "⛱️", name: "특별 휴무", short: "특별휴무", boardTop: "⛱️ 원장님 특별 휴무", boardSub: "🔋 원장님·로봇 전원 휴식!", sky: "chill", quote: "오늘은 학원 특별 휴무일! 다 함께 에너지 충전 중입니다 🔋" },
+  clean: { icon: "🧹", name: "대청소 날", short: "대청소", boardTop: "🧹 학원 대청소 휴원!", boardSub: "🚨 모 청소부대 총출동!", sky: "clean", quote: "삐용삐용! 오늘은 학원 대청소의 날! 먼지 한 톨도 남기지 않는다! 🧹" }
+};
+const HOLIDAY_ORDER = ["christmas", "newyear", "seollal", "samil", "labor", "children", "buddha", "memorial", "constitution", "liberation", "chuseok", "foundation", "hangeul", "vacation", "special_off", "clean"];
+const SANTA_DEF = {
+  id: "santa_01", name: "산타할아버지", gender: "M", role: "santa", hairStyle: "santa",
+  startDate: "2018-12-25", room: "lobby", school: "북극 썰매 특급 배달부",
+  subject: "열공 학생 책상 몰래 선물 배달",
+  habit: "크리스마스 휴원 밤 루돌프 썰매를 타고 날아와 열심히 공부한 학생 책상에 선물을 놓고 감",
+  quotes: ["허허허~ 오늘도 수학 열심히 한 학생들 책상이 어디 있나~ 🎅", "루돌프야 코 좀 더 밝게 비춰주렴! 선물 떨어뜨리면 안 되니까 🦌✨", "메리 크리스마스! 몰래 선물 놓고 사뿐히 떠나야지~ 🎁"]
+};
+const HOLIDAY_VISITOR_QUOTES = {
+  seollal: ["까치 까치 설날~ 책상마다 복주머니 배달중! 🐦🧧", "새해엔 어려운 문제도 술술 풀리길 바라요~ ✨"],
+  chuseok: ["보름달 아래 깡충깡충~ 맛있는 송편 놓고 가요! 🐇🍡", "풍성한 한가위! 달님께 수학 100점 소원 빌었어요 🌕"],
+  labor: ["오늘은 노동절 꿀휴식~ 에이~아임돠도 커피 마시며 쉬는 중 ☕", "원장님도 로봇도 모두 충전 완료! 내일 또 힘내요 🔋"],
+  children: ["어린이날 풍선처럼 마음도 두둥실~ 🎈", "동심 가득 어린이날! 하리보도 한가득 준비됐어요 🍬"],
+  buddha: ["연등 불빛이 학원을 따뜻하게 비추네요 🪷🏮", "차분하게 마음 비우고 내일 또 열공해요~"],
+  memorial: ["조기 앞에서 조용히 감사의 마음을 전합니다 🎗️🕯️", "고귀한 희생을 잊지 않겠습니다."],
+  liberation: ["대한독립 만세! 밤하늘 불꽃이 정말 아름다워요 🎆🇰🇷", "광복의 기쁨을 함께 기억합니다 ✨"],
+  samil: ["태극기 아래 3·1운동의 뜻을 되새깁니다 🇰🇷", "모두가 한마음으로 기리는 삼일절입니다."],
+  constitution: ["약속과 원칙을 지키는 제헌절 기념 휴원! 📜", "수학의 정의처럼 든든한 하루 보내세요~"],
+  foundation: ["널리 수학을 이롭게! 홍익인간 개천절 휴원 🐻✨", "단군 할아버지도 감탄할 예들수학!"],
+  hangeul: ["나랏말싸미~ 아름다운 한글날 기념 휴원 ✍️", "서술형 풀이를 우리 글로 멋지게 써 내려가요!"],
+  newyear: ["새해 복 많이 받으세요! 1월 1일 신정 휴원 🌅", "올해도 그래프 개형부터 차근차근 정복! 💪"],
+  vacation: ["즐거운 학원 방학! 다들 맛있는 거 먹고 푹 쉬고 오세요~ 🏖️", "방학 동안 재충전 완료! 돌아와서 또 열공해요 ☀️"],
+  special_off: ["원장님 특별 휴무일! 오늘 하루는 에이~아임돠도 배터리 완충 중 🔋", "특별 휴무 잘 보내고 내일 웃으며 만나요~ ⛱️"],
+  clean: ["삐용삐용! 특별 대청소의 날! 모와 청소부대 출동! 🚨", "책상 밑 분필가루까지 싹 다 닦아놓겠습니다! 🧹"]
+};
+
+function fmtYmd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function addDaysYmd(ymd, delta) { const [y, m, d] = ymd.split("-").map(Number); return fmtYmd(new Date(y, m - 1, d + delta)); }
+function getDowYmd(ymd) { const [y, m, d] = ymd.split("-").map(Number); return new Date(y, m - 1, d).getDay(); }
+function getLunarMapForYear(year) {
+  if (LUNAR_HOLIDAY_MAP[year]) return LUNAR_HOLIDAY_MAP[year];
+  try {
+    const fmt = new Intl.DateTimeFormat("en-u-ca-chinese", { year: "numeric", month: "numeric", day: "numeric" });
+    let seollal = null, buddha = null, chuseok = null;
+    for (let m = 0; m < 12; m++) {
+      for (let d = 1; d <= 31; d++) {
+        const dt = new Date(year, m, d); if (dt.getMonth() !== m) break;
+        const parts = {}; fmt.formatToParts(dt).forEach(p => { parts[p.type] = p.value; });
+        const lm = parseInt(parts.month, 10), ld = parseInt(parts.day, 10);
+        const isLeap = /bis|leap/i.test(String(parts.month || "")) || fmt.format(dt).includes("bis");
+        if (!isLeap && lm === 1 && ld === 1 && !seollal) seollal = fmtYmd(dt);
+        if (!isLeap && lm === 4 && ld === 8 && !buddha) buddha = fmtYmd(dt);
+        if (!isLeap && lm === 8 && ld === 15 && !chuseok) chuseok = fmtYmd(dt);
+      }
+    }
+    return { seollal, buddha, chuseok };
+  } catch (_) { return {}; }
+}
+const YEAR_HOLIDAY_CACHE = new Map();
+function getYearHolidayMap(year) {
+  if (YEAR_HOLIDAY_CACHE.has(year)) return YEAR_HOLIDAY_CACHE.get(year);
+  const buckets = new Map();
+  const pushDay = (ymd, entry) => { if (!ymd) return; if (!buckets.has(ymd)) buckets.set(ymd, []); buckets.get(ymd).push(entry); };
+  const fixed = [
+    [`${year}-01-01`, "newyear", false], [`${year}-03-01`, "samil", true], [`${year}-05-01`, "labor", true],
+    [`${year}-05-05`, "children", true], [`${year}-06-06`, "memorial", false], [`${year}-07-17`, "constitution", true],
+    [`${year}-08-15`, "liberation", true], [`${year}-10-03`, "foundation", true], [`${year}-10-09`, "hangeul", true],
+    [`${year}-12-25`, "christmas", true]
+  ];
+  for (const [ymd, key, sub] of fixed) pushDay(ymd, { key, sub, range: false });
+  const lunar = getLunarMapForYear(year);
+  if (lunar.seollal) [-1, 0, 1].forEach(o => pushDay(addDaysYmd(lunar.seollal, o), { key: "seollal", sub: true, range: true }));
+  if (lunar.buddha) pushDay(lunar.buddha, { key: "buddha", sub: true, range: false });
+  if (lunar.chuseok) [-1, 0, 1].forEach(o => pushDay(addDaysYmd(lunar.chuseok, o), { key: "chuseok", sub: true, range: true }));
+  const finalMap = new Map();
+  for (const [ymd, list] of buckets.entries()) finalMap.set(ymd, { key: list[0].key, isSubstitute: false });
+  const seenRangeSub = new Set(), sortedDates = [...buckets.keys()].sort();
+  for (const ymd of sortedDates) {
+    const list = buckets.get(ymd), dow = getDowYmd(ymd);
+    for (let idx = 0; idx < list.length; idx++) {
+      const item = list[idx]; if (!item.sub) continue;
+      const overlapOther = list.length > 1 && idx > 0;
+      const needsSub = item.range ? (dow === 0 || overlapOther) : (dow === 0 || dow === 6 || overlapOther);
+      if (!needsSub) continue;
+      if (item.range && seenRangeSub.has(item.key)) continue;
+      if (item.range) seenRangeSub.add(item.key);
+      let cursor = addDaysYmd(ymd, 1);
+      while (getDowYmd(cursor) === 0 || getDowYmd(cursor) === 6 || finalMap.has(cursor)) cursor = addDaysYmd(cursor, 1);
+      finalMap.set(cursor, { key: item.key, isSubstitute: true });
+    }
+  }
+  YEAR_HOLIDAY_CACHE.set(year, finalMap);
+  return finalMap;
+}
+function getCustomHolidayForDate(ymd) {
+  const list = Array.isArray(academyData.customHolidays) ? academyData.customHolidays : [];
+  for (const h of list) {
+    if (!h || !h.date) continue;
+    const end = h.endDate && h.endDate >= h.date ? h.endDate : h.date;
+    if (ymd >= h.date && ymd <= end) {
+      const baseKey = HOLIDAY_THEMES[h.theme] ? h.theme : "vacation", base = HOLIDAY_THEMES[baseKey], title = (h.title || base.name).trim();
+      return { ...base, key: baseKey, name: title, short: title.slice(0, 6), boardTop: `${base.icon} ${title}`, boardSub: h.note || base.boardSub, quote: h.note || base.quote, isSubstitute: false, isCustom: true, ymd };
+    }
+  }
+  return null;
+}
+function getRealDateHoliday(dateObj = new Date()) {
+  const ymd = fmtYmd(dateObj), map = getYearHolidayMap(dateObj.getFullYear()), hit = map.get(ymd);
+  if (hit) { const theme = HOLIDAY_THEMES[hit.key] || HOLIDAY_THEMES.christmas; return { ...theme, key: hit.key, isSubstitute: !!hit.isSubstitute, ymd }; }
+  return getCustomHolidayForDate(ymd);
+}
+function getActiveHoliday() {
+  if (allAttendMode) return null;
+  if (holidayOverrideKey) { const theme = HOLIDAY_THEMES[holidayOverrideKey] || HOLIDAY_THEMES.christmas; return { ...theme, key: holidayOverrideKey, isSubstitute: holidayOverrideSub, ymd: fmtYmd(new Date()), simulated: true }; }
+  return getRealDateHoliday(new Date());
+}
+function isSundayDarkClean() {
+  if (allAttendMode) return false;
+  if (getActiveHoliday()) return true;
+  const cfg = getSessionsConfig()[selectedSession];
+  return !!(cfg && cfg.isClosed);
+}
+function isHolidayMode() { const h = getActiveHoliday(); return !allAttendMode && !!h && h.key !== "clean"; }
+function isRegularSundayClean() { const h = getActiveHoliday(); return isSundayDarkClean() && (!h || h.key === "clean"); }
 
 const SESSION_CONFIGS = {
   mon: { name: "월요일", short: "월", isClosed: false, classes: [{ room: "room1", group: "중3A" }, { room: "room3", group: "고1A" }], studyRooms: ["room2"], fixedSelf: { stu_05: "room2" } },
@@ -566,22 +520,13 @@ const SESSION_CONFIGS = {
   sat_pm: { name: "토(오후)", short: "토오후", isClosed: false, classes: [{ room: "room3", group: "중3B", excludeIds: ["stu_13"] }], studyRooms: ["room1", "room2"], fixedSelf: { stu_04: "room2", stu_05: "room2" } },
   sun: { name: "일요일", short: "일", isClosed: true, classes: [], studyRooms: [], fixedSelf: {} }
 };
-
 function getInitialSessionKey() {
   const now = new Date(), d = now.getDay();
   if (d === 0) return "sun"; if (d === 1) return "mon"; if (d === 2) return "tue";
   if (d === 3) return "wed"; if (d === 4) return "thu"; if (d === 5) return "fri";
   return now.getHours() < 13 ? "sat_am" : "sat_pm";
 }
-
-const DIRECTOR_QUESTIONS = [
-  "자, 잠깐! 여기서 왜 이 그래프가 나오지?",
-  "0은 왜 비교를 안 했을까? 설명해볼 사람!",
-  "이차함수 역함수 교점, y=x 말고 또 있을까?",
-  "점근선 기준이 어디지? 그래프부터 그려보자!",
-  "가정이 공집합인 명제는 참일까 거짓일까?"
-];
-
+const DIRECTOR_QUESTIONS = ["자, 잠깐! 여기서 왜 이 그래프가 나오지?", "0은 왜 비교를 안 했을까? 설명해볼 사람!", "이차함수 역함수 교점, y=x 말고 또 있을까?", "점근선 기준이 어디지? 그래프부터 그려보자!", "가정이 공집합인 명제는 참일까 거짓일까?"];
 const DIRECTOR_JOKES = [
   { setup: "수학 책이 슬픈 이유는? 문제가 너무 많아서! ㅋ", type: "dad" },
   { setup: "직각삼각형이 항상 옳은 이유? 90도(바른) 각이라서!", type: "dad" },
@@ -591,7 +536,6 @@ const DIRECTOR_JOKES = [
 ];
 const LAUGH_REACTIONS = ["푸하핫! 선생님 개그 진짜 웃겨요 ㅋㅋㅋ 🤣", "아 ㅋㅋㅋ 선생님 오늘 컨디션 최고시네요!", "빵 터졌어요 쌤~ ㅋㅋㅋㅋ"];
 const DAD_REACTIONS = ["어... 선생님 아재개그 주의보 발령 🥶", "쌤~ 에어컨 안 켜도 시원해졌어요 ㅋㅋ", "이거 웃어야 점수 주시는 거 아니죠? 쌤~"];
-
 const SNACK_META = {
   bouchard_mint: { label: "부샤드 밀크카라멜 씨솔트", quote: "부샤드 밀크 카라멜 씨솔트 단짠 최고!" },
   bouchard_red:  { label: "부샤드 다크 72% 초콜릿", quote: "부샤드 72% 다크 초콜릿으로 당충전!" },
@@ -599,58 +543,34 @@ const SNACK_META = {
   br31:          { label: "베스킨라빈스 이달의 맛", quote: "31일은 역시 베라 이달의 맛! 🍨" },
   conv_kimbap:   { label: "편의점 삼각김밥·간식", quote: "초스피드로 사온 편의점 간식 최고! 🍙" }
 };
-
-const TEST_QUOTES = [
-  "1시간 안에 서술형까지 다 풀어야 해!",
-  "잠깐, 이 조건 그래프로 다시 그려보자",
-  "시간 배분 중요... 10번까지 20분 컷!",
-  "선생님이 강조하신 0 비교 잊지 말자!",
-  "조용히... 시험지 마지막 장까지 집중!"
-];
-let audioCtx = null;
-let soundEnabled = true;
-let ringCooldown = 20;
-
+const TEST_QUOTES = ["1시간 안에 서술형까지 다 풀어야 해!", "잠깐, 이 조건 그래프로 다시 그려보자", "시간 배분 중요... 10번까지 20분 컷!", "선생님이 강조하신 0 비교 잊지 말자!", "조용히... 시험지 마지막 장까지 집중!"];
+let audioCtx = null, soundEnabled = true, ringCooldown = 20;
 function ensureAudio() {
-  if (!audioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) audioCtx = new AC();
-  }
+  if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
   return audioCtx;
 }
-
 function playMrSandman8Bit() {
   if (!soundEnabled) return;
-  const ctxA = ensureAudio();
-  if (!ctxA) return;
+  const ctxA = ensureAudio(); if (!ctxA) return;
   const notes = [
-    { f: 523.25, t: 0.00, d: 0.14 }, { f: 659.25, t: 0.16, d: 0.14 },
-    { f: 783.99, t: 0.32, d: 0.14 }, { f: 987.77, t: 0.48, d: 0.18 },
-    { f: 880.00, t: 0.70, d: 0.14 }, { f: 783.99, t: 0.86, d: 0.14 },
-    { f: 659.25, t: 1.02, d: 0.14 }, { f: 523.25, t: 1.18, d: 0.18 },
-    { f: 587.33, t: 1.44, d: 0.14 }, { f: 698.46, t: 1.60, d: 0.14 },
-    { f: 880.00, t: 1.76, d: 0.14 }, { f: 1046.50, t: 1.92, d: 0.22 },
-    { f: 987.77, t: 2.18, d: 0.26 }
+    { f: 523.25, t: 0.00, d: 0.14 }, { f: 659.25, t: 0.16, d: 0.14 }, { f: 783.99, t: 0.32, d: 0.14 }, { f: 987.77, t: 0.48, d: 0.18 },
+    { f: 880.00, t: 0.70, d: 0.14 }, { f: 783.99, t: 0.86, d: 0.14 }, { f: 659.25, t: 1.02, d: 0.14 }, { f: 523.25, t: 1.18, d: 0.18 },
+    { f: 587.33, t: 1.44, d: 0.14 }, { f: 698.46, t: 1.60, d: 0.14 }, { f: 880.00, t: 1.76, d: 0.14 }, { f: 1046.50, t: 1.92, d: 0.22 }, { f: 987.77, t: 2.18, d: 0.26 }
   ];
   const now = ctxA.currentTime + 0.03;
   notes.forEach(n => {
     const osc = ctxA.createOscillator(), gain = ctxA.createGain();
     osc.type = "square"; osc.frequency.setValueAtTime(n.f, now + n.t);
-    gain.gain.setValueAtTime(0.001, now + n.t);
-    gain.gain.exponentialRampToValueAtTime(0.06, now + n.t + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
-    osc.connect(gain); gain.connect(ctxA.destination);
-    osc.start(now + n.t); osc.stop(now + n.t + n.d + 0.02);
+    gain.gain.setValueAtTime(0.001, now + n.t); gain.gain.exponentialRampToValueAtTime(0.06, now + n.t + 0.015); gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+    osc.connect(gain); gain.connect(ctxA.destination); osc.start(now + n.t); osc.stop(now + n.t + n.d + 0.02);
   });
   const dir = agents.find(a => a.role === "director");
   if (dir && !isSundayDarkClean()) {
-    dir.phoneRingTimer = 2.6;
-    addFloatingEffect(dir.x, dir.y - 26, "♪ 미스터 샌드맨 ♪", "#38bdf8");
+    dir.phoneRingTimer = 2.6; addFloatingEffect(dir.x, dir.y - 26, "♪ 미스터 샌드맨 ♪", "#38bdf8");
     triggerBubble(dir, "여보세요~ 예들수학입니다! 📞", 3.6, true);
   }
 }
-
 const SPRITE_CACHE = new Map();
 const TEMPLATES = {
   f_long_front: [
@@ -792,6 +712,46 @@ const TEMPLATES = {
     ".....KK..KK.....","................","................","................",
     "................","................","................","................",
     "................","................"
+  ],
+  santa: [
+    ".....KKKKKK.....","...KKRRRRRRKK...","..KRRRRRRRRRRK..",".KWWWWWWWWWWWWK.",
+    ".KWWwwwwwwwwWWKK",".KWKSSSSSSSSKWWK",".KWKSWESSWESKWWK",".KWKSBSSSSBSKWWK",
+    "..KWWSSSSSSWWKK.","..KWWWWWWWWWWK..","...KWWwwwwWWK...","...KKRRRRRRKK...",
+    "..KWRRRRRRRRWK..","..KSKKKYYKKKSK..","...KKRRRRRRKK...","...KWWWWWWWWK...",
+    "...KRRKKKKRRK...","...KKK....KKK...","................","................",
+    "................","................"
+  ],
+  santa_back: [
+    ".....KKKKKK.....","...KKRRRRRRKK...","..KRRRRRRRRRRK..",".KWWWWWWWWWWWWK.",
+    ".KWWwwwwwwwwWWKK",".KWWKRRRRRRKWWWK",".KWWKRRRRRRKKWWK",".KWWKWWWWWWKKWWK",
+    "..KWWWWWWWWWWKK.","..KWWwwwwwwWWK..","...KWWWWWWWWK...","...KKRRRRRRKK...",
+    "..KWRRRRRRRRWK..","..KSKKKKKKKKKSK.","...KKRRRRRRKK...","...KWWWWWWWWK...",
+    "...KRRKKKKRRK...","...KKK....KKK...","................","................",
+    "................","................"
+  ],
+  rudolph: [
+    "..KKK......KKK..",".KdddK....KdddK.",".KddK......KddK.","KKLLLKKKKKKLLLKK",
+    "KLLLLLLLLLLLLLLK",".KKLLLLLLLLLLKK.","..KLLLErrELLLK..","..KLLLRRRLLLLK..",
+    "..KLLLLKKLLLLK..","...KKrrrrrrKK...","...KrrYYYYrrK...","...KLLYYYYLLK...",
+    "...KLLLLLLLLK...","...KLLKKKKLLK...","...KKK....KKK...","................",
+    "................","................","................","................",
+    "................","................"
+  ],
+  rudolph_run1: [
+    "........KK..KK..",".......KddKKddK.","........KddddK..",".......KKLLLLKK.",
+    "......KLLLLLLLLK","......KLLLLELLRK","......KLLLLLLLRK",".......KKrrrrrKK",
+    "..KK....KrrYYYK.",".KLLKKKKLLLLLLK.",".KLLLLLLLLLLLLK.","..KLLLLLLLLLLKK.",
+    "..KLLKKKKKKLLK..",".KLLK......KLLK.","KddK........KddK","KKK..........KKK",
+    "................","................","................","................",
+    "................","................"
+  ],
+  rudolph_run2: [
+    "................","........KK..KK..",".......KddKKddK.","........KddddK..",
+    ".......KKLLLLKK.","......KLLLLLLLLK","......KLLLLELLRK","......KLLLLLLLRK",
+    ".......KKrrrrrKK","..KK....KrrYYYK.",".KLLKKKKLLLLLLK.",".KLLLLLLLLLLLLK.",
+    "..KLLLLLLLLLLKK.","...KKLLKKKKLLKK.","....KddK..KddK..","....KKK....KKK..",
+    "................","................","................","................",
+    "................","................"
   ]
 };
 
@@ -810,6 +770,20 @@ function getCharacterSprite(char, poseKey) {
   if (SPRITE_CACHE.has(key)) return SPRITE_CACHE.get(key);
   const off = document.createElement("canvas"); off.width = 16; off.height = 22;
   const octx = off.getContext("2d");
+
+  if (char.role === "santa" || char.role === "rudolph") {
+    const isWalk1 = poseKey.endsWith("_w1"), isWalk2 = poseKey.endsWith("_w2"), basePose = poseKey.replace(/_w[12]$/, "");
+    const sGrid = TEMPLATES[basePose] || TEMPLATES.santa;
+    const pal = { K: "#1c1917", R: "#dc2626", r: "#ef4444", W: "#f8fafc", w: "#cbd5e1", S: "#f5cba7", B: "#f472b6", E: "#0f172a", Y: "#facc15", G: "#15803d", L: "#fcd5a8", d: "#92400e" };
+    for (let y = 0; y < sGrid.length; y++) for (let x = 0; x < sGrid[y].length; x++) {
+      const ch = sGrid[y][x]; if (ch !== "." && pal[ch]) { octx.fillStyle = pal[ch]; octx.fillRect(x, y, 1, 1); }
+    }
+    if (isWalk1 || isWalk2) {
+      const x0 = isWalk1 ? 0 : 8, x1 = isWalk1 ? 7 : 15, w = x1 - x0 + 1;
+      const img = octx.getImageData(x0, 15, w, 4); octx.clearRect(x0, 14, w, 5); octx.putImageData(img, x0, 14);
+    }
+    SPRITE_CACHE.set(key, off); return off;
+  }
 
   if (char.role === "owl") {
     const hideLetter = poseKey.endsWith("_empty"), basePose = poseKey.replace(/_empty$/, "");
@@ -974,46 +948,25 @@ function getOwlPerch() {
     : { x: 271, y: 284 };
 }
 
-const NAV_CELL = 4;
-const NAV_COLS = Math.ceil(WORLD_W / NAV_CELL);
-const NAV_ROWS = Math.ceil(WORLD_H / NAV_CELL);
+const NAV_CELL = 4, NAV_COLS = Math.ceil(WORLD_W / NAV_CELL), NAV_ROWS = Math.ceil(WORLD_H / NAV_CELL);
 let navGrid = new Uint8Array(NAV_COLS * NAV_ROWS);
 
 function markNavRect(rx, ry, rw, rh, val = 1) {
-  const x0 = Math.max(0, Math.floor(rx / NAV_CELL));
-  const y0 = Math.max(0, Math.floor(ry / NAV_CELL));
-  const x1 = Math.min(NAV_COLS - 1, Math.floor((rx + rw - 0.01) / NAV_CELL));
-  const y1 = Math.min(NAV_ROWS - 1, Math.floor((ry + rh - 0.01) / NAV_CELL));
-  for (let gy = y0; gy <= y1; gy++) {
-    const rowOff = gy * NAV_COLS;
-    for (let gx = x0; gx <= x1; gx++) navGrid[rowOff + gx] = val;
-  }
+  const x0 = Math.max(0, Math.floor(rx / NAV_CELL)), y0 = Math.max(0, Math.floor(ry / NAV_CELL));
+  const x1 = Math.min(NAV_COLS - 1, Math.floor((rx + rw - 0.01) / NAV_CELL)), y1 = Math.min(NAV_ROWS - 1, Math.floor((ry + rh - 0.01) / NAV_CELL));
+  for (let gy = y0; gy <= y1; gy++) { const rowOff = gy * NAV_COLS; for (let gx = x0; gx <= x1; gx++) navGrid[rowOff + gx] = val; }
 }
 
 function buildNavGrid() {
   navGrid.fill(0);
-  // 1) 학원 외벽 및 강의실 상단 벽돌벽
-  markNavRect(0, 0, 7, WORLD_H, 1);
-  markNavRect(WORLD_W - 7, 0, 7, WORLD_H, 1);
-  markNavRect(0, 0, WORLD_W, 47, 1);
-  markNavRect(0, 411, 22, 9, 1);
-  markNavRect(58, 411, WORLD_W - 58, 9, 1);
-  // 2) 강의실 세로벽 (3강의실 문 y:208..238 개방)
-  markNavRect(216, 6, 9, 202, 1);
-  markNavRect(434, 6, 9, 202, 1);
-  // 3) 1·2강의실 하단 가로벽 (문 x:70..104, x:313..347 개방)
-  markNavRect(6, 202, 64, 8, 1);
-  markNavRect(104, 202, 118, 8, 1);
-  markNavRect(222, 202, 91, 8, 1);
-  markNavRect(347, 202, 94, 8, 1);
-  // 4) 3강의실-원장실 가로벽 & 복도-로비 가로벽 (좌측 아치 x:6..196 개방)
-  markNavRect(440, 237, 214, 8, 1);
-  markNavRect(196, 239, 246, 8, 1);
-  // 5) 원장실 좌측 세로벽 (원장실 문 y:250..278 개방)
-  markNavRect(434, 239, 9, 11, 1);
-  markNavRect(434, 278, 9, 136, 1);
+  markNavRect(0, 0, 7, WORLD_H, 1); markNavRect(WORLD_W - 7, 0, 7, WORLD_H, 1); markNavRect(0, 0, WORLD_W, 47, 1);
+  markNavRect(0, 411, 22, 9, 1); markNavRect(58, 411, WORLD_W - 58, 9, 1);
+  markNavRect(216, 6, 9, 202, 1); markNavRect(434, 6, 9, 202, 1);
+  markNavRect(6, 202, 64, 8, 1); markNavRect(104, 202, 118, 8, 1);
+  markNavRect(222, 202, 91, 8, 1); markNavRect(347, 202, 94, 8, 1);
+  markNavRect(440, 237, 214, 8, 1); markNavRect(196, 239, 246, 8, 1);
+  markNavRect(434, 239, 9, 11, 1); markNavRect(434, 278, 9, 136, 1);
 
-  // 6) 현재 배치된 모든 활성 가구·작은 사물 히트박스 반영 (스침 방지 확장 패딩 적용)
   for (const f of getFurnitureList()) {
     if (f.enabled === false) continue;
     const id = f.id;
@@ -1021,22 +974,22 @@ function buildNavGrid() {
     if (id.startsWith("board_")) markNavRect(f.x - 4, f.y - 3, 118, 36, 1);
     else if (id.startsWith("tdesk_")) markNavRect(f.x - 4, f.y - 4, 52, 21, 1);
     else if (id === "plant_r3") markNavRect(f.x - 4, f.y - 8, 34, 33, 1);
-    else if (id.startsWith("desk_")) markNavRect(f.x - 16, f.y - 18, 32, 14, 1); // 책상 상판 여유 확장, 의자(f.y) 개방
+    else if (id.startsWith("desk_")) markNavRect(f.x - 16, f.y - 18, 32, 14, 1);
     else if (id === "timetable_board") markNavRect(f.x - 4, f.y - 4, 82, 21, 1);
     else if (id === "wait_table") markNavRect(f.x - 4, f.y - 10, 82, 56, 1);
     else if (id === "info_desk") { markNavRect(f.x - 4, f.y - 4, 68, 24, 1); markNavRect(f.x - 4, f.y - 4, 26, 70, 1); }
-    else if (id === "water_cooler") markNavRect(f.x - 4, f.y - 4, 31, 35, 1); // 우측 컵꽂이 포함
+    else if (id === "water_cooler") markNavRect(f.x - 4, f.y - 4, 31, 35, 1);
     else if (id === "stamp_kiosk") markNavRect(f.x - 4, f.y - 4, 34, 35, 1);
     else if (id === "recycle_bins") markNavRect(f.x - 4, f.y - 5, 77, 30, 1);
-    else if (id === "printer_station") { markNavRect(f.x - 4, f.y - 4, 62, 40, 1); markNavRect(f.x + 54, f.y + 12, 24, 23, 1); } // 우측 용지함 포함
-    else if (id === "umbrella_stand") markNavRect(f.x - 4, f.y - 9, 16, 23, 1); // 우산 손잡이 포함
+    else if (id === "printer_station") { markNavRect(f.x - 4, f.y - 4, 62, 40, 1); markNavRect(f.x + 54, f.y + 12, 24, 23, 1); }
+    else if (id === "umbrella_stand") markNavRect(f.x - 4, f.y - 9, 16, 23, 1);
     else if (id === "extinguisher") markNavRect(f.x - 4, f.y - 4, 16, 21, 1);
     else if (id === "round_table") markNavRect(f.x - 27, f.y - 23, 54, 46, 1);
     else if (id === "fridge") markNavRect(f.x - 4, f.y - 4, 40, 40, 1);
     else if (id === "snack_table") markNavRect(f.x - 4, f.y - 4, 40, 30, 1);
     else if (id === "director_desk") markNavRect(f.x - 4, f.y - 4, 90, 31, 1);
     else if (id === "bookshelf_v") markNavRect(f.x - 4, f.y - 4, 24, 122, 1);
-    else if (id === "bookshelf_h") markNavRect(f.x - 4, f.y - 10, 196, 30, 1); // 트로피·지구본 포함
+    else if (id === "bookshelf_h") markNavRect(f.x - 4, f.y - 10, 196, 30, 1);
   }
 }
 
@@ -1073,12 +1026,10 @@ function snapToWalkableCell(wx, wy, agent, maxRadius = 16) {
 }
 
 function hasGridLineOfSight(x0, y0, x1, y1, agent) {
-  const dist = Math.hypot(x1 - x0, y1 - y0);
-  const steps = Math.max(1, Math.ceil(dist / 2));
+  const dist = Math.hypot(x1 - x0, y1 - y0), steps = Math.max(1, Math.ceil(dist / 2));
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    const gx = Math.floor((x0 + (x1 - x0) * t) / NAV_CELL);
-    const gy = Math.floor((y0 + (y1 - y0) * t) / NAV_CELL);
+    const gx = Math.floor((x0 + (x1 - x0) * t) / NAV_CELL), gy = Math.floor((y0 + (y1 - y0) * t) / NAV_CELL);
     if (!isCellAllowedForAgent(gx, gy, agent)) return false;
   }
   return true;
@@ -1087,24 +1038,17 @@ function hasGridLineOfSight(x0, y0, x1, y1, agent) {
 function syncFurnitureLayout() {
   if (!syncFurnitureLayout._baseNodes) syncFurnitureLayout._baseNodes = JSON.parse(JSON.stringify(NAV_NODES));
   for (const [k, v] of Object.entries(syncFurnitureLayout._baseNodes)) NAV_NODES[k] = { x: v.x, y: v.y };
-
   [["room1", 1, 9], ["room2", 2, 9], ["room3", 3, 10]].forEach(([rKey, rNum, cnt]) => {
     for (let i = 0; i < cnt; i++) {
       const f = getFurn(`desk_r${rNum}_${i + 1}`);
       if (f && DESKS[rKey][i]) { DESKS[rKey][i].x = f.x; DESKS[rKey][i].y = f.y; DESKS[rKey][i].enabled = f.enabled !== false; }
     }
     const b = getFurn(`board_r${rNum}`), cb = CHALKBOARDS[rKey];
-    if (b && cb) {
-      cb.x = b.x; cb.y = b.y;
-      cb.standX = clampCoord(b.x + 55, 16, WORLD_W - 16);
-      cb.standY = clampCoord(b.y + 48, 36, WORLD_H - 16);
-      cb.enabled = b.enabled !== false;
-    }
+    if (b && cb) { cb.x = b.x; cb.y = b.y; cb.standX = clampCoord(b.x + 55, 16, WORLD_W - 16); cb.standY = clampCoord(b.y + 48, 36, WORLD_H - 16); cb.enabled = b.enabled !== false; }
     const td = getFurn(`tdesk_r${rNum}`), tdKey = `r${rNum}_tdesk`, bKey = `r${rNum}_board`;
     if (cb) NAV_NODES[bKey] = { x: cb.standX, y: cb.standY };
     if (td && td.enabled !== false) NAV_NODES[tdKey] = { x: clampCoord(td.x + 20, 16, WORLD_W - 16), y: clampCoord(td.y + 20, 48, WORLD_H - 16) };
   });
-
   const mapNav = [
     ["water_cooler", "lobby_water", 9, -12], ["stamp_kiosk", "lobby_stamp", 12, -12],
     ["recycle_bins", "lobby_trash", 36, -18], ["printer_station", "lobby_printer", 28, -12],
@@ -1115,135 +1059,70 @@ function syncFurnitureLayout() {
     const f = getFurn(fId);
     if (f && f.enabled !== false) NAV_NODES[nKey] = { x: clampCoord(f.x + ox, 16, WORLD_W - 16), y: clampCoord(f.y + oy, 48, WORLD_H - 16) };
   }
-
   buildNavGrid();
   for (const [k, pt] of Object.entries(NAV_NODES)) {
     if (k === "outside") continue;
     const roleHint = k.startsWith("dir_") ? "director" : "robot";
     const snapped = snapToWalkableCell(pt.x, pt.y, { role: roleHint }, 12);
     if (!isCellAllowedForAgent(Math.floor(pt.x / NAV_CELL), Math.floor(pt.y / NAV_CELL), { role: roleHint })) {
-      pt.x = snapped.gx * NAV_CELL + 2;
-      pt.y = snapped.gy * NAV_CELL + 2;
+      pt.x = snapped.gx * NAV_CELL + 2; pt.y = snapped.gy * NAV_CELL + 2;
     }
   }
   bgDirty = true;
 }
 
-function isNodeAllowedForAgent(nodeKey, agent) {
-  if (agent.role === "ghost" || agent.role === "owl") return true;
-  if ((nodeKey.startsWith("dir_") || nodeKey === "lobby_dir_hall") && agent.role === "student") return false;
-  if (agent.role === "student") {
-    const r = agent.activeRoom || agent.room;
-    if (nodeKey.startsWith("r1_") && r !== "room1") return false;
-    if (nodeKey.startsWith("r2_") && r !== "room2") return false;
-    if (nodeKey.startsWith("r3_") && r !== "room3") return false;
-  }
-  return true;
-}
-
-function nearestNodeForAgent(x, y, agent) {
-  let best = null, bestD = Infinity;
-  for (const [k, n] of Object.entries(NAV_NODES)) {
-    if (!isNodeAllowedForAgent(k, agent)) continue;
-    const d = (n.x - x) ** 2 + (n.y - y) ** 2;
-    if (d < bestD) { bestD = d; best = k; }
-  }
-  return best || "lobby_arch";
-}
-
 function findPath(sx, sy, tx, ty, agent = { role: "director" }) {
   if (agent && (agent.role === "ghost" || agent.role === "owl")) return [{ x: tx, y: ty }];
   if (hasGridLineOfSight(sx, sy, tx, ty, agent)) return [{ x: tx, y: ty }];
-
-  const sCell = snapToWalkableCell(sx, sy, agent, 18);
-  const gCell = snapToWalkableCell(tx, ty, agent, 18);
-  const startIdx = sCell.gy * NAV_COLS + sCell.gx;
-  const goalIdx = gCell.gy * NAV_COLS + gCell.gx;
+  const sCell = snapToWalkableCell(sx, sy, agent, 18), gCell = snapToWalkableCell(tx, ty, agent, 18);
+  const startIdx = sCell.gy * NAV_COLS + sCell.gx, goalIdx = gCell.gy * NAV_COLS + gCell.gx;
   const goalWorldX = isCellAllowedForAgent(Math.floor(tx / NAV_CELL), Math.floor(ty / NAV_CELL), agent) ? tx : (gCell.gx * NAV_CELL + 2);
   const goalWorldY = isCellAllowedForAgent(Math.floor(tx / NAV_CELL), Math.floor(ty / NAV_CELL), agent) ? ty : (gCell.gy * NAV_CELL + 2);
   if (startIdx === goalIdx) return [{ x: goalWorldX, y: goalWorldY }];
 
-  const total = NAV_COLS * NAV_ROWS;
-  const gScore = new Float32Array(total).fill(Infinity);
-  const cameFrom = new Int32Array(total).fill(-1);
-  const closed = new Uint8Array(total);
-  const heap = [];
+  const total = NAV_COLS * NAV_ROWS, gScore = new Float32Array(total).fill(Infinity), cameFrom = new Int32Array(total).fill(-1), closed = new Uint8Array(total), heap = [];
   const pushHeap = (idx, f) => {
-    heap.push({ idx, f });
-    let i = heap.length - 1;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      if (heap[p].f <= heap[i].f) break;
-      const tmp = heap[p]; heap[p] = heap[i]; heap[i] = tmp; i = p;
-    }
+    heap.push({ idx, f }); let i = heap.length - 1;
+    while (i > 0) { const p = (i - 1) >> 1; if (heap[p].f <= heap[i].f) break; const tmp = heap[p]; heap[p] = heap[i]; heap[i] = tmp; i = p; }
   };
   const popHeap = () => {
     const top = heap[0], last = heap.pop();
     if (heap.length) {
-      heap[0] = last;
-      let i = 0, n = heap.length;
+      heap[0] = last; let i = 0, n = heap.length;
       while (true) {
         let l = i * 2 + 1, r = l + 1, m = i;
-        if (l < n && heap[l].f < heap[m].f) m = l;
-        if (r < n && heap[r].f < heap[m].f) m = r;
-        if (m === i) break;
-        const tmp = heap[i]; heap[i] = heap[m]; heap[m] = tmp; i = m;
+        if (l < n && heap[l].f < heap[m].f) m = l; if (r < n && heap[r].f < heap[m].f) m = r;
+        if (m === i) break; const tmp = heap[i]; heap[i] = heap[m]; heap[m] = tmp; i = m;
       }
     }
     return top;
   };
-
-  gScore[startIdx] = 0;
-  pushHeap(startIdx, Math.hypot(gCell.gx - sCell.gx, gCell.gy - sCell.gy));
+  gScore[startIdx] = 0; pushHeap(startIdx, Math.hypot(gCell.gx - sCell.gx, gCell.gy - sCell.gy));
   const dirs = [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[-1,1,1.414],[1,-1,1.414],[-1,-1,1.414]];
   let found = false;
-
   while (heap.length) {
     const cur = popHeap().idx;
     if (cur === goalIdx) { found = true; break; }
-    if (closed[cur]) continue;
-    closed[cur] = 1;
+    if (closed[cur]) continue; closed[cur] = 1;
     const cx = cur % NAV_COLS, cy = (cur / NAV_COLS) | 0;
     for (let d = 0; d < 8; d++) {
-      const dx = dirs[d][0], dy = dirs[d][1], cost = dirs[d][2];
-      const nx = cx + dx, ny = cy + dy;
+      const dx = dirs[d][0], dy = dirs[d][1], cost = dirs[d][2], nx = cx + dx, ny = cy + dy;
       if (!isCellAllowedForAgent(nx, ny, agent)) continue;
-      if (dx !== 0 && dy !== 0) {
-        if (!isCellAllowedForAgent(cx + dx, cy, agent) || !isCellAllowedForAgent(cx, cy + dy, agent)) continue;
-      }
-      const nIdx = ny * NAV_COLS + nx;
-      if (closed[nIdx]) continue;
+      if (dx !== 0 && dy !== 0 && (!isCellAllowedForAgent(cx + dx, cy, agent) || !isCellAllowedForAgent(cx, cy + dy, agent))) continue;
+      const nIdx = ny * NAV_COLS + nx; if (closed[nIdx]) continue;
       const ng = gScore[cur] + cost;
-      if (ng < gScore[nIdx]) {
-        gScore[nIdx] = ng;
-        cameFrom[nIdx] = cur;
-        const h = Math.hypot(gCell.gx - nx, gCell.gy - ny);
-        pushHeap(nIdx, ng + h);
-      }
+      if (ng < gScore[nIdx]) { gScore[nIdx] = ng; cameFrom[nIdx] = cur; pushHeap(nIdx, ng + Math.hypot(gCell.gx - nx, gCell.gy - ny)); }
     }
   }
-
   if (!found) return [{ x: sCell.gx * NAV_CELL + 2, y: sCell.gy * NAV_CELL + 2 }];
-
-  const rawPts = [];
-  let cur = goalIdx;
-  while (cur !== -1 && cur !== startIdx) {
-    rawPts.push({ x: (cur % NAV_COLS) * NAV_CELL + 2, y: ((cur / NAV_COLS) | 0) * NAV_CELL + 2 });
-    cur = cameFrom[cur];
-  }
-  rawPts.reverse();
-  if (rawPts.length) { rawPts[rawPts.length - 1].x = goalWorldX; rawPts[rawPts.length - 1].y = goalWorldY; }
-
-  const smooth = [];
-  let anchorX = sx, anchorY = sy, i = 0;
+  const rawPts = []; let cur = goalIdx;
+  while (cur !== -1 && cur !== startIdx) { rawPts.push({ x: (cur % NAV_COLS) * NAV_CELL + 2, y: ((cur / NAV_COLS) | 0) * NAV_CELL + 2 }); cur = cameFrom[cur]; }
+  rawPts.reverse(); if (rawPts.length) { rawPts[rawPts.length - 1].x = goalWorldX; rawPts[rawPts.length - 1].y = goalWorldY; }
+  const smooth = []; let anchorX = sx, anchorY = sy, i = 0;
   while (i < rawPts.length) {
     let farthest = i;
-    for (let j = rawPts.length - 1; j > i; j--) {
-      if (hasGridLineOfSight(anchorX, anchorY, rawPts[j].x, rawPts[j].y, agent)) { farthest = j; break; }
-    }
-    smooth.push(rawPts[farthest]);
-    anchorX = rawPts[farthest].x; anchorY = rawPts[farthest].y;
-    i = farthest + 1;
+    for (let j = rawPts.length - 1; j > i; j--) if (hasGridLineOfSight(anchorX, anchorY, rawPts[j].x, rawPts[j].y, agent)) { farthest = j; break; }
+    smooth.push(rawPts[farthest]); anchorX = rawPts[farthest].x; anchorY = rawPts[farthest].y; i = farthest + 1;
   }
   return smooth.length ? smooth : [{ x: goalWorldX, y: goalWorldY }];
 }
@@ -1254,6 +1133,7 @@ function calcDays(startDateStr, refDateStr) {
 }
 function getGrowthBadge(char, refDateStr) {
   if (char.role === "director") return { icon: "👑", label: "원장님", color: "#ffcf6e" };
+  if (char.role === "santa") return { icon: "🎅", label: "산타할아버지", color: "#fca5a5" };
   if (char.role === "robot") return { icon: "🤖", label: "AI도우미", color: "#38bdf8" };
   if (char.role === "cleaner") return { icon: "🧹", label: "청소로봇", color: "#4ade80" };
   if (char.role === "owl") return { icon: "🦉", label: "우편부엉이", color: "#fef08a" };
@@ -1287,11 +1167,9 @@ let agents = [], floatingEffects = [], particles = [], delayedActions = [];
 let simSpeed = 1, showSpecial = true, showRobot = true, showLabels = true;
 let selectedAgentId = null, drawerMode = null, discoveredTreasureIds = new Set();
 let selectedSession = getInitialSessionKey(), allAttendMode = false, br31Override = false, newsletterOverride = null;
-
-function isNewsletterDay() {
-  if (newsletterOverride !== null) return newsletterOverride;
-  const d = new Date().getDate(); return d >= 16 && d <= 18;
-}
+let holidayOverrideKey = null, holidayOverrideSub = false;
+const santaSleigh = { active: false, phase: "fly_patrol", x: -46, y: 58, bobPhase: 0, targetX: 148, targetY: 66 };
+function isNewsletterDay() { if (newsletterOverride !== null) return newsletterOverride; const d = new Date().getDate(); return d >= 16 && d <= 18; }
 const OWL_DEF = {
   id: "owl_01", name: "부엉이", gender: "F", role: "owl", hairStyle: "owl",
   startDate: "2026-01-01", room: "lobby", school: "매월 16·17·18일 우편 배달부",
@@ -1320,21 +1198,29 @@ function getSessionsConfig() {
       classes: Array.isArray(cur.classes) ? cur.classes : def.classes,
       studyRooms: Array.isArray(cur.studyRooms) ? cur.studyRooms : def.studyRooms,
       fixedSelf: cur.fixedSelf && typeof cur.fixedSelf === "object" ? cur.fixedSelf : (def.fixedSelf || {}),
-      selfStudy: {
-        mode, min: minVal, max: maxVal,
-        excludeIds: Array.isArray(curSS.excludeIds) ? curSS.excludeIds.map(id => (typeof LEGACY_ID_NORM !== "undefined" && LEGACY_ID_NORM[id]) || id) : []
-      }
+      selfStudy: { mode, min: minVal, max: maxVal, excludeIds: Array.isArray(curSS.excludeIds) ? curSS.excludeIds.map(id => LEGACY_ID_NORM[id] || id) : [] }
     };
   }
   return out;
 }
-function isSundayDarkClean() { const cfg = getSessionsConfig()[selectedSession]; return !!(cfg && cfg.isClosed) && !allAttendMode; }
 function isBaskinRobbinsDay() { const d = new Date().getDate(), u = Number((academyData.updatedAt || "").slice(-2)); return br31Override || d === 31 || u === 31; }
+function isDiligentStudent(s) {
+  if (!s || s.role !== "student" || s.absent) return false;
+  if (s.focusAura === "fire" || s.focusAura === "dual") return true;
+  if (calcDays(s.startDate, academyData.updatedAt) >= 30) return true;
+  return /열의|몰입|끈기|집중|탐구|필기|5시간|응용/.test(s.habit || "");
+}
+function getStudentHomeDesk(st) {
+  const r = st.room || "room1", list = DESKS[r] || [];
+  let d = list[st.baseDeskIndex];
+  if (!d || d.enabled === false) d = list.find(item => item.enabled !== false) || list[0];
+  return d ? { room: r, deskIndex: (d.num || 1) - 1, x: d.x, y: d.y } : { room: r, deskIndex: 0, x: 104, y: 134 };
+}
 
 const ROOM_LABEL = { room1: "1강의실", room2: "2강의실", room3: "3강의실" };
 let activeLectureRooms = ["room2", "room3"], currentStudyRooms = ["room1"], lectureIdx = 0;
 let academyPhase = "qna", phaseRealTimer = 48, phaseVirtualSec = 7200, phaseVirtualRate = 7200 / 48;
-let qnaSpawnCooldown = 2.5, preArrivalTriggered = false, convRunCooldown = 26;
+let qnaSpawnCooldown = 2.5, preArrivalTriggered = false, convRunCooldown = 26, holidayEffectCooldown = 0.5;
 const camera = { x: 330, y: 210, targetX: 330, targetY: 210, manual: false };
 
 function clampCamera() {
@@ -1354,6 +1240,22 @@ function fitWholeWorld() {
 function panToRoom(key) { const pt = ROOM_CENTERS[key] || ROOM_CENTERS.center; camera.manual = false; camera.targetX = pt.x; camera.targetY = pt.y; clampCamera(); }
 function clearChalkboards() { for (const cb of Object.values(CHALKBOARDS)) cb.occupant = null; }
 
+function dispatchSantaNext(forceReset = false) {
+  const santa = agents.find(a => a.role === "santa"); if (!santa) return;
+  if (forceReset) agents.forEach(s => { if (s.role === "student" && s.deskGift === "christmas") s.deskGift = null; });
+  const diligent = agents.filter(s => isDiligentStudent(s) && s.deskGift !== "christmas");
+  if (!diligent.length) {
+    santa.targetStudentId = null; santa.state = "walking"; santa.targetAfterWalk = "santa_board_sleigh";
+    santa.path = findPath(santa.x, santa.y, santaSleigh.x, santaSleigh.y + 16, santa);
+    triggerBubble(santa, "허허~ 모든 열공 학생 책상에 선물 배달 끝! 루돌프야 출발하자 🦌✨", 4.6, true);
+    return;
+  }
+  const pick = diligent[Math.floor(Math.random() * diligent.length)], dPos = getStudentHomeDesk(pick);
+  santa.targetStudentId = pick.id; santa.state = "walking"; santa.targetAfterWalk = "santa_place_gift"; santa.speedBoost = 1.25;
+  santa.path = findPath(santa.x, santa.y, dPos.x, dPos.y + 8, santa);
+  triggerBubble(santa, `열공한 ${pick.name} 책상이 저기 있구나~ 사뿐사뿐 🎅`, 3.4);
+}
+
 function applySessionSchedule(sessionKey, animateArrival = true) {
   selectedSession = sessionKey; bgDirty = true; clearChalkboards();
   const sessionsMap = getSessionsConfig(), cfg = sessionsMap[sessionKey] || sessionsMap.tue;
@@ -1363,93 +1265,84 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
   if (allAttendMode) activeLectureRooms = ["room1", "room2", "room3"];
   lectureIdx = 0;
 
+  const hol = getActiveHoliday();
   if (isSundayDarkClean()) {
     const perch = getOwlPerch();
+    santaSleigh.active = !!(hol && hol.key === "christmas");
+    if (santaSleigh.active) { santaSleigh.phase = "fly_in"; santaSleigh.x = -54; santaSleigh.y = 66; santaSleigh.targetX = 148; santaSleigh.targetY = 66; }
     agents.forEach(a => {
-      if (a.role === "student") { a.present = false; a.isSelfStudy = false; a.activeRoom = a.room; a.state = "away"; a.path = []; a.bubble = null; a.raisingHand = false; a.clinicPaper = null; a.clinicStatus = null; a.snack = null; a.hasNewsletter = false; }
-      else if (a.role === "owl") { a.x = perch.x; a.y = perch.y; a.owlState = "perched"; a.carryingLetter = false; a.owlTargetId = null; a.bubble = null; }
-      else if (a.role === "robot") {
-        a.robotMode = "mo"; a.speedBoost = 1.1; a.targetStudentId = null; a.robotQueue = [];
-        a.x = NAV_NODES.corr_mid.x; a.y = NAV_NODES.corr_mid.y; a.state = "wandering"; a.path = []; a.timer = 0.8;
-        triggerBubble(a, `삐용삐용! 불 꺼진 ${cfg.name} 대청소 출동! 🚨`, 4.6, true);
+      if (a.role === "student") {
+        a.present = false; a.isSelfStudy = false; a.activeRoom = a.room; a.state = "away"; a.path = []; a.bubble = null;
+        a.raisingHand = false; a.clinicPaper = null; a.clinicStatus = null; a.snack = null; a.hasNewsletter = false; a.giftClearTimer = 0;
+        if (hol && hol.key === "christmas" && a.deskGift !== "christmas") a.deskGift = null;
+      } else if (a.role === "owl") { a.x = perch.x; a.y = perch.y; a.owlState = "perched"; a.carryingLetter = false; a.owlTargetId = null; a.bubble = null; }
+      else if (a.role === "santa") {
+        if (hol && hol.key === "christmas") {
+          a.x = 148; a.y = 82; a.state = "santa_riding"; a.path = []; a.targetStudentId = null; a.timer = 0.8;
+          triggerBubble(a, "메리 크리스마스! 루돌프 썰매 타고 열공 선물 배달 왔단다~ 🎅🦌", 5.0, true);
+        } else { a.state = "away"; a.path = []; a.bubble = null; }
+      } else if (a.role === "robot") {
+        a.targetStudentId = null; a.robotQueue = []; a.path = [];
+        if (hol && hol.key !== "clean") {
+          a.robotMode = (hol.key === "seollal" || hol.key === "chuseok" || hol.key === "children") ? "eve" : "walle";
+          const isRest = hol.key === "labor" || hol.key === "vacation" || hol.key === "special_off";
+          a.speedBoost = isRest ? 0.65 : 1.05;
+          a.x = isRest ? NAV_NODES.dir_table.x : NAV_NODES.corr_mid.x;
+          a.y = isRest ? NAV_NODES.dir_table.y : NAV_NODES.corr_mid.y;
+          a.state = "wandering"; a.timer = 1.5;
+          triggerBubble(a, `${hol.icon} ${hol.name}${hol.isSubstitute ? "(대체공휴일)" : ""} 휴원! ${hol.quote}`, 4.8, true);
+        } else {
+          a.robotMode = "mo"; a.speedBoost = 1.1; a.x = NAV_NODES.corr_mid.x; a.y = NAV_NODES.corr_mid.y; a.state = "wandering"; a.timer = 0.8;
+          triggerBubble(a, hol ? `삐용삐용! ${hol.name} 대청소 출동! 🚨` : `삐용삐용! 불 꺼진 ${cfg.name} 대청소 출동! 🚨`, 4.6, true);
+        }
       } else if (a.role === "cleaner") {
         const idx = a.followIndex || 1;
         a.x = NAV_NODES.lobby_printer.x - idx * 14; a.y = NAV_NODES.lobby_printer.y;
         a.state = "wandering"; a.path = []; a.timer = 0.6 + idx * 0.4; a.speedBoost = 1.15; a.bubble = null;
       }
     });
-    document.getElementById("dayChip").textContent = `${cfg.name} 휴원 (소등 · 대청소)`;
+    document.getElementById("dayChip").textContent = hol ? `${hol.icon} ${hol.name}${hol.isSubstitute ? " 대체공휴일" : hol.isCustom ? " (자체휴원)" : ""} 휴원` : `${cfg.name} 휴원 (소등 · 대청소)`;
     updatePhaseUI(true); return;
   }
 
-  const hasStudyRoom = currentStudyRooms.length > 0;
-  const regularClassByStudent = new Map(), fixedSelfIds = new Set();
+  santaSleigh.active = false;
+  const hasStudyRoom = currentStudyRooms.length > 0, regularClassByStudent = new Map(), fixedSelfIds = new Set();
   agents.forEach(a => {
     if (a.role !== "student" || a.absent) return;
+    if (!allAttendMode) { a.deskGift = null; a.giftClearTimer = 0; }
     const cls = classByGroup.get(a.classGroup);
     if (cls && !(cls.excludeIds || []).includes(a.id)) regularClassByStudent.set(a.id, cls);
     else if (hasStudyRoom && cfg.fixedSelf && cfg.fixedSelf[a.id] && currentStudyRooms.includes(cfg.fixedSelf[a.id])) fixedSelfIds.add(a.id);
   });
-
-  const ssCfg = cfg.selfStudy || { mode: "random", min: 2, max: 4, excludeIds: [] };
-  const ssExSet = new Set(ssCfg.excludeIds || []);
+  const ssCfg = cfg.selfStudy || { mode: "random", min: 2, max: 4, excludeIds: [] }, ssExSet = new Set(ssCfg.excludeIds || []);
   let randomSelfSet = new Set();
   if (hasStudyRoom && !allAttendMode && ssCfg.mode !== "none") {
-    const randomCandidates = agents.filter(a =>
-      a.role === "student" && !a.absent && !regularClassByStudent.has(a.id) && !fixedSelfIds.has(a.id) &&
-      a.allowRandomSelf !== false && !ssExSet.has(a.id)
-    );
-    if (ssCfg.mode === "all") {
-      randomSelfSet = new Set(randomCandidates.map(a => a.id));
-    } else {
+    const randomCandidates = agents.filter(a => a.role === "student" && !a.absent && !regularClassByStudent.has(a.id) && !fixedSelfIds.has(a.id) && a.allowRandomSelf !== false && !ssExSet.has(a.id));
+    if (ssCfg.mode === "all") randomSelfSet = new Set(randomCandidates.map(a => a.id));
+    else {
       const shuffled = [...randomCandidates].sort(() => Math.random() - 0.5);
       const minC = Math.max(0, ssCfg.min ?? 2), maxC = Math.max(minC, ssCfg.max ?? 4);
-      const pickCnt = Math.min(shuffled.length, minC + Math.floor(Math.random() * (maxC - minC + 1)));
-      randomSelfSet = new Set(shuffled.slice(0, pickCnt).map(a => a.id));
+      randomSelfSet = new Set(shuffled.slice(0, Math.min(shuffled.length, minC + Math.floor(Math.random() * (maxC - minC + 1)))).map(a => a.id));
     }
   }
   const claimedDesks = new Set();
-
   function findEmptyDesk(preferredRoom, preferredIdx, allowedRooms = null) {
     const searchRooms = Array.isArray(allowedRooms) ? allowedRooms : ["room1", "room2", "room3"];
-    if (preferredRoom && searchRooms.includes(preferredRoom) && preferredIdx >= 0 && DESKS[preferredRoom] && DESKS[preferredRoom][preferredIdx] && DESKS[preferredRoom][preferredIdx].enabled !== false && !claimedDesks.has(`${preferredRoom}_${preferredIdx}`)) {
-      return { room: preferredRoom, idx: preferredIdx };
-    }
+    if (preferredRoom && searchRooms.includes(preferredRoom) && preferredIdx >= 0 && DESKS[preferredRoom] && DESKS[preferredRoom][preferredIdx] && DESKS[preferredRoom][preferredIdx].enabled !== false && !claimedDesks.has(`${preferredRoom}_${preferredIdx}`)) return { room: preferredRoom, idx: preferredIdx };
     if (preferredRoom && searchRooms.includes(preferredRoom) && DESKS[preferredRoom]) {
-      const empties = [];
-      for (let k = 0; k < DESKS[preferredRoom].length; k++) {
-        if (DESKS[preferredRoom][k].enabled !== false && !claimedDesks.has(`${preferredRoom}_${k}`)) empties.push(k);
-      }
+      const empties = []; for (let k = 0; k < DESKS[preferredRoom].length; k++) if (DESKS[preferredRoom][k].enabled !== false && !claimedDesks.has(`${preferredRoom}_${k}`)) empties.push(k);
       if (empties.length) return { room: preferredRoom, idx: empties[Math.floor(Math.random() * empties.length)] };
     }
-    for (const rKey of searchRooms) {
-      if (!DESKS[rKey]) continue;
-      for (let k = 0; k < DESKS[rKey].length; k++) {
-        if (DESKS[rKey][k].enabled !== false && !claimedDesks.has(`${rKey}_${k}`)) return { room: rKey, idx: k };
-      }
-    }
+    for (const rKey of searchRooms) if (DESKS[rKey]) for (let k = 0; k < DESKS[rKey].length; k++) if (DESKS[rKey][k].enabled !== false && !claimedDesks.has(`${rKey}_${k}`)) return { room: rKey, idx: k };
     return { room: preferredRoom, idx: -1 };
   }
-
   function assignSeatToStudent(a, targetRoom, preferredIdx, allowedRooms = null) {
     const seat = findEmptyDesk(targetRoom, preferredIdx, allowedRooms);
-    if (Array.isArray(allowedRooms) && seat.idx < 0) {
-      a.present = false; a.isSelfStudy = false; a.activeRoom = a.room; a.state = "away"; a.path = []; a.bubble = null;
-      return false;
-    }
+    if (Array.isArray(allowedRooms) && seat.idx < 0) { a.present = false; a.isSelfStudy = false; a.activeRoom = a.room; a.state = "away"; a.path = []; a.bubble = null; return false; }
     a.activeRoom = seat.room;
-    if (seat.idx >= 0) {
-      claimedDesks.add(`${seat.room}_${seat.idx}`);
-      a.deskIndex = seat.idx;
-      const d = DESKS[seat.room][seat.idx];
-      a.homeX = d.x; a.homeY = d.y; a.sitDir = d.dir;
-    } else {
-      a.deskIndex = 0;
-      const rc = ROOM_CENTERS[seat.room] || ROOM_CENTERS.room1;
-      a.homeX = rc.x; a.homeY = rc.y; a.sitDir = "down";
-    }
-    a.present = true;
-    return true;
+    if (seat.idx >= 0) { claimedDesks.add(`${seat.room}_${seat.idx}`); a.deskIndex = seat.idx; const d = DESKS[seat.room][seat.idx]; a.homeX = d.x; a.homeY = d.y; a.sitDir = d.dir; }
+    else { a.deskIndex = 0; const rc = ROOM_CENTERS[seat.room] || ROOM_CENTERS.room1; a.homeX = rc.x; a.homeY = rc.y; a.sitDir = "down"; }
+    a.present = true; return true;
   }
 
   agents.forEach(a => {
@@ -1462,7 +1355,6 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
     const desiredRoom = a.isSelfStudy ? cfg.fixedSelf[a.id] : (allAttendMode ? a.room : (clsObj ? clsObj.room : a.room));
     assignSeatToStudent(a, desiredRoom, desiredRoom === a.room ? a.baseDeskIndex : -1, a.isSelfStudy ? currentStudyRooms : null);
   });
-
   agents.forEach(a => {
     if (a.role !== "student" || a.absent || allAttendMode || regularClassByStudent.has(a.id) || fixedSelfIds.has(a.id)) return;
     if (!hasStudyRoom || !randomSelfSet.has(a.id)) { a.present = false; a.isSelfStudy = false; a.activeRoom = a.room; a.state = "away"; a.path = []; a.bubble = null; return; }
@@ -1481,11 +1373,12 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
       a.x = NAV_NODES.outside.x; a.y = NAV_NODES.outside.y;
       if (stampOn) {
         a.state = "going_stamp"; a.path = findPath(a.x, a.y, NAV_NODES.lobby_stamp.x, NAV_NODES.lobby_stamp.y, a);
-        a.arrivalQuote = a.isSelfStudy ? `${ROOM_LABEL[a.activeRoom]} 자습하러 등원! ✏️` : "안녕하세요! 👋";
-      } else {
-        a.state = "walking"; a.targetAfterWalk = "studying"; a.path = findPath(a.x, a.y, a.homeX, a.homeY, a);
-      }
-    } else { a.x = a.homeX; a.y = a.homeY; a.dir = a.sitDir; a.state = "studying"; a.path = []; }
+        a.arrivalQuote = a.deskGift ? "어?! 내 책상에 뭔가 있나?! 🎁" : (a.isSelfStudy ? `${ROOM_LABEL[a.activeRoom]} 자습하러 등원! ✏️` : "안녕하세요! 👋");
+      } else { a.state = "walking"; a.targetAfterWalk = "studying"; a.path = findPath(a.x, a.y, a.homeX, a.homeY, a); }
+    } else {
+      a.x = a.homeX; a.y = a.homeY; a.dir = a.sitDir; a.state = "studying"; a.path = [];
+      if (a.deskGift) a.giftClearTimer = 12.0;
+    }
   });
 
   const brText = isBaskinRobbinsDay() ? " · 🍨31일베라" : "", nlText = isNewsletterDay() ? " · 🦉가정통신문" : "";
@@ -1509,33 +1402,34 @@ function initAgents() {
   const baseChars = [...(academyData.characters || DEFAULT_ACADEMY_DATA.characters)];
   for (const cl of SUNDAY_CLEANER_DEFS) if (!baseChars.some(c => c.id === cl.id)) baseChars.push(JSON.parse(JSON.stringify(cl)));
   if (!baseChars.some(c => c.role === "owl" || c.id === "owl_01")) baseChars.push(JSON.parse(JSON.stringify(OWL_DEF)));
+  if (!baseChars.some(c => c.role === "santa" || c.id === "santa_01")) baseChars.push(JSON.parse(JSON.stringify(SANTA_DEF)));
   const perch = getOwlPerch();
 
   agents = baseChars.map((c, idx) => {
     const normId = LEGACY_ID_NORM[c.id] || c.id;
-    const isRobot = c.role === "robot" || normId === "robot_01", isCleaner = c.role === "cleaner", isOwl = c.role === "owl" || normId === "owl_01";
+    const isRobot = c.role === "robot" || normId === "robot_01", isCleaner = c.role === "cleaner", isOwl = c.role === "owl" || normId === "owl_01", isSanta = c.role === "santa" || normId === "santa_01";
     const isLegacyMask = /[ㄱ-ㅎ]\*+/.test(c.name || "");
-    const safeName = (isRobot || isCleaner || isOwl) ? (c.name || (isOwl ? "부엉이" : "에이~아임돠"))
+    const safeName = (isRobot || isCleaner || isOwl || isSanta) ? (c.name || (isSanta ? "산타할아버지" : isOwl ? "부엉이" : "에이~아임돠"))
       : ((ID_TO_INITIAL_MAP[normId] && (isLegacyMask || /^[가-힣]\*+$/.test(c.name || ""))) ? ID_TO_INITIAL_MAP[normId] : (c.name || ID_TO_INITIAL_MAP[normId] || "ST"));
     const badge = getGrowthBadge({ ...c, id: normId, role: isRobot ? "robot" : c.role }, academyData.updatedAt);
     let homeX = NAV_NODES.dir_table.x, homeY = NAV_NODES.dir_table.y, sitDir = "down";
     const roomDesks = DESKS[c.room], baseDesk = (c.deskIndex !== undefined && roomDesks) ? Math.max(0, Math.min(c.deskIndex, roomDesks.length - 1)) : 0;
-    if (c.role === "student" && roomDesks && roomDesks[baseDesk]) {
-      const d = roomDesks[baseDesk]; homeX = d.x; homeY = d.y; sitDir = d.dir;
-    } else if (c.role === "graduate") {
+    if (c.role === "student" && roomDesks && roomDesks[baseDesk]) { const d = roomDesks[baseDesk]; homeX = d.x; homeY = d.y; sitDir = d.dir; }
+    else if (c.role === "graduate") {
       const gStarts = [{ x: 40, y: 394 }, { x: NAV_NODES.dir_table.x, y: NAV_NODES.dir_table.y }, { x: NAV_NODES.dir_table.x - 20, y: NAV_NODES.dir_table.y - 30 }];
       const gs = gStarts[idx % gStarts.length]; homeX = gs.x; homeY = gs.y;
     } else if (c.role === "ghost") { homeX = 120 + (idx * 190) % 440; homeY = 70 + (idx * 140) % 270; }
     else if (isOwl) { homeX = perch.x; homeY = perch.y; }
+    else if (isSanta) { homeX = 148; homeY = 82; }
     else if (isRobot || isCleaner) { homeX = NAV_NODES.lobby_printer.x - (isCleaner ? (c.followIndex || 1) * 14 : 0); homeY = NAV_NODES.lobby_printer.y; }
 
-    const safeColors = c.colors || ((isRobot || isCleaner) ? defRobot.colors : { hair: "#262322", shirt: "#64748b", pants: "#1f2937", skin: "#f5cba7" });
+    const safeColors = c.colors || ((isRobot || isCleaner || isSanta) ? defRobot.colors : { hair: "#262322", shirt: "#64748b", pants: "#1f2937", skin: "#f5cba7" });
     const rawVests = Array.isArray(c.vestColors) && c.vestColors.length ? c.vestColors : ["#2563eb", "#dc2626", "#16a34a"];
     const vestPool = c.role === "director" ? Array.from(new Set(rawVests)) : rawVests;
     const vestColor = c.role === "director" ? (c.defaultVest && vestPool.includes(c.defaultVest) ? c.defaultVest : (c.defaultVest || vestPool[Math.floor(Math.random() * vestPool.length)])) : null;
     const baseColors = c.role === "director" ? { ...safeColors, hair: safeColors.hair || "#9ca3af", shirt: safeColors.shirt || "#d6d3d1" } : safeColors;
     let fixedHair = c.hairStyle;
-    if (c.gender === "F" && !isRobot && !isCleaner && !isOwl) {
+    if (c.gender === "F" && !isRobot && !isCleaner && !isOwl && !isSanta) {
       fixedHair = (c.hairStyle === "f_bob" || c.hairStyle === "f_long") ? c.hairStyle : ((normId === "stu_04" || normId === "stu_09") ? "f_bob" : "f_long");
     }
     const rawQuotes = Array.isArray(c.quotes) && c.quotes.length ? c.quotes : (isRobot ? defRobot.quotes : ["열심히 공부 중입니다!"]);
@@ -1545,22 +1439,24 @@ function initAgents() {
       ...c, id: normId, role: isRobot ? "robot" : c.role, name: safeName, hairStyle: fixedHair, colors: baseColors, vestColor, quotes: sanitizedQuotes,
       ...(c.role === "director" ? { vestColors: vestPool } : {}),
       ...(isRobot ? { modeQuotes: c.modeQuotes || JSON.parse(JSON.stringify(defRobot.modeQuotes)) } : {}),
-      baseDeskIndex: baseDesk, activeRoom: c.room, present: !c.absent, absent: !!c.absent, isSelfStudy: false, snack: null,
+      baseDeskIndex: baseDesk, activeRoom: c.room, present: !c.absent, absent: !!c.absent, isSelfStudy: false, snack: null, deskGift: null, giftClearTimer: 0,
       clinicPaper: null, clinicStatus: null, clinicDueTimer: 0, clinicWillBeLate: false,
       hasNewsletter: false, newsletterStamped: false, owlState: "perched", carryingLetter: false, owlTargetId: null,
       robotMode: "walle", robotQueue: [], clinicStats: { onTime: 0, late: 0 }, clinicPickToggle: false,
       raisingHand: false, targetStudentId: null, phoneRingTimer: 0, bonesBuried: false, ascended: false, ascendOffset: 0, speedBoost: 1,
       badge, x: homeX, y: homeY, homeX, homeY, sitDir, dir: sitDir, state: c.role === "student" ? "studying" : "wandering", path: [], targetAfterWalk: null,
-      timer: isOwl ? 3.2 : (isRobot || isCleaner) ? 1.8 : c.role === "graduate" ? 2 + (idx % 3) * 2 : 12 + (idx * 3.1) % 14,
+      timer: isSanta ? 1.2 : isOwl ? 3.2 : (isRobot || isCleaner) ? 1.8 : c.role === "graduate" ? 2 + (idx % 3) * 2 : 12 + (idx * 3.1) % 14,
       animFrame: 0, studySeconds: c.role === "student" ? (2410 + idx * 1317) : 0,
-      bubble: null, bubbleTimer: 0, bubbleCooldown: (isRobot || isCleaner || isOwl) ? 2.5 : c.role === "graduate" ? 2 + idx : 3 + (idx * 2.1) % 7, ghostPhase: idx * 2.1
+      bubble: null, bubbleTimer: 0, bubbleCooldown: (isRobot || isCleaner || isOwl || isSanta) ? 2.5 : c.role === "graduate" ? 2 + idx : 3 + (idx * 2.1) % 7, ghostPhase: idx * 2.1
     };
   });
 }
 
 function isAgentVisible(a) {
+  const hol = getActiveHoliday();
+  if (a.role === "santa") return !!(hol && hol.key === "christmas" && !allAttendMode);
   if (a.role === "owl") return isNewsletterDay() && !isSundayDarkClean();
-  if (a.role === "cleaner") return isSundayDarkClean() && showRobot;
+  if (a.role === "cleaner") return isRegularSundayClean() && showRobot;
   if (isSundayDarkClean() && (a.role === "director" || a.role === "student" || a.role === "graduate")) return false;
   if (a.role === "student" && (!a.present || a.absent)) return false;
   if ((a.role === "ghost" || a.role === "graduate") && !showSpecial) return false;
@@ -1640,6 +1536,7 @@ function updateOwl(a, sDt) {
     else a.timer = 6.5;
   }
 }
+
 function rallyCleanersToMo(announce = true) {
   const mo = agents.find(a => a.role === "robot"); if (!mo) return;
   if (announce) { triggerBubble(mo, "삐용삐용! 청소부대 전원 대열 맞춰 모여! 🚨", 4.2, true); addFloatingEffect(mo.x, mo.y - 24, "🚨 청소부대 집합!", "#ef4444"); }
@@ -1655,16 +1552,13 @@ function commandRobotAction(action) {
   const r = agents.find(a => a.role === "robot"); if (!r) return;
   if (!showRobot) { showRobot = true; const btn = document.getElementById("robotBtn"); btn.classList.add("active"); btn.textContent = "🤖로봇"; }
   r.targetStudentId = null;
-
   if (action === "sunday_sweep") {
     r.robotMode = "mo"; r.speedBoost = 1.3;
-    const spots = ["r1_aisle", "r2_aisle", "r3_aisle", "lobby_desk_front", "dir_table"];
-    const pick = NAV_NODES[spots[Math.floor(Math.random() * spots.length)]];
+    const spots = ["r1_aisle", "r2_aisle", "r3_aisle", "lobby_desk_front", "dir_table"], pick = NAV_NODES[spots[Math.floor(Math.random() * spots.length)]];
     r.state = "walking"; r.targetAfterWalk = "sunday_clean"; r.path = findPath(r.x, r.y, pick.x, pick.y, r);
     triggerBubble(r, "이물질 수색 출동! 바닥 싹 다 청소한다! 🚨", 4.2, true); rallyCleanersToMo(false); return;
   }
   if (action === "sunday_rally") { r.robotMode = "mo"; rallyCleanersToMo(true); return; }
-
   if (action === "distribute") {
     r.robotMode = "walle"; r.speedBoost = 1.25;
     const pool = getClinicEligibleStudents().sort(() => Math.random() - 0.5);
@@ -1675,36 +1569,24 @@ function commandRobotAction(action) {
     }
     r.robotQueue = pool.slice(0, 3).map(s => s.id);
     const first = agents.find(s => s.id === r.robotQueue.shift());
-    if (first) {
-      r.targetStudentId = first.id; r.state = "walking"; r.targetAfterWalk = "robot_give";
-      r.path = findPath(r.x, r.y, first.x, first.y + 12, r);
-      triggerBubble(r, getRobotModeQuote(r, "walle", "딱딱이·말랑이 받으세요~ 🤖"), 4.2, true);
-    }
+    if (first) { r.targetStudentId = first.id; r.state = "walking"; r.targetAfterWalk = "robot_give"; r.path = findPath(r.x, r.y, first.x, first.y + 12, r); triggerBubble(r, getRobotModeQuote(r, "walle", "딱딱이·말랑이 받으세요~ 🤖"), 4.2, true); }
   } else if (action === "collect_eve") {
     r.robotMode = "eve"; r.speedBoost = 1.85;
     const readySt = agents.find(s => isAgentVisible(s) && s.role === "student" && (s.clinicStatus === "ready" || s.clinicPaper));
-    if (readySt) {
-      readySt.clinicStatus = "ready"; r.targetStudentId = readySt.id; r.state = "walking"; r.targetAfterWalk = "robot_collect";
-      r.path = findPath(r.x, r.y, readySt.x, readySt.y + 12, r);
-      triggerBubble(r, getRobotModeQuote(r, "eve", "이브 모드! 신속 수거 출동합니다! 🛸"), 4.2, true);
-    } else { r.state = "wandering"; r.timer = 3.5; triggerBubble(r, getRobotModeQuote(r, "eve", "이브 모드! 스캔 완료, 수거할 시험지 확인중! ✨"), 4.2, true); }
+    if (readySt) { readySt.clinicStatus = "ready"; r.targetStudentId = readySt.id; r.state = "walking"; r.targetAfterWalk = "robot_collect"; r.path = findPath(r.x, r.y, readySt.x, readySt.y + 12, r); triggerBubble(r, getRobotModeQuote(r, "eve", "이브 모드! 신속 수거 출동합니다! 🛸"), 4.2, true); }
+    else { r.state = "wandering"; r.timer = 3.5; triggerBubble(r, getRobotModeQuote(r, "eve", "이브 모드! 스캔 완료, 수거할 시험지 확인중! ✨"), 4.2, true); }
   } else if (action === "scold_mo") {
     r.robotMode = "mo"; r.speedBoost = 1.45;
     const lateSt = agents.find(s => isAgentVisible(s) && s.role === "student" && (s.clinicStatus === "late" || s.clinicPaper)) || agents.find(s => isAgentVisible(s) && s.role === "student");
     if (lateSt) {
       if (!lateSt.clinicPaper) lateSt.clinicPaper = Math.random() < 0.5 ? "딱딱이" : "말랑이";
       lateSt.clinicStatus = "late"; r.targetStudentId = lateSt.id; r.state = "walking"; r.targetAfterWalk = "robot_collect";
-      r.path = findPath(r.x, r.y, lateSt.x, lateSt.y + 12, r);
-      triggerBubble(r, getRobotModeQuote(r, "mo", "삐용삐용! 제출이 늦었습니다! 🚨"), 4.5, true);
+      r.path = findPath(r.x, r.y, lateSt.x, lateSt.y + 12, r); triggerBubble(r, getRobotModeQuote(r, "mo", "삐용삐용! 제출이 늦었습니다! 🚨"), 4.5, true);
       addFloatingEffect(r.x, r.y - 22, "🚨 삐용삐용!", "#ef4444");
     }
   } else if (action === "report") {
     const dir = agents.find(a => a.role === "director");
-    if (dir) {
-      r.robotMode = "report"; r.speedBoost = 1.3; r.state = "walking"; r.targetAfterWalk = "robot_report";
-      r.path = findPath(r.x, r.y, dir.x + 14, dir.y + 6, r);
-      triggerBubble(r, "원장님께 클리닉 현황 보고하러 갑니다! 📋", 3.8, true);
-    }
+    if (dir) { r.robotMode = "report"; r.speedBoost = 1.3; r.state = "walking"; r.targetAfterWalk = "robot_report"; r.path = findPath(r.x, r.y, dir.x + 14, dir.y + 6, r); triggerBubble(r, "원장님께 클리닉 현황 보고하러 갑니다! 📋", 3.8, true); }
   }
 }
 
@@ -1739,11 +1621,10 @@ function reviveAllGhosts() {
     triggerBubble(g, "다시 구경하러 돌아왔다~ 👻", 4.2, true);
   });
 }
-
 function triggerDirectorJoke() {
   if (isSundayDarkClean()) {
-    const mo = agents.find(a => a.role === "robot");
-    if (mo) triggerBubble(mo, "일요일은 원장님 휴무! 청소로봇들끼리 대청소 중이에요~ 🤖", 4.2, true);
+    const hol = getActiveHoliday(), mo = agents.find(a => a.role === "robot");
+    if (mo) triggerBubble(mo, hol ? `${hol.icon} ${hol.name} 휴원 중! 오늘은 다 함께 쉬는 날이에요~` : "일요일은 원장님 휴무! 청소로봇들끼리 대청소 중이에요~ 🤖", 4.2, true);
     return;
   }
   const dir = agents.find(a => a.role === "director"); if (!dir) return;
@@ -1761,16 +1642,14 @@ function triggerDirectorJoke() {
   });
 }
 
-function ensureLightsOnForPhase() {
-  if (isSundayDarkClean()) { allAttendMode = true; applySessionSchedule(selectedSession, false); }
-}
+function ensureLightsOnForPhase() { if (isSundayDarkClean()) { allAttendMode = true; applySessionSchedule(selectedSession, false); } }
 
 function startTestMode() {
   ensureLightsOnForPhase();
   academyPhase = "test"; phaseRealTimer = 36; phaseVirtualSec = 3600; phaseVirtualRate = 3600 / 36;
   preArrivalTriggered = false; clearQuestionFlags(); clearChalkboards();
   for (const a of agents) {
-    a.snack = null; a.speedBoost = 1;
+    a.snack = null; a.speedBoost = 1; a.deskGift = null; a.giftClearTimer = 0;
     if (a.role === "director") {
       a.state = "walking"; a.targetAfterWalk = "wandering"; a.path = findPath(a.x, a.y, NAV_NODES.r2_board.x, NAV_NODES.r2_board.y, a);
       triggerBubble(a, "시험 시간 시작! 집중해서 끝까지 풀자!", 5.2, true); addFloatingEffect(a.x, a.y - 24, "📝 시험 1시간 시작!", "#fca5a5");
@@ -1875,7 +1754,13 @@ function startLectureMode(advanceRotation = true) {
 }
 
 function askStudentsQuestion() {
-  if (isSundayDarkClean()) { commandRobotAction("sunday_sweep"); return; }
+  if (isSundayDarkClean()) {
+    const hol = getActiveHoliday();
+    if (hol && hol.key === "christmas") { santaSleigh.phase = "parked"; dispatchSantaNext(false); }
+    else if (!hol || hol.key === "clean") commandRobotAction("sunday_sweep");
+    else { const r = agents.find(a => a.role === "robot"); if (r) triggerBubble(r, `${hol.icon} ${hol.quote}`, 4.5, true); }
+    return;
+  }
   const dir = agents.find(a => a.role === "director"); if (!dir) return;
   let targetRoom = getCurrentLectureRoom() || "room3";
   if (academyPhase !== "lecture") targetRoom = dir.x < 220 ? "room1" : dir.x < 440 ? "room2" : "room3";
@@ -1899,16 +1784,17 @@ function askStudentsQuestion() {
 
 let lastPhaseKey = "";
 function updatePhaseUI(force = false) {
-  const sundayMode = isSundayDarkClean(), r = getCurrentLectureRoom() || "room3";
-  const phaseKey = sundayMode ? `sunday_clean_${selectedSession}` : `${academyPhase}_${r}_${isBaskinRobbinsDay()}`;
-  document.getElementById("phaseTime").textContent = sundayMode ? "대청소중" : formatCountdown(phaseVirtualSec);
+  const sundayMode = isSundayDarkClean(), hol = getActiveHoliday(), r = getCurrentLectureRoom() || "room3";
+  const phaseKey = hol ? `hol_${hol.key}_${hol.isSubstitute}_${hol.name}` : sundayMode ? `sunday_clean_${selectedSession}` : `${academyPhase}_${r}_${isBaskinRobbinsDay()}`;
+  document.getElementById("phaseTime").textContent = hol ? (hol.key === "clean" ? "대청소중" : hol.isCustom ? "자체휴원" : hol.isSubstitute ? "대체휴원" : "공휴일") : sundayMode ? "대청소중" : formatCountdown(phaseVirtualSec);
   if (!force && phaseKey === lastPhaseKey) return;
   lastPhaseKey = phaseKey;
   const badge = document.getElementById("phaseBadge"), labelEl = document.getElementById("phaseLabel");
   const btns = { test: document.getElementById("testBtn"), qna: document.getElementById("qnaBtn"), break: document.getElementById("breakBtn"), lecture: document.getElementById("lectureBtn") };
   Object.values(btns).forEach(b => b.classList.remove("test-active", "qna-active", "break-active", "lecture-active"));
-  badge.classList.remove("phase-test", "phase-qna", "phase-break", "phase-lecture", "phase-sunday");
-  if (sundayMode) { const cfg = getSessionsConfig()[selectedSession]; badge.classList.add("phase-sunday"); labelEl.textContent = `🌙 ${(cfg && cfg.short) || "휴원"} 소등`; }
+  badge.classList.remove("phase-test", "phase-qna", "phase-break", "phase-lecture", "phase-sunday", "phase-holiday");
+  if (hol && hol.key !== "clean") { badge.classList.add("phase-holiday"); labelEl.textContent = `${hol.icon} ${hol.short} 휴원`; }
+  else if (sundayMode) { const cfg = getSessionsConfig()[selectedSession]; badge.classList.add("phase-sunday"); labelEl.textContent = hol ? `${hol.icon} ${hol.short}` : `🌙 ${(cfg && cfg.short) || "휴원"} 소등`; }
   else if (academyPhase === "test") { badge.classList.add("phase-test"); labelEl.textContent = "📝 시험 시간"; btns.test.classList.add("test-active"); }
   else if (academyPhase === "qna") { badge.classList.add("phase-qna"); labelEl.textContent = "🙋 질문·문제풀이"; btns.qna.classList.add("qna-active"); }
   else if (academyPhase === "break") { badge.classList.add("phase-break"); labelEl.textContent = isBaskinRobbinsDay() ? "🍨 31일 베라" : "🍬 10분간 휴식"; btns.break.classList.add("break-active"); }
@@ -1975,13 +1861,24 @@ function requestDirectorHelp(student) {
 }
 
 function updateRobotArrived(a) {
+  if (a.targetAfterWalk === "holiday_gift") {
+    const st = agents.find(o => o.id === a.targetStudentId), hol = getActiveHoliday();
+    a.targetStudentId = null;
+    if (st && hol) {
+      st.deskGift = hol.key;
+      const fx = hol.key === "seollal" ? "🧧 복주머니!" : hol.key === "chuseok" ? "🍡 송편 배달!" : "🎈 어린이날 선물!";
+      addFloatingEffect(st.x, st.y - 20, fx, "#fde047");
+      triggerBubble(a, `${st.name} 책상에 ${hol.icon} ${hol.name} 선물 놓고 갑니다~`, 3.6);
+    }
+    a.state = "wandering"; a.timer = 1.4; return;
+  }
   if (a.targetAfterWalk === "sunday_clean") {
     a.robotMode = "mo";
     if (Math.random() < 0.6) {
       addFloatingEffect(a.x, a.y - 22, "🚨 이물질 발견!", "#ef4444");
       triggerBubble(a, SUNDAY_MO_QUOTES[Math.floor(Math.random() * SUNDAY_MO_QUOTES.length)], 4.4, true);
       for (let i = 0; i < 4; i++) particles.push({ x: a.x + (Math.random()-0.5)*10, y: a.y + (Math.random()-0.5)*4, vx: (Math.random()-0.5)*12, vy: -8 - Math.random()*6, life: 0.9, color: "#fef08a" });
-      delayedActions.push({ tag: "sunday", delay: 1.3, fn: () => { if (isSundayDarkClean()) addFloatingEffect(a.x, a.y - 18, "✨ 청소 완료!", "#86efac"); } });
+      delayedActions.push({ tag: "sunday", delay: 1.3, fn: () => { if (isRegularSundayClean()) addFloatingEffect(a.x, a.y - 18, "✨ 청소 완료!", "#86efac"); } });
     } else addFloatingEffect(a.x, a.y - 20, "✨ 구역 이상 무!", "#4ade80");
     a.state = "wandering"; a.timer = 2.6 + Math.random() * 1.8; return;
   }
@@ -2034,7 +1931,33 @@ function updateRobotArrived(a) {
 }
 
 function updateRobotIdle(a) {
-  if (isSundayDarkClean()) {
+  const hol = getActiveHoliday();
+  if (hol && hol.key !== "clean") {
+    if (hol.key === "labor" || hol.key === "vacation" || hol.key === "special_off") {
+      a.robotMode = "walle"; a.speedBoost = 0.6;
+      const chillPt = NAV_NODES.dir_table;
+      if (Math.hypot(a.x - chillPt.x, a.y - chillPt.y) > 14) { a.state = "walking"; a.targetAfterWalk = "wandering"; a.path = findPath(a.x, a.y, chillPt.x, chillPt.y, a); }
+      else a.timer = 4.5;
+      if (a.bubbleCooldown <= 0) { const qs = HOLIDAY_VISITOR_QUOTES[hol.key] || [hol.quote]; triggerBubble(a, qs[Math.floor(Math.random() * qs.length)], 4.2); a.bubbleCooldown = 6.5; }
+      return;
+    }
+    if (hol.key === "seollal" || hol.key === "chuseok" || hol.key === "children") {
+      const targetStu = agents.find(s => s.role === "student" && !s.absent && s.deskGift !== hol.key);
+      if (targetStu) {
+        const dPos = getStudentHomeDesk(targetStu);
+        a.robotMode = "eve"; a.speedBoost = 1.25; a.targetStudentId = targetStu.id;
+        a.state = "walking"; a.targetAfterWalk = "holiday_gift"; a.path = findPath(a.x, a.y, dPos.x, dPos.y + 10, a);
+        return;
+      }
+    }
+    a.robotMode = "walle"; a.speedBoost = 0.9;
+    const spots = ["corr_mid", "lobby_desk_front", "r1_aisle", "r2_aisle", "r3_aisle", "dir_table"];
+    const pick = NAV_NODES[spots[Math.floor(Math.random() * spots.length)]];
+    a.state = "walking"; a.targetAfterWalk = "wandering"; a.path = findPath(a.x, a.y, pick.x, pick.y, a);
+    if (a.bubbleCooldown <= 0) { const qPool = HOLIDAY_VISITOR_QUOTES[hol.key] || [hol.quote]; triggerBubble(a, qPool[Math.floor(Math.random() * qPool.length)], 4.4); a.bubbleCooldown = 6.5; }
+    return;
+  }
+  if (isRegularSundayClean()) {
     a.robotMode = "mo"; a.speedBoost = 1.15;
     const cleanSpots = ["r1_aisle", "r1_board", "r2_aisle", "r2_board", "r3_aisle", "r3_board", "corr_mid", "lobby_desk_front", "dir_desk"];
     if (isFurnEnabled("recycle_bins")) cleanSpots.push("lobby_trash");
@@ -2124,12 +2047,82 @@ function updateCleanerIdle(a) {
   }
 }
 
+function updateSantaAndSleigh(sDt) {
+  const hol = getActiveHoliday(), santa = agents.find(a => a.role === "santa");
+  if (!hol || hol.key !== "christmas" || allAttendMode || !santa) { santaSleigh.active = false; return; }
+  santaSleigh.active = true; santaSleigh.bobPhase += sDt * 3.2;
+
+  if (santaSleigh.phase === "fly_in") {
+    const dx = santaSleigh.targetX - santaSleigh.x, dy = santaSleigh.targetY - santaSleigh.y, dist = Math.hypot(dx, dy);
+    if (dist <= 68 * sDt + 2) {
+      santaSleigh.x = santaSleigh.targetX; santaSleigh.y = santaSleigh.targetY; santaSleigh.phase = "parked";
+      santa.x = santaSleigh.x; santa.y = santaSleigh.y + 16; santa.state = "wandering"; santa.path = []; santa.timer = 0.6;
+      addFloatingEffect(santa.x, santa.y - 20, "🦌 루돌프 6마리 착륙!", "#fde047");
+    } else {
+      santaSleigh.x += (dx / dist) * 68 * sDt; santaSleigh.y += (dy / dist) * 68 * sDt;
+      santa.x = santaSleigh.x; santa.y = santaSleigh.y + 6; santa.state = "santa_riding";
+      if (Math.random() < sDt * 12) particles.push({ x: santaSleigh.x - 16, y: santaSleigh.y + 4, vx: -14, vy: 4 + Math.random() * 6, life: 0.9, color: Math.random() < 0.5 ? "#fde047" : "#ffffff" });
+    }
+    return;
+  }
+
+  if (santaSleigh.phase === "fly_patrol") {
+    santaSleigh.x += 58 * sDt; santa.x = santaSleigh.x; santa.y = santaSleigh.y + 6; santa.state = "santa_riding";
+    if (Math.random() < sDt * 14) particles.push({ x: santaSleigh.x - 16, y: santaSleigh.y + 4, vx: -12, vy: 6 + Math.random() * 6, life: 1.0, color: Math.random() < 0.5 ? "#fde047" : "#ffffff" });
+    if (santaSleigh.x > WORLD_W + 84) {
+      santaSleigh.x = -76; santaSleigh.y = 58 + Math.random() * 34;
+      const more = agents.some(s => isDiligentStudent(s) && s.deskGift !== "christmas");
+      if (more) { santaSleigh.phase = "fly_in"; santaSleigh.targetX = 148; santaSleigh.targetY = 66; }
+    }
+    return;
+  }
+
+  if (santa.state === "santa_riding") { santa.state = "wandering"; santa.timer = 0.5; santa.y = santaSleigh.y + 16; }
+  if (!santa.path || !santa.path.length) {
+    santa.timer -= sDt;
+    if (santa.timer <= 0) { santa.timer = 999; dispatchSantaNext(false); }
+  }
+}
+
+function updateHolidayAmbient(sDt) {
+  const hol = getActiveHoliday();
+  if (!hol) return;
+  holidayEffectCooldown -= sDt;
+  if (holidayEffectCooldown > 0) return;
+  if (hol.key === "christmas") {
+    holidayEffectCooldown = 0.25;
+    particles.push({ x: Math.random() * WORLD_W, y: 6, vx: (Math.random() - 0.5) * 8, vy: 12 + Math.random() * 10, life: 3.4, color: Math.random() < 0.8 ? "#ffffff" : "#bae6fd" });
+  } else if (hol.key === "liberation") {
+    holidayEffectCooldown = 0.85;
+    const fx = 60 + Math.random() * 540, fy = 36 + Math.random() * 80;
+    const fCol = ["#ef4444", "#3b82f6", "#fde047", "#f472b6"][Math.floor(Math.random() * 4)];
+    for (let i = 0; i < 8; i++) { const ang = (Math.PI * 2 * i) / 8; particles.push({ x: fx, y: fy, vx: Math.cos(ang) * 20, vy: Math.sin(ang) * 20, life: 0.9, color: fCol }); }
+  } else if (hol.key === "children") {
+    holidayEffectCooldown = 0.6;
+    const bCols = ["#f43f5e", "#facc15", "#38bdf8", "#4ade80", "#c084fc"];
+    particles.push({ x: 30 + Math.random() * 600, y: 380, vx: (Math.random() - 0.5) * 6, vy: -18 - Math.random() * 8, life: 2.8, color: bCols[Math.floor(Math.random() * bCols.length)] });
+  } else if (hol.key === "vacation") {
+    holidayEffectCooldown = 0.5;
+    particles.push({ x: 20 + Math.random() * 620, y: 380, vx: (Math.random() - 0.5) * 10, vy: -12 - Math.random() * 8, life: 2.2, color: Math.random() < 0.5 ? "#38bdf8" : "#5eead4" });
+  } else if (hol.key === "newyear" || hol.key === "special_off") {
+    holidayEffectCooldown = 0.55;
+    particles.push({ x: 20 + Math.random() * 620, y: 30 + Math.random() * 140, vx: 0, vy: -6, life: 1.4, color: Math.random() < 0.5 ? "#fde047" : "#fb923c" });
+  } else if (hol.key === "hangeul") {
+    holidayEffectCooldown = 1.6;
+    const jamo = ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㅇ", "ㅎ"];
+    addFloatingEffect(60 + Math.random() * 540, 80 + Math.random() * 240, jamo[Math.floor(Math.random() * jamo.length)], "#fde047");
+  }
+}
+
 function updateSimulation(dt) {
   const sDt = dt * simSpeed, sundayMode = isSundayDarkClean();
   for (let i = delayedActions.length - 1; i >= 0; i--) {
     delayedActions[i].delay -= sDt;
     if (delayedActions[i].delay <= 0) { delayedActions[i].fn(); delayedActions.splice(i, 1); }
   }
+  updateHolidayAmbient(sDt);
+  updateSantaAndSleigh(sDt);
+
   if (!sundayMode) {
     ringCooldown -= sDt;
     if (ringCooldown <= 0) { if (soundEnabled && audioCtx && audioCtx.state === "running" && academyPhase !== "test") playMrSandman8Bit(); ringCooldown = 48 + Math.random() * 25; }
@@ -2175,6 +2168,14 @@ function updateSimulation(dt) {
 
   for (const a of agents) {
     if (a.phoneRingTimer > 0) a.phoneRingTimer -= sDt;
+    if (a.role === "student" && a.deskGift && a.giftClearTimer > 0 && isAgentVisible(a) && !isSundayDarkClean()) {
+      a.giftClearTimer -= sDt;
+      if (a.giftClearTimer <= 0) {
+        a.deskGift = null; a.giftClearTimer = 0;
+        addFloatingEffect(a.x, a.y - 18, "🎒 가방에 쏙!", "#86efac");
+        triggerBubble(a, "선물 가방에 소중히 잘 챙겨놨다! 🎒✨", 3.6);
+      }
+    }
     if (!sundayMode && a.role === "student" && isAgentVisible(a) && a.clinicPaper && a.clinicStatus === "working" && academyPhase !== "test" && academyPhase !== "break" && showRobot) {
       a.clinicDueTimer -= sDt;
       if (a.clinicDueTimer <= 0) {
@@ -2213,11 +2214,26 @@ function updateSimulation(dt) {
     }
     if (a.path && a.path.length > 0) {
       const target = a.path[0], dx = target.x - a.x, dy = target.y - a.y, dist = Math.hypot(dx, dy);
-      const speed = (a.role === "director" ? 44 : a.role === "robot" ? 42 : a.role === "cleaner" ? 39 : 38) * (a.speedBoost || 1);
+      const speed = (a.role === "director" ? 44 : a.role === "santa" ? 46 : a.role === "robot" ? 42 : a.role === "cleaner" ? 39 : 38) * (a.speedBoost || 1);
       if (dist <= speed * sDt + 1.5) {
         a.x = target.x; a.y = target.y; a.path.shift();
         if (a.path.length === 0) {
           a.speedBoost = 1;
+          if (a.role === "santa") {
+            if (a.targetAfterWalk === "santa_place_gift") {
+              const st = agents.find(o => o.id === a.targetStudentId); a.targetStudentId = null;
+              if (st) {
+                st.deskGift = "christmas";
+                addFloatingEffect(st.x, st.y - 22, `🎁 ${st.name}에게 몰래 선물!`, "#fde047");
+                triggerBubble(a, `허허~ 열공한 ${st.name} 책상에 산타 선물 놓고 간다! 🎁`, 4.0, true);
+                for (let k = 0; k < 5; k++) particles.push({ x: st.x + (Math.random()-0.5)*10, y: st.y - 12, vx: (Math.random()-0.5)*16, vy: -8 - Math.random()*8, life: 0.9, color: k % 2 === 0 ? "#fde047" : "#ef4444" });
+              }
+              a.state = "wandering"; a.timer = 0.85;
+            } else if (a.targetAfterWalk === "santa_board_sleigh") {
+              a.state = "santa_riding"; santaSleigh.phase = "fly_patrol";
+            } else { a.state = "wandering"; a.timer = 0.85; }
+            a.targetAfterWalk = null; continue;
+          }
           if (a.role === "robot") updateRobotArrived(a);
           else if (a.role === "cleaner") updateCleanerArrived(a);
           else if (a.state === "conv_out") { a.state = "conv_outside"; a.timer = 2.0; }
@@ -2231,8 +2247,14 @@ function updateSimulation(dt) {
           } else if (a.targetAfterWalk === "board_work") {
             a.state = "board_work"; a.dir = "up"; a.timer = 10 + Math.random() * 5;
             const cb = CHALKBOARDS[a.activeRoom || a.room]; if (cb && a.boardFormula) { cb.lines = a.boardFormula; cb.progress = 0; }
-          } else if (a.targetAfterWalk === "studying") { a.state = "studying"; a.dir = a.sitDir; a.timer = 18 + Math.random() * 16; }
-          else if (a.targetAfterWalk === "break_phone") { a.state = "break_phone"; a.dir = a.sitDir; a.timer = 8 + Math.random() * 5; triggerBubble(a, "휴식시간엔 휴대폰 타임~ 📱", 4.0); }
+          } else if (a.targetAfterWalk === "studying") {
+            a.state = "studying"; a.dir = a.sitDir; a.timer = 18 + Math.random() * 16;
+            if (a.deskGift) {
+              a.giftClearTimer = 12.0;
+              const gMsg = a.deskGift === "christmas" ? "우와!! 산타 할아버지가 내 책상에 선물 놓고 가셨다!! 🎁✨" : a.deskGift === "seollal" ? "우와! 책상 위에 설날 복주머니가 놓여 있네! 🧧✨" : a.deskGift === "chuseok" ? "우와~ 책상에 달달한 한가위 송편이! 🍡✨" : "우와! 책상 위에 어린이날 선물이 있어요! 🎈✨";
+              triggerBubble(a, gMsg, 4.8, true); addFloatingEffect(a.x, a.y - 22, "🎁 선물 발견!", "#fde047");
+            }
+          } else if (a.targetAfterWalk === "break_phone") { a.state = "break_phone"; a.dir = a.sitDir; a.timer = 8 + Math.random() * 5; triggerBubble(a, "휴식시간엔 휴대폰 타임~ 📱", 4.0); }
           else if (a.targetAfterWalk === "break_chill") { a.state = "break_chill"; a.dir = "down"; a.timer = 5 + Math.random() * 5; }
           else if (a.targetAfterWalk === "trash") { a.state = "errand_wait"; a.dir = "down"; a.timer = 1.6; addFloatingEffect(a.x, a.y - 18, "♻️ 분리수거 쏙!", "#86efac"); }
           else if (a.targetAfterWalk === "water") { a.state = "errand_wait"; a.dir = "down"; a.timer = 1.6; addFloatingEffect(a.x, a.y - 18, "💧 물 한 잔", "#7dd3fc"); }
@@ -2265,6 +2287,7 @@ function updateSimulation(dt) {
       continue;
     }
 
+    if (a.role === "santa") continue;
     a.timer -= sDt;
     if (a.role === "robot") { if (a.timer <= 0) updateRobotIdle(a); continue; }
     if (a.role === "cleaner") { if (a.timer <= 0) updateCleanerIdle(a); continue; }
@@ -2338,7 +2361,6 @@ function updateSimulation(dt) {
   for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.x += p.vx * sDt; p.y += p.vy * sDt; p.life -= sDt; if (p.life <= 0) particles.splice(i, 1); }
   if (!camera.manual) { camera.x += (camera.targetX - camera.x) * Math.min(1, dt * 8); camera.y += (camera.targetY - camera.y) * Math.min(1, dt * 8); }
 }
-
 function pxRect(x, y, w, h, c) { pctx.fillStyle = c; pctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
 function pxBox(x, y, w, h, fill, border = "#1f1713") { pxRect(x, y, w, h, border); pxRect(x + 1, y + 1, w - 2, h - 2, fill); }
 function drawSnackPixel(kind, x, y) {
@@ -2348,6 +2370,68 @@ function drawSnackPixel(kind, x, y) {
   else if (kind === "haribo_tub") { pxBox(x, y, 8, 9, "#e2e8f0", "#334155"); pxRect(x + 1, y + 2, 6, 3, "#857b47"); pxRect(x + 1, y + 5, 6, 1, "#dc2626"); pxRect(x + 4, y + 6, 2, 2, "#facc15"); }
   else if (kind === "br31") { pxBox(x, y + 2, 7, 6, "#f8fafc", "#1e293b"); pxRect(x + 1, y + 5, 5, 2, "#ec4899"); pxRect(x + 1, y, 3, 3, "#f472b6"); pxRect(x + 3, y - 1, 3, 3, "#5eead4"); pxRect(x + 4, y, 1, 1, "#451a03"); }
   else if (kind === "conv_kimbap") { pxBox(x, y, 7, 6, "#1e293b", "#09090b"); pxRect(x + 2, y + 1, 3, 3, "#f8fafc"); pxRect(x + 1, y + 4, 5, 1, "#ef4444"); }
+}
+function drawDeskGiftPixel(kind, x, y, seed = 0) {
+  if (kind === "christmas") {
+    const boxCols = [["#dc2626", "#facc15"], ["#16a34a", "#ef4444"], ["#2563eb", "#fde047"]], pair = boxCols[seed % 3];
+    pxBox(x, y, 7, 6, pair[0], "#1c1411"); pxRect(x + 3, y + 1, 1, 4, pair[1]); pxRect(x + 1, y + 2, 5, 1, pair[1]);
+    pxRect(x + 2, y - 1, 1, 1, pair[1]); pxRect(x + 4, y - 1, 1, 1, pair[1]);
+  } else if (kind === "seollal") {
+    pxBox(x, y, 6, 6, "#f43f5e", "#4c0519"); pxRect(x + 1, y + 1, 4, 1, "#fde047"); pxRect(x + 2, y + 3, 2, 2, "#fef08a");
+  } else if (kind === "chuseok") {
+    pxBox(x, y + 1, 7, 4, "#f8fafc", "#475569"); pxRect(x + 1, y + 2, 2, 2, "#4ade80"); pxRect(x + 4, y + 2, 2, 2, "#fbcfe8");
+  } else if (kind === "children") {
+    const bC = ["#f43f5e", "#38bdf8", "#facc15"][seed % 3];
+    pxBox(x + 1, y - 2, 5, 5, bC, "#1e293b"); pxRect(x + 3, y + 3, 1, 3, "#e2e8f0");
+  }
+}
+function drawPixelTaegeuk(x, y, halfMast = false) {
+  pxRect(x, y, 1, 15, "#cbd5e1"); pxRect(x - 1, y - 1, 3, 1, "#facc15");
+  const fy = halfMast ? y + 5 : y + 1;
+  pxBox(x + 1, fy, 11, 7, "#ffffff", "#1e293b");
+  pxRect(x + 5, fy + 2, 3, 1, "#dc2626"); pxRect(x + 5, fy + 3, 3, 1, "#2563eb");
+  pxRect(x + 2, fy + 1, 1, 1, "#111827"); pxRect(x + 9, fy + 1, 1, 1, "#111827");
+  pxRect(x + 2, fy + 5, 1, 1, "#111827"); pxRect(x + 9, fy + 5, 1, 1, "#111827");
+}
+function drawRudolphSleigh(x, y, bobPhase) {
+  const bob = Math.round(Math.sin(bobPhase) * 1.5), rx = Math.round(x), ry = Math.round(y + bob);
+  const isMoving = santaSleigh.phase === "fly_in" || santaSleigh.phase === "fly_patrol";
+  const baseTick = Math.floor(performance.now() / 135);
+
+  // 둥근 나무 러너 (앞뒤 곡선)
+  pxRect(rx - 20, ry + 7, 24, 2, "#9a3412"); pxRect(rx - 19, ry + 7, 22, 1, "#ea580c");
+  pxRect(rx - 22, ry + 5, 3, 2, "#ea580c"); pxRect(rx + 3, ry + 5, 3, 2, "#ea580c"); pxRect(rx + 5, ry + 4, 2, 1, "#9a3412");
+  pxRect(rx - 16, ry + 5, 2, 2, "#9a3412"); pxRect(rx - 4, ry + 5, 2, 2, "#9a3412");
+  // 빨간 썰매 본체
+  pxBox(rx - 19, ry, 23, 5, "#dc2626", "#450a0a"); pxRect(rx - 18, ry + 1, 21, 1, "#ef4444");
+  // 썰매 위 알록달록 선물 상자 4개 (초록·파랑·빨강·노랑)
+  pxBox(rx - 17, ry - 7, 7, 7, "#16a34a", "#14532d"); pxRect(rx - 14, ry - 6, 1, 5, "#ef4444"); pxRect(rx - 16, ry - 4, 5, 1, "#ef4444");
+  pxBox(rx - 5, ry - 6, 7, 6, "#2563eb", "#172554"); pxRect(rx - 2, ry - 5, 1, 4, "#facc15"); pxRect(rx - 4, ry - 3, 5, 1, "#facc15");
+  pxBox(rx - 11, ry - 5, 6, 5, "#ef4444", "#450a0a"); pxRect(rx - 8, ry - 4, 1, 3, "#fde047");
+  pxBox(rx - 14, ry - 11, 7, 5, "#facc15", "#713f12"); pxRect(rx - 11, ry - 10, 1, 3, "#dc2626"); pxRect(rx - 12, ry - 12, 3, 1, "#dc2626");
+
+  // 2열 3쌍 금색 고삐
+  pctx.strokeStyle = "#fde047"; pctx.lineWidth = 1;
+  pctx.beginPath();
+  pctx.moveTo(rx + 3, ry + 1); pctx.lineTo(rx + 42, ry - 8);
+  pctx.moveTo(rx + 3, ry + 2); pctx.lineTo(rx + 45, ry);
+  pctx.stroke();
+
+  // 루돌프 6마리 편대 (윗줄 3마리 → 아랫줄 3마리 순서로 그려 원근감 표현)
+  const team = [
+    { dx: 8,  dy: -16, col: 0 }, { dx: 21, dy: -16, col: 1 }, { dx: 34, dy: -16, col: 2 },
+    { dx: 11, dy: -8,  col: 0 }, { dx: 24, dy: -8,  col: 1 }, { dx: 37, dy: -8,  col: 2 }
+  ];
+  const teamAgent = { id: "rudolph_01", role: "rudolph" };
+  for (const r of team) {
+    const isRun1 = (baseTick + r.col) % 2 === 0;
+    const pose = isMoving ? (isRun1 ? "rudolph_run1" : "rudolph_run2") : "rudolph";
+    pctx.drawImage(getCharacterSprite(teamAgent, pose), rx + r.dx, ry + r.dy);
+    if (r.col === 2 && Math.floor(bobPhase * 3) % 2 === 0) {
+      if (isMoving) pxRect(rx + r.dx + 14, ry + r.dy + (isRun1 ? 5 : 6), 2, 2, "#fca5a5");
+      else pxRect(rx + r.dx + 6, ry + r.dy + 7, 3, 2, "#fca5a5");
+    }
+  }
 }
 const TINY_DIGITS = { "0":["111","101","101","101","111"],"1":["010","110","010","010","111"],"2":["111","001","111","100","111"],"3":["111","001","111","001","111"],"4":["101","101","111","001","001"],"5":["111","100","111","001","111"],"6":["111","100","111","101","111"],"7":["111","001","001","001","001"],"8":["111","101","111","101","111"],"9":["111","101","111","001","111"] };
 function drawTinyNum(num, x, y, col = "#fde047") {
@@ -2368,19 +2452,25 @@ function drawPixelBrickWall(x, y, w, h) {
   pxRect(x, y + h - 2, w, 2, "#3f2a1d");
 }
 function drawPixelWindow(x, y) {
-  const night = isSundayDarkClean();
+  const night = isSundayDarkClean(), hol = getActiveHoliday();
   pxBox(x, y, 22, 16, night ? "#0f172a" : "#7dd3fc", "#3e2719"); pxRect(x + 1, y + 1, 20, 2, night ? "#1e293b" : "#bae6fd");
   if (night) {
-    pxRect(x + 5, y + 3, 2, 1, "#fef08a"); pxRect(x + 4, y + 4, 1, 2, "#fef08a"); pxRect(x + 5, y + 6, 2, 1, "#fef08a");
-    pxRect(x + 14, y + 4, 1, 1, "#ffffff"); pxRect(x + 17, y + 5, 1, 1, "#fef9c3"); pxRect(x + 15, y + 10, 1, 1, "#e2e8f0"); pxRect(x + 5, y + 11, 1, 1, "#cbd5e1");
+    if (hol && hol.key === "chuseok") {
+      pxRect(x + 7, y + 3, 7, 7, "#fef08a"); pxRect(x + 8, y + 2, 5, 9, "#fef08a"); pxRect(x + 6, y + 4, 9, 5, "#facc15");
+      pxRect(x + 9, y + 5, 2, 2, "#f59e0b");
+    } else if (hol && hol.key === "newyear") {
+      pxRect(x + 2, y + 10, 18, 5, "#ea580c"); pxRect(x + 6, y + 7, 10, 6, "#facc15"); pxRect(x + 8, y + 5, 6, 4, "#fef9c3");
+    } else {
+      pxRect(x + 5, y + 3, 2, 1, "#fef08a"); pxRect(x + 4, y + 4, 1, 2, "#fef08a"); pxRect(x + 5, y + 6, 2, 1, "#fef08a");
+      pxRect(x + 14, y + 4, 1, 1, "#ffffff"); pxRect(x + 17, y + 5, 1, 1, "#fef9c3"); pxRect(x + 15, y + 10, 1, 1, "#e2e8f0"); pxRect(x + 5, y + 11, 1, 1, "#cbd5e1");
+    }
   } else {
     pxRect(x + 4, y + 3, 3, 2, "#f0f9ff"); pxRect(x + 14, y + 4, 3, 2, "#f0f9ff"); pxRect(x + 2, y + 12, 18, 3, "#15803d");
     pxRect(x + 3, y + 10, 6, 3, "#22c55e"); pxRect(x + 12, y + 11, 7, 3, "#22c55e"); pxRect(x + 5, y + 10, 2, 1, "#4ade80"); pxRect(x + 14, y + 11, 2, 1, "#4ade80");
   }
   pxRect(x + 10, y + 2, 2, 12, "#6f4a32"); pxRect(x + 2, y + 7, 18, 2, "#6f4a32");
   if (!night) { pctx.fillStyle = "rgba(255, 247, 205, 0.14)"; pctx.beginPath(); pctx.moveTo(x + 2, y + 18); pctx.lineTo(x + 20, y + 18); pctx.lineTo(x + 28, y + 62); pctx.lineTo(x - 6, y + 62); pctx.closePath(); pctx.fill(); }
-  pxRect(x - 1, y + 16, 24, 2, "#5a3c28");
-  pxRect(x - 1, y - 2, 24, 1, "#4a3222");
+  pxRect(x - 1, y + 16, 24, 2, "#5a3c28"); pxRect(x - 1, y - 2, 24, 1, "#4a3222");
   pxRect(x + 1, y + 1, 3, 13, "#f1e8d6"); pxRect(x + 2, y + 1, 1, 13, "#d6cbb5");
   pxRect(x + 18, y + 1, 3, 13, "#f1e8d6"); pxRect(x + 19, y + 1, 1, 13, "#d6cbb5");
 }
@@ -2414,9 +2504,12 @@ function drawStaticDesk(d, rKey) {
   pxBox(x - 12, y - 7, 5, 3, pc, "#1e293b"); pxRect(x - 11, y - 6, 2, 1, "#f8fafc");
   pxRect(x + 8, y - 7, 3, 2, "#ffffff"); pxRect(x + 10, y - 7, 1, 2, "#2563eb"); pxRect(x - 5, y + 9, 10, 2, "rgba(0,0,0,0.22)");
 }
-function drawDynamicDeskExtras(d, student, nowTick) {
-  if (!student || d.enabled === false) return;
-  const { x, y, num } = d, idStr = student.id || "stu";
+function drawDynamicDeskExtras(d, student, ownerGift, nowTick) {
+  if (d.enabled === false) return;
+  const { x, y, num } = d;
+  if (ownerGift) drawDeskGiftPixel(ownerGift, x - 3, y - 14, num);
+  if (!student) return;
+  const idStr = student.id || "stu";
   let idHash = 0; for (let i = 0; i < idStr.length; i++) idHash = (idHash + idStr.charCodeAt(i) * (i + 1)) % 97;
   if (academyPhase !== "test") { const bookColors = ["#dc2626", "#f59e0b", "#16a34a", "#2563eb", "#7c3aed"], bCol = bookColors[idHash % bookColors.length]; pxRect(x - 6, y - 6, 5, 1, bCol); pxRect(x + 1, y - 6, 5, 1, bCol); }
   const tumblerColors = ["#2dd4bf", "#f472b6", "#38bdf8", "#fbbf24", "#94a3b8"], tCol = tumblerColors[(idHash + 2) % tumblerColors.length];
@@ -2536,15 +2629,13 @@ function bakeStaticWorld() {
     pxRect(pf.x + 6, pf.y + 5, 14, 2, "#5c4033"); pxRect(pf.x + 2, pf.y - 7, 5, 6, "#15803d"); pxRect(pf.x + 18, pf.y - 8, 6, 7, "#15803d");
     pxRect(pf.x + 8, pf.y - 16, 8, 5, "#22c55e"); pxRect(pf.x + 10, pf.y - 13, 5, 4, "#86efac");
   }
-
   drawPixelFloor(6, 206, 430, 36, false); drawPixelFloor(6, 242, 430, 172, false); drawPixelFloor(442, 246, 212, 168, false);
   const wallC = "#d1c7b6";
   pxRect(0, 0, 6, WORLD_H, wallC); pxRect(654, 0, 6, WORLD_H, wallC); pxRect(0, 0, WORLD_W, 6, wallC);
   pxRect(218, 6, 6, 200, wallC); pxRect(436, 6, 6, 234, wallC);
   pxRect(6, 203, 64, 6, wallC); pxRect(104, 203, 120, 6, wallC); drawDoorH(70, 202, 34);
   pxRect(224, 203, 89, 6, wallC); pxRect(347, 203, 95, 6, wallC); drawDoorH(313, 202, 34);
-  drawDoorV(435, 210, 28); pxRect(442, 238, 212, 6, wallC);
-  pxRect(196, 240, 246, 6, wallC);
+  drawDoorV(435, 210, 28); pxRect(442, 238, 212, 6, wallC); pxRect(196, 240, 246, 6, wallC);
   pxBox(216, 233, 18, 12, "#fef9c3", "#78350f"); pxRect(220, 236, 10, 2, "#b45309"); pxRect(220, 240, 8, 2, "#94a3b8");
   pxBox(326, 233, 20, 12, "#e0f2fe", "#1e3a8a"); pxRect(329, 236, 14, 2, "#0284c7"); pxRect(329, 240, 10, 2, "#64748b");
   pxRect(436, 240, 6, 10, wallC); drawDoorV(435, 250, 28); pxRect(436, 278, 6, 136, wallC);
@@ -2669,13 +2760,51 @@ function bakeStaticWorld() {
     pxBox(bsh.x + 33, bsh.y - 9, 7, 7, "#38bdf8", "#1e3a8a"); pxRect(bsh.x + 35, bsh.y - 7, 3, 2, "#22c55e"); pxRect(bsh.x + 37, bsh.y - 5, 2, 2, "#22c55e"); pxRect(bsh.x + 35, bsh.y - 2, 3, 2, "#92400e");
     pxBox(bsh.x + 50, bsh.y - 3, 12, 3, "#dc2626", "#450a0a"); pxBox(bsh.x + 51, bsh.y - 6, 10, 3, "#2563eb", "#172554"); pxBox(bsh.x + 52, bsh.y - 9, 9, 3, "#facc15", "#713f12");
   }
-
   for (const t of getTreasures()) {
     const col = t.hintColor || "#fef08a";
     pxRect(t.x, t.y, 2, 1, col); pxRect(t.x - 1, t.y + 1, 2, 1, "rgba(24, 18, 14, 0.72)");
   }
   bgCtx.drawImage(pixCanvas, 0, 0); bgDirty = false;
 }
+
+function drawHolidayPropsOnBuffer(nowTick) {
+  const hol = getActiveHoliday();
+  if (!hol) return;
+  if (hol.key === "christmas") {
+    const pf = getFurn("plant_r3");
+    if (pf && pf.enabled !== false) {
+      pxRect(pf.x + 11, pf.y - 19, 3, 3, "#fde047");
+      const lc = ["#ef4444", "#38bdf8", "#fde047", "#f472b6"];
+      pxRect(pf.x + 7, pf.y - 10, 2, 2, lc[nowTick % 4]);
+      pxRect(pf.x + 15, pf.y - 7, 2, 2, lc[(nowTick + 2) % 4]);
+      pxRect(pf.x + 10, pf.y - 3, 2, 2, lc[(nowTick + 1) % 4]);
+    }
+    pxBox(72, 270, 8, 5, "#78350f", "#271410");
+    pxRect(68, 260, 16, 10, "#15803d"); pxRect(70, 253, 12, 8, "#16a34a"); pxRect(73, 248, 6, 6, "#22c55e");
+    pxRect(75, 244, 2, 3, "#fde047");
+    pxRect(71, 263, 2, 2, nowTick % 2 === 0 ? "#ef4444" : "#fde047");
+    pxRect(78, 257, 2, 2, nowTick % 2 === 0 ? "#38bdf8" : "#f472b6");
+  } else if (hol.key === "vacation") {
+    pxRect(198, 306, 2, 16, "#f8fafc");
+    pxRect(190, 300, 18, 5, "#ef4444"); pxRect(193, 298, 12, 3, "#38bdf8"); pxRect(196, 300, 6, 5, "#fde047");
+    pxBox(212, 316, 6, 6, "#38bdf8", "#1e293b"); pxRect(214, 317, 2, 4, "#facc15"); pxRect(213, 319, 4, 2, "#ef4444");
+  } else if (hol.key === "samil" || hol.key === "constitution" || hol.key === "liberation" || hol.key === "foundation" || hol.key === "memorial") {
+    const half = hol.key === "memorial";
+    drawPixelTaegeuk(204, 224, half); drawPixelTaegeuk(358, 224, half);
+    if (half) { [[168, 64], [386, 64], [604, 64], [280, 276]].forEach(([cx, cy], idx) => { pxRect(cx, cy, 3, 5, "#f8fafc"); pxRect(cx + 1, cy - 2 - ((nowTick + idx) % 2), 1, 2, "#facc15"); }); }
+  } else if (hol.key === "buddha") {
+    const lCols = ["#f472b6", "#facc15", "#4ade80", "#38bdf8", "#c084fc"];
+    [[86, 214], [156, 214], [246, 214], [316, 214], [396, 214], [520, 214]].forEach(([lx, ly], idx) => {
+      pxRect(lx, ly - 3, 1, 3, "#78350f"); pxBox(lx - 3, ly, 7, 7, lCols[(idx + Math.floor(nowTick / 8)) % lCols.length], "#4c0519"); pxRect(lx - 1, ly + 7, 3, 2, "#fde047");
+    });
+  } else if (hol.key === "children") {
+    const bCols = ["#f43f5e", "#facc15", "#38bdf8", "#4ade80", "#c084fc"];
+    [[96, 108], [318, 112], [536, 116], [190, 286], [516, 266]].forEach(([bx, by], idx) => {
+      const yy = by + ((nowTick + idx) % 3); pxBox(bx, yy, 6, 7, bCols[idx % bCols.length], "#1e293b"); pxRect(bx + 2, yy + 7, 1, 5, "#e2e8f0");
+    });
+  }
+}
+
 function drawWorldPixelArt() {
   if (bgDirty) bakeStaticWorld();
   pctx.drawImage(bgCanvas, 0, 0);
@@ -2699,8 +2828,7 @@ function drawWorldPixelArt() {
 
   const nowDate = new Date(), secAng = (nowDate.getSeconds() / 60) * Math.PI * 2 - Math.PI / 2, minAng = (nowDate.getMinutes() / 60) * Math.PI * 2 - Math.PI / 2;
   for (const cId of ["clock_r1", "clock_r2", "clock_r3"]) {
-    const cf = getFurn(cId);
-    if (!cf || cf.enabled === false) continue;
+    const cf = getFurn(cId); if (!cf || cf.enabled === false) continue;
     pxRect(cf.x - 2, cf.y - 2, 5, 5, "#f8fafc");
     pxRect(cf.x + Math.round(Math.cos(minAng) * 2), cf.y + Math.round(Math.sin(minAng) * 2), 1, 1, "#1e293b");
     pxRect(cf.x + Math.round(Math.cos(secAng) * 2), cf.y + Math.round(Math.sin(secAng) * 2), 1, 1, "#dc2626");
@@ -2709,20 +2837,11 @@ function drawWorldPixelArt() {
 
   const idesk = getFurn("info_desk");
   if (idesk && idesk.enabled !== false) {
-    if (isNewsletterDay() && !sundayMode) {
-      pxBox(idesk.x + 42, idesk.y + 5, 9, 6, "#fffdf7", "#475569");
-      pxBox(idesk.x + 44, idesk.y + 3, 9, 6, "#ffffff", "#334155");
-      pxRect(idesk.x + 47, idesk.y + 5, 2, 2, "#dc2626");
-    }
+    if (isNewsletterDay() && !sundayMode) { pxBox(idesk.x + 42, idesk.y + 5, 9, 6, "#fffdf7", "#475569"); pxBox(idesk.x + 44, idesk.y + 3, 9, 6, "#ffffff", "#334155"); pxRect(idesk.x + 47, idesk.y + 5, 2, 2, "#dc2626"); }
     if (!sundayMode) pxRect(idesk.x + 25 + (nowTick % 4) * 2, idesk.y + 7, 2, 1, "#e0f2fe");
   }
-
   const wc = getFurn("water_cooler");
-  if (!sundayMode && wc && wc.enabled !== false) {
-    pxRect(wc.x + 6, wc.y - 2 - (nowTick % 6), 1, 1, "#ffffff");
-    pxRect(wc.x + 11, wc.y - 2 - ((nowTick + 3) % 6), 1, 1, "#e0f2fe");
-  }
-
+  if (!sundayMode && wc && wc.enabled !== false) { pxRect(wc.x + 6, wc.y - 2 - (nowTick % 6), 1, 1, "#ffffff"); pxRect(wc.x + 11, wc.y - 2 - ((nowTick + 3) % 6), 1, 1, "#e0f2fe"); }
   const pr = getFurn("printer_station");
   if (pr && pr.enabled !== false) {
     const robotAgent = agents.find(a => a.role === "robot");
@@ -2731,20 +2850,16 @@ function drawWorldPixelArt() {
     const workingClinicCnt = agents.filter(a => isAgentVisible(a) && a.role === "student" && a.clinicPaper).length;
     if (!sundayMode && (isPrinting || workingClinicCnt > 0)) {
       const stackH = Math.min(4, 1 + Math.ceil(workingClinicCnt / 2));
-      pxBox(pr.x + 60, pr.y + 16 - stackH, 12, stackH + 1, "#ffffff", "#64748b");
-      pxRect(pr.x + 62, pr.y + 16 - stackH + 1, 6, 1, "#ea580c");
+      pxBox(pr.x + 60, pr.y + 16 - stackH, 12, stackH + 1, "#ffffff", "#64748b"); pxRect(pr.x + 62, pr.y + 16 - stackH + 1, 6, 1, "#ea580c");
     }
     if (isPrinting && !sundayMode) pxBox(pr.x + 17, pr.y + 19, 10, 2 + (nowTick % 4), "#ffffff", "#64748b");
   }
-
   const dd = getFurn("director_desk"), rt = getFurn("round_table");
-  if (sundayMode) {
-    if (dd && dd.enabled !== false) pxRect(dd.x + 49, dd.y + 7, 1, 2, "#dc2626");
-  } else {
+  if (sundayMode) { if (dd && dd.enabled !== false) pxRect(dd.x + 49, dd.y + 7, 1, 2, "#dc2626"); }
+  else {
     if (dd && dd.enabled !== false) {
       const rgbPalette = ["#22d3ee", "#a855f7", "#f43f5e", "#4ade80", "#facc15"], rgbIdx = Math.floor(nowMs / 420) % rgbPalette.length;
-      pxRect(dd.x + 49, dd.y + 7, 2, 7, rgbPalette[rgbIdx]);
-      pxRect(dd.x + 53, dd.y + 8, 4, 4, rgbPalette[(rgbIdx + 2) % rgbPalette.length]);
+      pxRect(dd.x + 49, dd.y + 7, 2, 7, rgbPalette[rgbIdx]); pxRect(dd.x + 53, dd.y + 8, 4, 4, rgbPalette[(rgbIdx + 2) % rgbPalette.length]);
       pxRect(dd.x + 21 + (nowTick % 8) * 2, dd.y + 8, 3, 1, "#bae6fd");
     }
     if (rt && rt.enabled !== false) {
@@ -2757,17 +2872,25 @@ function drawWorldPixelArt() {
   }
 
   for (const rKey of ["room1", "room2", "room3"]) {
-    const occByDesk = new Map();
-    for (const a of agents) if (isAgentVisible(a) && (a.activeRoom || a.room) === rKey && a.role === "student") occByDesk.set(a.deskIndex, a);
-    DESKS[rKey].forEach((d, idx) => drawDynamicDeskExtras(d, occByDesk.get(idx) || null, nowTick));
+    const occByDesk = new Map(), giftByDesk = new Map();
+    for (const a of agents) {
+      if (a.role === "student" && a.deskGift && a.room === rKey) giftByDesk.set(a.baseDeskIndex, a.deskGift);
+      if (isAgentVisible(a) && (a.activeRoom || a.room) === rKey && a.role === "student") {
+        occByDesk.set(a.deskIndex, a);
+        if (a.deskGift) giftByDesk.set(a.deskIndex, a.deskGift);
+      }
+    }
+    DESKS[rKey].forEach((d, idx) => drawDynamicDeskExtras(d, occByDesk.get(idx) || null, giftByDesk.get(idx) || null, nowTick));
   }
+  drawHolidayPropsOnBuffer(nowTick);
 }
 
 function drawPixelCharactersOnBuffer() {
   const visible = agents.filter(isAgentVisible).sort((a, b) => ((a.role === "owl" && a.owlState !== "perched") ? 9999 : a.y) - ((b.role === "owl" && b.owlState !== "perched") ? 9999 : b.y));
   const nowMs = performance.now(), sirenTick = Math.floor(nowMs / 160);
   for (const a of visible) {
-    const isGhost = a.role === "ghost", isRobot = a.role === "robot", isCleaner = a.role === "cleaner", isOwl = a.role === "owl";
+    if (a.role === "santa" && a.state === "santa_riding") continue;
+    const isGhost = a.role === "ghost", isRobot = a.role === "robot", isCleaner = a.role === "cleaner", isOwl = a.role === "owl", isSanta = a.role === "santa";
     const isOwlFlying = isOwl && a.owlState !== "perched", isWalking = a.path && a.path.length > 0;
     const walkToggle = Math.floor(a.animFrame) % 2 === 0, writeToggle = Math.floor((nowMs + a.x * 13) / 480) % 2 === 0;
     const isEveHover = isRobot && a.robotMode === "eve";
@@ -2776,7 +2899,8 @@ function drawPixelCharactersOnBuffer() {
     const px = Math.round(a.x), py = Math.round(a.y + bob - (a.ascendOffset || 0));
 
     let poseKey = "front";
-    if (isOwl) { if (a.owlState === "perched") poseKey = "owl_perch"; else { const flap = Math.floor(nowMs / 170) % 2 === 0 ? "owl_fly1" : "owl_fly2"; poseKey = a.carryingLetter ? flap : `${flap}_empty`; } }
+    if (isSanta) poseKey = isWalking ? `${a.dir === "up" ? "santa_back" : "santa"}_${walkToggle ? "w1" : "w2"}` : (a.dir === "up" ? "santa_back" : "santa");
+    else if (isOwl) { if (a.owlState === "perched") poseKey = "owl_perch"; else { const flap = Math.floor(nowMs / 170) % 2 === 0 ? "owl_fly1" : "owl_fly2"; poseKey = a.carryingLetter ? flap : `${flap}_empty`; } }
     else if (isGhost) poseKey = Math.floor(nowMs / 280) % 2 === 0 ? "ghost" : "ghost_w2";
     else if (isRobot) { const baseR = a.robotMode === "eve" ? "robot_eve" : a.robotMode === "mo" ? "robot_mo" : "robot_walle"; poseKey = (isWalking && baseR !== "robot_eve") ? `${baseR}_${walkToggle ? "w1" : "w2"}` : baseR; }
     else if (isCleaner) { const baseC = a.cleanerType === "mop" ? "cleaner_mop" : a.cleanerType === "grab" ? "cleaner_grab" : "cleaner_scan"; poseKey = isWalking ? `${baseC}_${walkToggle ? "w1" : "w2"}` : baseC; }
@@ -2796,45 +2920,76 @@ function drawPixelCharactersOnBuffer() {
     if (poseKey === "sit_up" || poseKey === "sit_write") pctx.drawImage(sprite, 0, 0, 16, 17, px - 8, py - 12, 16, 17);
     else pctx.drawImage(sprite, px - 8, py - 18);
 
+    if (isSanta && a.targetStudentId) { pxBox(px + 6, py - 9, 5, 5, "#facc15", "#713f12"); pxRect(px + 8, py - 9, 1, 5, "#dc2626"); }
     if (isEveHover) { const fLen = 1 + (sirenTick % 3); pxRect(px - 1, py + 1, 2, fLen, "#38bdf8"); pxRect(px, py + 1, 1, Math.max(1, fLen - 1), sirenTick % 2 === 0 ? "#ffffff" : "#bae6fd"); }
     if (isRobot) {
       if (a.robotMode === "mo") { const sCol = sirenTick % 2 === 0 ? "#ef4444" : "#3b82f6", sGlow = sirenTick % 2 === 0 ? "#fca5a5" : "#93c5fd"; pxRect(px - 3, py - 18, 6, 2, sCol); pxRect(px - 2, py - 19, 4, 1, sGlow); pxRect(px - 6 + (sirenTick % 2) * 11, py - 19, 1, 1, sGlow); }
       else if (a.robotMode === "report") { pxBox(px + 6, py - 9, 5, 6, "#fef3c7", "#78350f"); pxRect(px + 7, py - 8, 3, 1, "#dc2626"); }
     } else if (isCleaner && a.cleanerType === "scan") pxRect(px - 6, py - 4 + ((sirenTick % 3) - 1), 12, 1, "#4ade80");
-
     if (a.hidesNote && a.state === "studying") pxRect(px - 5, py - 6, 3, 2, a.colors.skin);
     if ((academyPhase === "break" || a.snack === "conv_kimbap") && a.snack) drawSnackPixel(a.snack, px + 7, py - 10);
     else if (academyPhase === "test" && a.role === "director") { pxBox(px + 6, py - 10, 6, 7, "#ffffff", "#1e293b"); pxRect(px + 7, py - 9, 4, 2, "#ef4444"); }
     else if (a.phoneRingTimer > 0 && a.role === "director") pxBox(px - 10, py - 12, 4, 6, "#0f172a", "#38bdf8");
     pctx.restore();
   }
+  if (santaSleigh.active) {
+    drawRudolphSleigh(santaSleigh.x, santaSleigh.y, santaSleigh.bobPhase);
+    const santa = agents.find(a => a.role === "santa");
+    if (santa && santa.state === "santa_riding") {
+      const sp = getCharacterSprite(santa, "santa");
+      pctx.drawImage(sp, 0, 0, 16, 13, Math.round(santaSleigh.x - 10), Math.round(santaSleigh.y - 16 + Math.sin(santaSleigh.bobPhase) * 1.5), 16, 13);
+    }
+  }
   for (const p of particles) pxRect(p.x, p.y, 1, 1, p.color);
 }
 
 function drawSundayDarknessAndLights() {
+  const hol = getActiveHoliday();
   lctx.globalCompositeOperation = "source-over"; lctx.clearRect(0, 0, WORLD_W, WORLD_H);
-  lctx.fillStyle = "rgba(8, 12, 26, 0.72)"; lctx.fillRect(0, 0, WORLD_W, WORLD_H);
+  lctx.fillStyle = (hol && hol.key !== "clean") ? (hol.key === "memorial" ? "rgba(10, 14, 28, 0.66)" : "rgba(12, 16, 34, 0.56)") : "rgba(8, 12, 26, 0.72)";
+  lctx.fillRect(0, 0, WORLD_W, WORLD_H);
   lctx.globalCompositeOperation = "destination-out";
   function punchCircle(cx, cy, r, alpha = 1) { lctx.fillStyle = `rgba(0,0,0,${alpha})`; lctx.beginPath(); lctx.arc(Math.round(cx), Math.round(cy), r, 0, Math.PI * 2); lctx.fill(); }
-  const idesk = getFurn("info_desk"); if (idesk && idesk.enabled !== false) punchCircle(idesk.x + 29, idesk.y + 9, 16, 0.55);
+  const idesk = getFurn("info_desk"); if (idesk && idesk.enabled !== false) punchCircle(idesk.x + 29, idesk.y + 9, 18, 0.55);
   const sk = getFurn("stamp_kiosk"); if (sk && sk.enabled !== false) punchCircle(sk.x + 13, sk.y + 8, 14, 0.5);
   const dd = getFurn("director_desk"); if (dd && dd.enabled !== false) punchCircle(dd.x + 53, dd.y + 10, 15, 0.5);
 
+  if (hol) {
+    if (hol.key === "christmas") {
+      punchCircle(76, 258, 28, 0.75);
+      const pf = getFurn("plant_r3"); if (pf && pf.enabled !== false) punchCircle(pf.x + 13, pf.y - 6, 24, 0.75);
+      if (santaSleigh.active) {
+        punchCircle(santaSleigh.x - 2, santaSleigh.y, 40, 0.55);
+        punchCircle(santaSleigh.x + 28, santaSleigh.y - 2, 38, 0.78);
+        punchCircle(santaSleigh.x + 48, santaSleigh.y - 2, 22, 0.65);
+      }
+      for (const s of agents) if (s.role === "student" && s.deskGift === "christmas") { const dp = getStudentHomeDesk(s); punchCircle(dp.x, dp.y - 10, 16, 0.55); }
+    } else if (hol.key === "vacation") punchCircle(200, 308, 36, 0.78);
+    else if (hol.key === "buddha") [[86,216],[156,216],[246,216],[316,216],[396,216],[520,216]].forEach(([lx,ly]) => punchCircle(lx, ly, 36, 0.78));
+    else if (hol.key === "memorial") [[168,64],[386,64],[604,64],[280,276]].forEach(([cx,cy]) => punchCircle(cx + 1, cy - 1, 24, 0.8));
+    else if (hol.key === "chuseok") ["win_r1","win_r2","win_r3_l","win_r3_r"].forEach(wId => { const wf = getFurn(wId); if (wf && wf.enabled !== false) punchCircle(wf.x + 11, wf.y + 8, 38, 0.75); });
+  }
+
   const sirenTick = Math.floor(performance.now() / 160), visible = agents.filter(isAgentVisible);
   for (const a of visible) {
-    if (a.role === "robot") { punchCircle(a.x, a.y - 6, 32, 0.85); punchCircle(a.x, a.y - 6, 46, 0.35); }
+    if (a.role === "santa") punchCircle(a.x, a.y - 6, 36, 0.9);
+    else if (a.role === "robot") { punchCircle(a.x, a.y - 6, 32, 0.85); punchCircle(a.x, a.y - 6, 46, 0.35); }
     else if (a.role === "cleaner") { const dx = a.dir === "left" ? -10 : a.dir === "right" ? 10 : 0, dy = a.dir === "up" ? -8 : a.dir === "down" ? 8 : 0; punchCircle(a.x, a.y - 4, 24, 0.8); punchCircle(a.x + dx, a.y + dy, 18, 0.65); }
     else if (a.role === "ghost") punchCircle(a.x, a.y - 6 - (a.ascendOffset || 0), 18, 0.55);
   }
   pctx.drawImage(lightCanvas, 0, 0);
-  for (const a of visible) {
-    if (a.role === "robot") { pctx.fillStyle = sirenTick % 2 === 0 ? "rgba(239, 68, 68, 0.24)" : "rgba(59, 130, 246, 0.24)"; pctx.fillRect(Math.round(a.x - 16), Math.round(a.y - 24), 32, 22); }
-    else if (a.role === "cleaner" && a.cleanerType === "scan") { const dx = a.dir === "left" ? -14 : a.dir === "right" ? 14 : 0, dy = a.dir === "up" ? -10 : 8; pctx.fillStyle = "rgba(34, 197, 94, 0.28)"; pctx.fillRect(Math.round(a.x + dx - 8), Math.round(a.y + dy - 4), 16, 8); }
+  if (isRegularSundayClean()) {
+    for (const a of visible) {
+      if (a.role === "robot") { pctx.fillStyle = sirenTick % 2 === 0 ? "rgba(239, 68, 68, 0.24)" : "rgba(59, 130, 246, 0.24)"; pctx.fillRect(Math.round(a.x - 16), Math.round(a.y - 24), 32, 22); }
+      else if (a.role === "cleaner" && a.cleanerType === "scan") { const dx = a.dir === "left" ? -14 : a.dir === "right" ? 14 : 0, dy = a.dir === "up" ? -10 : 8; pctx.fillStyle = "rgba(34, 197, 94, 0.28)"; pctx.fillRect(Math.round(a.x + dx - 8), Math.round(a.y + dy - 4), 16, 8); }
+    }
   }
 }
 
 function worldToScreen(wx, wy, cw, ch, scale) { return { x: Math.round((wx - camera.x) * scale + cw / 2), y: Math.round((wy - camera.y) * scale + ch / 2) }; }
 function getRoomTag(roomKey) {
+  const hol = getActiveHoliday();
+  if (hol) return `(${hol.short})`;
   if (isSundayDarkClean()) return "(휴원)";
   if (academyPhase === "lecture" && roomKey === getCurrentLectureRoom()) return "(수업)";
   if (currentStudyRooms.includes(roomKey)) return "(자습실)";
@@ -2842,13 +2997,17 @@ function getRoomTag(roomKey) {
 }
 
 function drawCrispScreenOverlays(cw, ch, scale) {
-  const mob = scale <= 2.2, sirenFlash = Math.floor(performance.now() / 220) % 2 === 0, sundayMode = isSundayDarkClean();
+  const mob = scale <= 2.2, sirenFlash = Math.floor(performance.now() / 220) % 2 === 0, sundayMode = isSundayDarkClean(), hol = getActiveHoliday();
   ctx.textAlign = "center";
   for (const [rKey, cb] of Object.entries(CHALKBOARDS)) {
     if (cb.enabled === false) continue;
     const sp = worldToScreen(cb.x + cb.w / 2, cb.y + cb.h / 2, cw, ch, scale);
     if (sp.x < -120 || sp.x > cw + 120 || sp.y < -50 || sp.y > ch + 50) continue;
-    if (sundayMode) {
+    if (hol) {
+      ctx.font = mob ? "bold 9px Galmuri11, sans-serif" : "bold 11px Galmuri11, sans-serif";
+      ctx.fillStyle = "#fef08a"; ctx.fillText(`${hol.boardTop}${hol.isSubstitute ? " (대체)" : ""}`, sp.x, sp.y - (mob ? 3 : 4));
+      ctx.fillStyle = "#a5f3fc"; ctx.fillText(hol.boardSub, sp.x, sp.y + (mob ? 9 : 11));
+    } else if (sundayMode) {
       const cfg = getSessionsConfig()[selectedSession];
       ctx.font = mob ? "bold 9px Galmuri11, sans-serif" : "bold 11px Galmuri11, sans-serif";
       ctx.fillStyle = "#7dd3fc"; ctx.fillText(`🌙 ${(cfg && cfg.name) || "일요일"} 소등`, sp.x, sp.y - (mob ? 3 : 4));
@@ -2886,10 +3045,7 @@ function drawCrispScreenOverlays(cw, ch, scale) {
     ["fridge", 16, 16, "냉장고"], ["snack_table", 16, 26, isBaskinRobbinsDay() ? "베라31·간식" : "하리보·간식"],
     ["director_desk", 40, 12, "원장책상"], ["bookshelf_h", 88, 8, "책장"]
   ];
-  for (const [fId, ox, oy, txt] of furnLabelSpecs) {
-    const f = getFurn(fId); if (f && f.enabled !== false) labels.push({ x: f.x + ox, y: f.y + oy, text: txt, sub: true });
-  }
-
+  for (const [fId, ox, oy, txt] of furnLabelSpecs) { const f = getFurn(fId); if (f && f.enabled !== false) labels.push({ x: f.x + ox, y: f.y + oy, text: txt, sub: true }); }
   for (const lb of labels) {
     if (lb.sub && !showLabels) continue;
     const sp = worldToScreen(lb.x, lb.y, cw, ch, scale);
@@ -2903,18 +3059,25 @@ function drawCrispScreenOverlays(cw, ch, scale) {
 
   const visible = agents.filter(isAgentVisible).sort((a, b) => ((a.role === "owl" && a.owlState !== "perched") ? 9999 : a.y) - ((b.role === "owl" && b.owlState !== "perched") ? 9999 : b.y));
   for (const a of visible) {
+    const isSantaRide = a.role === "santa" && a.state === "santa_riding";
     const yBob = a.role === "owl" ? (a._renderBob || 0) : 0, sp = worldToScreen(a.x, a.y + yBob - (a.ascendOffset || 0), cw, ch, scale);
     if (sp.x < -100 || sp.x > cw + 100 || sp.y < -100 || sp.y > ch + 100) continue;
-    if (selectedAgentId === a.id) { ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 3 * scale, 9 * scale, 4 * scale, 0, 0, Math.PI*2); ctx.stroke(); }
+    if (selectedAgentId === a.id) { ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(sp.x, sp.y + (isSantaRide ? 9 : 3) * scale, 10 * scale, 4 * scale, 0, 0, Math.PI*2); ctx.stroke(); }
     const tagText = `${a.badge.icon} ${a.name}${a.isSelfStudy ? "(자습)" : ""}`;
     ctx.font = mob ? "bold 10px Galmuri11, sans-serif" : "bold 11px Galmuri11, sans-serif";
-    const tw = ctx.measureText(tagText).width + (mob ? 8 : 12), ny = a.role === "owl" ? (sp.y - Math.round((a.carryingLetter ? 2 : 5) * scale) + 3) : (sp.y + Math.round(5 * scale) + 1), nh = mob ? 15 : 18;
+    const tw = ctx.measureText(tagText).width + (mob ? 8 : 12);
+    const ny = isSantaRide ? (sp.y + Math.round(10 * scale) + 3) : a.role === "owl" ? (sp.y - Math.round((a.carryingLetter ? 2 : 5) * scale) + 3) : (sp.y + Math.round(5 * scale) + 1), nh = mob ? 15 : 18;
     ctx.fillStyle = "rgba(22, 19, 16, 0.92)"; ctx.fillRect(sp.x - tw/2, ny, tw, nh);
     ctx.strokeStyle = a.badge.color; ctx.lineWidth = 1; ctx.strokeRect(sp.x - tw/2, ny, tw, nh);
     ctx.fillStyle = a.badge.color; ctx.fillText(tagText, sp.x, ny + (mob ? 11 : 13));
 
-    const ty = a.role === "owl" ? (sp.y - Math.round(18 * scale) - (mob ? 18 : 21)) : (sp.y - Math.round(18 * scale) - (mob ? 16 : 18));
-    if (a.role === "student" && (a.state === "studying" || a.state === "board_work" || a.state === "break_phone" || academyPhase === "break")) {
+    const ty = isSantaRide ? (sp.y - Math.round(28 * scale) - (mob ? 18 : 22)) : a.role === "owl" ? (sp.y - Math.round(18 * scale) - (mob ? 18 : 21)) : (sp.y - Math.round(18 * scale) - (mob ? 16 : 18));
+    if (a.role === "santa") {
+      const txt = isSantaRide ? "🦌 루돌프 썰매!" : "🎁 몰래 선물중";
+      ctx.font = mob ? "bold 9px Galmuri11, sans-serif" : "bold 11px Galmuri11, sans-serif";
+      const lw = mob ? 72 : 86, th = mob ? 14 : 17;
+      ctx.fillStyle = "#7f1d1d"; ctx.fillRect(sp.x - lw/2, ty, lw, th); ctx.strokeStyle = "#fde047"; ctx.strokeRect(sp.x - lw/2, ty, lw, th); ctx.fillStyle = "#fef9c3"; ctx.fillText(txt, sp.x, ty + (mob ? 10 : 12));
+    } else if (a.role === "student" && (a.state === "studying" || a.state === "board_work" || a.state === "break_phone" || academyPhase === "break")) {
       let txt = formatSec(a.studySeconds), bg = "rgba(28, 24, 20, 0.92)", bd = a.focusAura ? "#f59e0b" : "#78695a", tc = "#ffcf6e", isTimer = true;
       if (a.raisingHand) { txt = "🙋 질문!"; bg = "#9a3412"; bd = "#fdba74"; tc = "#fff7ed"; isTimer = false; }
       else if (a.state === "break_phone") { txt = "📱 폰삼매경"; bg = "#1e3a8a"; bd = "#93c5fd"; tc = "#e0f2fe"; isTimer = false; }
@@ -2938,7 +3101,8 @@ function drawCrispScreenOverlays(cw, ch, scale) {
       const lw = mob ? 68 : 80, th = mob ? 14 : 17; ctx.fillStyle = "#422006"; ctx.fillRect(sp.x - lw/2, ty, lw, th); ctx.strokeStyle = "#fde047"; ctx.strokeRect(sp.x - lw/2, ty, lw, th); ctx.fillStyle = "#fef9c3"; ctx.fillText(txt, sp.x, ty + (mob ? 10 : 12));
     } else if (a.role === "robot") {
       let txt = "🤖 월E배부", bg = "#422006", bd = "#facc15", tc = "#fef08a";
-      if (sundayMode) { txt = sirenFlash ? "🚨 모대장출동" : "🧹 청소지휘!"; bg = sirenFlash ? "#991b1b" : "#1e3a8a"; bd = sirenFlash ? "#fca5a5" : "#93c5fd"; tc = "#ffffff"; }
+      if (hol && hol.key !== "clean") { txt = (hol.key === "labor" || hol.key === "vacation" || hol.key === "special_off") ? "☕ 꿀휴식중" : `${hol.icon} ${hol.short}`; bg = "#1e293b"; bd = "#fde047"; tc = "#fef9c3"; }
+      else if (sundayMode) { txt = sirenFlash ? "🚨 모대장출동" : "🧹 청소지휘!"; bg = sirenFlash ? "#991b1b" : "#1e3a8a"; bd = sirenFlash ? "#fca5a5" : "#93c5fd"; tc = "#ffffff"; }
       else if (academyPhase === "test") { txt = "🖨️ 출력대기"; bg = "#1e293b"; bd = "#94a3b8"; tc = "#e2e8f0"; }
       else if (a.robotMode === "eve") { txt = "🛸 이브수거"; bg = "#0c4a6e"; bd = "#38bdf8"; tc = "#e0f2fe"; }
       else if (a.robotMode === "mo") { txt = sirenFlash ? "🚨 삐용삐용!" : "💢 모독촉!"; bg = sirenFlash ? "#991b1b" : "#1e3a8a"; bd = sirenFlash ? "#fca5a5" : "#93c5fd"; tc = "#ffffff"; }
@@ -2955,15 +3119,16 @@ function drawCrispScreenOverlays(cw, ch, scale) {
 
   for (const a of visible) {
     if (!a.bubble || a.bubbleTimer <= 0) continue;
+    const isSantaRide = a.role === "santa" && a.state === "santa_riding";
     const yBob = a.role === "owl" ? (a._renderBob || 0) : 0, sp = worldToScreen(a.x, a.y + yBob - (a.ascendOffset || 0), cw, ch, scale);
     if (sp.x < -120 || sp.x > cw + 120 || sp.y < -120 || sp.y > ch + 120) continue;
     ctx.font = mob ? "10px Galmuri11, sans-serif" : "12px Galmuri11, sans-serif";
     const tw = Math.min(mob ? 190 : 250, ctx.measureText(a.bubble).width), bw = tw + 14, bh = mob ? 20 : 24;
-    const bx = Math.max(6, Math.min(cw - bw - 6, sp.x - bw / 2)), by = Math.max(6, sp.y - Math.round(18 * scale) - (a.role === "owl" ? (mob ? 44 : 50) : (mob ? 40 : 46)));
+    const bx = Math.max(6, Math.min(cw - bw - 6, sp.x - bw / 2)), by = Math.max(6, sp.y - Math.round((isSantaRide ? 28 : 18) * scale) - (a.role === "owl" ? (mob ? 44 : 50) : (mob ? 40 : 46)));
     const isMo = a.role === "robot" && a.robotMode === "mo";
-    ctx.fillStyle = isMo ? "#fee2e2" : a.role === "owl" ? "#fffbeb" : a.role === "cleaner" ? "#ecfdf5" : a.role === "robot" ? "#e0f2fe" : a.role === "ghost" ? "rgba(207, 250, 254, 0.96)" : a.role === "director" ? "#fef9c3" : a.role === "graduate" ? "#fef3c7" : "#fffdf7";
+    ctx.fillStyle = a.role === "santa" ? "#fee2e2" : isMo ? "#fee2e2" : a.role === "owl" ? "#fffbeb" : a.role === "cleaner" ? "#ecfdf5" : a.role === "robot" ? "#e0f2fe" : a.role === "ghost" ? "rgba(207, 250, 254, 0.96)" : a.role === "director" ? "#fef9c3" : a.role === "graduate" ? "#fef3c7" : "#fffdf7";
     ctx.fillRect(bx, by, bw, bh);
-    ctx.strokeStyle = isMo ? "#dc2626" : a.role === "owl" ? "#b45309" : a.role === "cleaner" ? "#16a34a" : a.role === "robot" ? "#0284c7" : a.role === "ghost" ? "#0891b2" : a.role === "director" ? "#d97706" : a.role === "graduate" ? "#ca8a04" : "#3f3832";
+    ctx.strokeStyle = a.role === "santa" ? "#b91c1c" : isMo ? "#dc2626" : a.role === "owl" ? "#b45309" : a.role === "cleaner" ? "#16a34a" : a.role === "robot" ? "#0284c7" : a.role === "ghost" ? "#0891b2" : a.role === "director" ? "#d97706" : a.role === "graduate" ? "#ca8a04" : "#3f3832";
     ctx.lineWidth = 1.5; ctx.strokeRect(bx, by, bw, bh); ctx.fillStyle = "#1c1917"; ctx.fillText(a.bubble, bx + bw / 2, by + (mob ? 14 : 16), bw - 10);
   }
   for (const f of floatingEffects) {
@@ -2990,23 +3155,50 @@ function closeDrawer() { selectedAgentId = null; drawerMode = null; document.get
 
 function openTimetableDrawer() {
   selectedAgentId = null; drawerMode = "timetable";
-  const sessionsMap = getSessionsConfig(), dayOrder = ["mon", "tue", "wed", "thu", "fri", "sat_am", "sat_pm", "sun"];
+  const sessionsMap = getSessionsConfig(), dayOrder = ["mon", "tue", "wed", "thu", "fri", "sat_am", "sat_pm", "sun"], hol = getActiveHoliday();
+  const customList = Array.isArray(academyData.customHolidays) ? academyData.customHolidays : [];
   const getCellHtml = (dKey, rKey) => {
     const sc = sessionsMap[dKey]; if (sc.isClosed) return `<td class="tt-closed">휴원</td>`;
     const cls = sc.classes.find(c => c.room === rKey);
     if (cls) { const clsMap = { "중3A": "tt-c1", "고2A": "tt-c2", "고1A": "tt-c3a", "중3B": "tt-c3b" }; return `<td class="${clsMap[cls.group] || "tt-c3a"}">${cls.group}</td>`; }
     return sc.studyRooms.includes(rKey) ? `<td class="tt-self">자습</td>` : `<td>-</td>`;
   };
-  document.getElementById("drawerTitle").textContent = "📅 예들수학 강의실·자습실 시간표";
-  document.getElementById("drawerMeta").innerHTML = `휴원 요일은 소등 + 모 청소부대가 가동되며, <b>전원 등원</b>을 누르면 불이 켜집니다. (매월 16~18일은 부엉이 가정통신문 배달!)`;
-  document.getElementById("drawerQuote").innerHTML = `<div style="overflow-x:auto;"><table class="tt-table"><thead><tr><th>구분</th>${dayOrder.map(k => `<th>${sessionsMap[k].short}</th>`).join("")}</tr></thead><tbody><tr><td>1관</td>${dayOrder.map(k => getCellHtml(k, "room1")).join("")}</tr><tr><td>2관</td>${dayOrder.map(k => getCellHtml(k, "room2")).join("")}</tr><tr><td>3관</td>${dayOrder.map(k => getCellHtml(k, "room3")).join("")}</tr></tbody></table></div>`;
-  document.getElementById("drawerTags").innerHTML = "";
+  document.getElementById("drawerTitle").textContent = "📅 예들수학 시간표 & 공휴일 휴원 체험";
+  const metaEl = document.getElementById("drawerMeta");
+  metaEl.innerHTML = `대한민국 13대 공휴일·대체공휴일 + <b>자체 휴원 달력(${customList.length}건)</b> 자동 휴원! <b>전원 등원</b>을 누르면 불이 켜집니다.`;
+  if (customList.length) {
+    const sp = document.createElement("div"); sp.style.cssText = "margin-top:3px;color:#7dd3fc;";
+    sp.textContent = "🗓️ 등록 휴원: " + customList.slice(0, 3).map(h => `${h.title}(${h.date}${h.endDate && h.endDate !== h.date ? "~" + h.endDate : ""})`).join(", ");
+    metaEl.appendChild(sp);
+  }
+
+  const qEl = document.getElementById("drawerQuote"), realHol = getRealDateHoliday();
+  const holOpts = [`<option value="">📅 오늘 날짜 자동 (현재: ${realHol ? realHol.name : "평일·정규"})</option>`]
+    .concat(HOLIDAY_ORDER.map(k => `<option value="${k}" ${holidayOverrideKey === k ? "selected" : ""}>${HOLIDAY_THEMES[k].icon} ${HOLIDAY_THEMES[k].name} 휴원 체험</option>`)).join("");
+  qEl.innerHTML = `<div style="overflow-x:auto;"><table class="tt-table"><thead><tr><th>구분</th>${dayOrder.map(k => `<th>${sessionsMap[k].short}</th>`).join("")}</tr></thead><tbody><tr><td>1관</td>${dayOrder.map(k => getCellHtml(k, "room1")).join("")}</tr><tr><td>2관</td>${dayOrder.map(k => getCellHtml(k, "room2")).join("")}</tr><tr><td>3관</td>${dayOrder.map(k => getCellHtml(k, "room3")).join("")}</tr></tbody></table></div><div style="margin-top:6px;"><select id="holidayPreviewSelect" class="holiday-select">${holOpts}</select><label style="display:inline-flex;align-items:center;gap:5px;margin-top:5px;font-size:11px;color:#fde047;cursor:pointer;"><input type="checkbox" id="holidaySubCheck" ${holidayOverrideSub ? "checked" : ""} /> <span>대체공휴일 표기로 체험</span></label></div>`;
+
+  document.getElementById("holidayPreviewSelect").onchange = e => {
+    holidayOverrideKey = e.target.value || null; allAttendMode = false;
+    applySessionSchedule(selectedSession, true);
+    if (!isSundayDarkClean() && academyPhase === "qna") startQnaMode();
+    openTimetableDrawer();
+  };
+  document.getElementById("holidaySubCheck").onchange = e => {
+    holidayOverrideSub = e.target.checked;
+    if (holidayOverrideKey) { applySessionSchedule(selectedSession, false); openTimetableDrawer(); }
+  };
+
+  document.getElementById("drawerTags").innerHTML = hol ? `<span class="tag">${hol.icon} ${hol.name}${hol.isSubstitute ? " 대체공휴일" : hol.isCustom ? " (자체휴원)" : ""} 휴원중</span>` : "";
   const actEl = document.getElementById("drawerActions"); actEl.innerHTML = "";
 
+  const bSanta = document.createElement("button"); bSanta.className = "action-btn red"; bSanta.textContent = "🎅 크리스마스 산타·루돌프 체험";
+  bSanta.onclick = () => { holidayOverrideKey = "christmas"; holidayOverrideSub = false; allAttendMode = false; applySessionSchedule(selectedSession, true); openTimetableDrawer(); };
+  actEl.appendChild(bSanta);
+
   dayOrder.forEach(sKey => {
-    const b = document.createElement("button"); b.className = "action-btn" + (!allAttendMode && selectedSession === sKey ? " amber" : ""); b.style.minWidth = "56px";
+    const b = document.createElement("button"); b.className = "action-btn" + (!allAttendMode && !holidayOverrideKey && selectedSession === sKey ? " amber" : ""); b.style.minWidth = "56px";
     b.textContent = sessionsMap[sKey].short + (sessionsMap[sKey].isClosed ? "(휴)" : "");
-    b.onclick = () => { allAttendMode = false; applySessionSchedule(sKey, true); if (!sessionsMap[sKey].isClosed && academyPhase === "qna") startQnaMode(); openTimetableDrawer(); };
+    b.onclick = () => { allAttendMode = false; holidayOverrideKey = null; applySessionSchedule(sKey, true); if (!isSundayDarkClean() && academyPhase === "qna") startQnaMode(); openTimetableDrawer(); };
     actEl.appendChild(b);
   });
   const bReroll = document.createElement("button"); bReroll.className = "action-btn"; bReroll.textContent = "🎲 자습생 랜덤 다시 뽑기";
@@ -3056,8 +3248,9 @@ function openAgentDrawer(a) {
   selectedAgentId = a.id; drawerMode = "agent";
   const genderLabel = (a.role === "robot" || a.role === "cleaner" || a.role === "owl") ? (a.role === "owl" ? "부엉이" : "AI") : (a.gender === "F" ? "여" : "남");
   const curRoom = a.activeRoom || a.room, visStus = agents.filter(s => isAgentVisible(s) && s.role === "student"), deliveredCnt = visStus.filter(s => s.hasNewsletter).length;
+  const diligentList = agents.filter(isDiligentStudent), giftedCnt = diligentList.filter(s => s.deskGift === "christmas").length;
   document.getElementById("drawerTitle").textContent = `${a.badge.icon} ${a.name} (${a.badge.label})`;
-  document.getElementById("drawerMeta").innerHTML = `구분: ${a.school} (${genderLabel}) · 역할: ${a.subject}<br>특징: ${a.habit}` + (a.role === "owl" ? `<br>배달 현황: <b>${deliveredCnt} / ${visStus.length}명</b> 가정통신문 전달 완료` : "") + (a.role === "student" ? `<br>위치: ${ROOM_LABEL[curRoom]} ${a.deskIndex + 1}번${a.isSelfStudy ? " (자습실)" : ""} · 공부: <b class="mono-num" id="drawerStudyTime">${formatSec(a.studySeconds)}</b>` : "");
+  document.getElementById("drawerMeta").innerHTML = `구분: ${a.school} (${genderLabel}) · 역할: ${a.subject}<br>특징: ${a.habit}` + (a.role === "santa" ? `<br>열공 선물 배달: <b>${giftedCnt} / ${diligentList.length}명</b> 책상 완료` : "") + (a.role === "owl" ? `<br>배달 현황: <b>${deliveredCnt} / ${visStus.length}명</b> 가정통신문 전달 완료` : "") + (a.role === "student" ? `<br>위치: ${ROOM_LABEL[curRoom]} ${a.deskIndex + 1}번${a.isSelfStudy ? " (자습실)" : ""} · 공부: <b class="mono-num" id="drawerStudyTime">${formatSec(a.studySeconds)}</b>` : "");
   document.getElementById("drawerQuote").textContent = `"${a.bubble || a.quotes[Math.floor(Math.random() * a.quotes.length)]}"`;
   const tagsEl = document.getElementById("drawerTags"); tagsEl.innerHTML = "";
   const roomNames = { room1: "1강의실", room2: "2강의실", room3: "3강의실", dir: "전 강의실", lobby: "방문자", ghost: "자율 유영" };
@@ -3065,13 +3258,21 @@ function openAgentDrawer(a) {
   const vestTag = a.role === "director" ? (vestLabelMap[a.vestColor] || `🧥 패딩조끼 (${a.vestColor})`) : null;
   const snackTag = a.snack && SNACK_META[a.snack] ? `🍫 ${SNACK_META[a.snack].label}` : null;
   const clinicTag = a.clinicPaper ? `📄 진행중: ${a.clinicPaper}${a.clinicStatus === "late" ? "(지각!)" : ""}` : null;
-  const robotModeLabels = { walle: "🤖 월E(배부·친절)", eve: "🛸 이브(수거·신속)", mo: isSundayDarkClean() ? "🚨 모(일요일 청소 대장)" : "🚨 모(지각독촉·화남)", report: "📋 원장님 보고중" };
-  const robotTag = a.role === "robot" ? (robotModeLabels[a.robotMode] || "🤖 월E") : a.role === "cleaner" ? "🌙 일요일 전담 청소" : a.role === "owl" ? "✉️ 매월 16·17·18일 우편배달" : null;
-  [(a.role === "robot" || a.role === "cleaner" || a.role === "owl") ? "전 강의실 순회" : (roomNames[curRoom] || curRoom), a.isSelfStudy ? "✏️ 자습생" : null, a.hasNewsletter ? "✉️ 가정통신문 수령" : null, robotTag, clinicTag, vestTag, snackTag, a.raisingHand ? "🙋 질문중" : null, a.hasCold ? "😷 마스크" : null, a.focusAura ? "🔥 초집중" : null]
+  const robotModeLabels = { walle: "🤖 월E(배부·친절)", eve: "🛸 이브(수거·신속)", mo: isRegularSundayClean() ? "🚨 모(청소 대장)" : "🚨 모(지각독촉·화남)", report: "📋 원장님 보고중" };
+  const robotTag = a.role === "robot" ? (robotModeLabels[a.robotMode] || "🤖 월E") : a.role === "cleaner" ? "🌙 전담 청소봇" : a.role === "owl" ? "✉️ 매월 16·17·18일 우편배달" : a.role === "santa" ? "🦌 루돌프 썰매 배달" : null;
+  [(a.role === "robot" || a.role === "cleaner" || a.role === "owl" || a.role === "santa") ? "전 강의실 순회" : (roomNames[curRoom] || curRoom), a.isSelfStudy ? "✏️ 자습생" : null, a.hasNewsletter ? "✉️ 가정통신문 수령" : null, a.deskGift === "christmas" ? "🎁 산타 선물 수령" : null, robotTag, clinicTag, vestTag, snackTag, a.raisingHand ? "🙋 질문중" : null, a.hasCold ? "😷 마스크" : null, a.focusAura ? "🔥 초집중" : null]
     .filter(Boolean).forEach(t => { const sp = document.createElement("span"); sp.className = "tag"; sp.textContent = t; tagsEl.appendChild(sp); });
 
   const actEl = document.getElementById("drawerActions"); actEl.innerHTML = "";
-  if (a.role === "student" && (isNewsletterDay() || a.hasNewsletter)) {
+  if (a.role === "santa") {
+    const bNext = document.createElement("button"); bNext.className = "action-btn red"; bNext.textContent = giftedCnt >= diligentList.length ? "🎁 처음부터 다시 선물 배달" : "🎅 다음 열공 학생에게 배달";
+    bNext.onclick = () => { santaSleigh.phase = "parked"; dispatchSantaNext(giftedCnt >= diligentList.length); openAgentDrawer(a); };
+    const bFly = document.createElement("button"); bFly.className = "action-btn amber"; bFly.textContent = "🦌 루돌프 썰매 하늘 비행";
+    bFly.onclick = () => { a.path = []; a.state = "santa_riding"; santaSleigh.phase = "fly_patrol"; santaSleigh.x = -46; santaSleigh.y = 66; triggerBubble(a, "달려라 루돌프~ 메리 크리스마스! 🦌✨", 4.2, true); openAgentDrawer(a); };
+    const bOpen = document.createElement("button"); bOpen.className = "action-btn"; bOpen.textContent = "💡 불 켜고 반응 보기 (전원등원)";
+    bOpen.onclick = () => { allAttendMode = true; applySessionSchedule(selectedSession, true); closeDrawer(); };
+    actEl.append(bNext, bFly, bOpen);
+  } else if (a.role === "student" && (isNewsletterDay() || a.hasNewsletter)) {
     const bLetter = document.createElement("button"); bLetter.className = "action-btn purple"; bLetter.textContent = "✉️ 가정통신문·도장 보기"; bLetter.onclick = () => openNewsletterDrawer(a); actEl.appendChild(bLetter);
   }
   if (a.role === "student" && academyPhase !== "test") {
@@ -3103,7 +3304,12 @@ function openAgentDrawer(a) {
   } else if (a.role === "robot") {
     const bHide = document.createElement("button"); bHide.className = "action-btn purple"; bHide.textContent = "🙈 로봇 숨기기";
     bHide.onclick = () => { showRobot = false; const rBtn = document.getElementById("robotBtn"); rBtn.classList.remove("active"); rBtn.textContent = "🤖로봇 OFF"; closeDrawer(); };
-    if (isSundayDarkClean()) {
+    if (isHolidayMode()) {
+      const hol = getActiveHoliday();
+      const bHol = document.createElement("button"); bHol.className = "action-btn amber"; bHol.textContent = `${hol.icon} 휴원 안내 보기`;
+      bHol.onclick = () => { triggerBubble(a, hol.quote, 4.6, true); openAgentDrawer(a); };
+      actEl.append(bHol, bHide);
+    } else if (isRegularSundayClean()) {
       const bSweep = document.createElement("button"); bSweep.className = "action-btn red"; bSweep.textContent = "🚨 이물질 수색 출동"; bSweep.onclick = () => { commandRobotAction("sunday_sweep"); openAgentDrawer(a); };
       const bRally = document.createElement("button"); bRally.className = "action-btn cyan"; bRally.textContent = "🤖 청소부대 집합"; bRally.onclick = () => { commandRobotAction("sunday_rally"); openAgentDrawer(a); };
       actEl.append(bSweep, bRally, bHide);
@@ -3128,10 +3334,10 @@ function openAgentDrawer(a) {
 
 function openChalkboardDrawer(roomKey) {
   selectedAgentId = null; drawerMode = "chalkboard";
-  const cb = CHALKBOARDS[roomKey], names = { room1: "제1강의실 칠판", room2: "제2강의실 칠판", room3: "제3강의실 칠판" }, occ = agents.find(a => a.id === cb.occupant);
+  const cb = CHALKBOARDS[roomKey], names = { room1: "제1강의실 칠판", room2: "제2강의실 칠판", room3: "제3강의실 칠판" }, occ = agents.find(a => a.id === cb.occupant), hol = getActiveHoliday();
   document.getElementById("drawerTitle").textContent = `🟩 ${names[roomKey]}${getRoomTag(roomKey)}`;
-  document.getElementById("drawerMeta").innerHTML = isSundayDarkClean() ? `휴원 중입니다. 불 꺼진 학원에서 모와 청소로봇들이 대청소 중이에요!` : academyPhase === "test" ? `현재 <b>1시간 시험(${formatCountdown(phaseVirtualSec)})</b> 진행 중!` : academyPhase === "lecture" && roomKey === getCurrentLectureRoom() ? `원장님 <b>울버린 4색 분필 수업(${formatCountdown(phaseVirtualSec)})</b> 진행 중!` : occ ? `현재 풀이 중: <b>${occ.name}</b>` : `${currentStudyRooms.includes(roomKey) ? "자습실 운영 중! " : ""}학생을 칠판에 세울 수 있어요.`;
-  document.getElementById("drawerQuote").textContent = isSundayDarkClean() ? "삐용삐용~ 다음 수업을 위해 깔끔하게 청소해 두겠습니다! 🧹" : `판서 내용: ${cb.lines.join("  |  ")}`;
+  document.getElementById("drawerMeta").innerHTML = hol ? `${hol.icon} <b>${hol.name}${hol.isSubstitute ? " 대체공휴일" : hol.isCustom ? " (자체휴원)" : ""}</b> 휴원 중입니다!` : isSundayDarkClean() ? `휴원 중입니다. 불 꺼진 학원에서 모와 청소로봇들이 대청소 중이에요!` : academyPhase === "test" ? `현재 <b>1시간 시험(${formatCountdown(phaseVirtualSec)})</b> 진행 중!` : academyPhase === "lecture" && roomKey === getCurrentLectureRoom() ? `원장님 <b>울버린 4색 분필 수업(${formatCountdown(phaseVirtualSec)})</b> 진행 중!` : occ ? `현재 풀이 중: <b>${occ.name}</b>` : `${currentStudyRooms.includes(roomKey) ? "자습실 운영 중! " : ""}학생을 칠판에 세울 수 있어요.`;
+  document.getElementById("drawerQuote").textContent = hol ? hol.quote : isSundayDarkClean() ? "삐용삐용~ 다음 수업을 위해 깔끔하게 청소해 두겠습니다! 🧹" : `판서 내용: ${cb.lines.join("  |  ")}`;
   document.getElementById("drawerTags").innerHTML = "";
   const actEl = document.getElementById("drawerActions"); actEl.innerHTML = "";
   if (!isSundayDarkClean() && academyPhase !== "test" && !(academyPhase === "lecture" && roomKey === getCurrentLectureRoom())) {
@@ -3163,6 +3369,21 @@ function openTreasureDrawer(t) {
   document.getElementById("infoDrawer").classList.add("open");
 }
 
+function openGiftDrawer(st) {
+  selectedAgentId = null; drawerMode = "gift";
+  const gNames = { christmas: "🎁 산타할아버지의 몰래 선물", seollal: "🧧 설날 세뱃돈·복주머니", chuseok: "🍡 한가위 꿀송편", children: "🎈 어린이날 축하 풍선" };
+  document.getElementById("drawerTitle").textContent = gNames[st.deskGift] || "🎁 몰래 놓인 선물";
+  document.getElementById("drawerMeta").innerHTML = `주인공: <b>${st.badge.icon} ${st.name}</b> (${ROOM_LABEL[st.room]} ${st.baseDeskIndex + 1}번 책상)<br>평소 특징: ${st.habit}`;
+  document.getElementById("drawerQuote").textContent = st.deskGift === "christmas" ? `"허허~ 공부 열심히 한 ${st.name} 책상에 산타 할아버지가 몰래 선물을 두고 갔습니다!"` : `"휴원 날 몰래 찾아온 작은 선물이 책상 위에 놓여 있어요!"`;
+  document.getElementById("drawerTags").innerHTML = `<span class="tag">${st.focusAura ? "🔥 초집중 학생" : "⭐ 성실 열공"}</span><span class="tag">등원 후 12초 뒤 가방 보관</span>`;
+  const actEl = document.getElementById("drawerActions"); actEl.innerHTML = "";
+  const bOpen = document.createElement("button"); bOpen.className = "action-btn"; bOpen.textContent = "💡 불 켜고 발견 반응 보기";
+  bOpen.onclick = () => { allAttendMode = true; applySessionSchedule(selectedSession, true); closeDrawer(); };
+  const bClear = document.createElement("button"); bClear.className = "action-btn amber"; bClear.textContent = "🎒 선물 뜯어보고 치우기";
+  bClear.onclick = () => { const dp = getStudentHomeDesk(st); st.deskGift = null; st.giftClearTimer = 0; addFloatingEffect(dp.x, dp.y - 16, "🎒 가방에 쏙!", "#86efac"); closeDrawer(); };
+  actEl.append(bOpen, bClear); document.getElementById("infoDrawer").classList.add("open");
+}
+
 const activePointers = new Map();
 let dragging = false, moved = false, dragStart = { x: 0, y: 0 }, camStart = { x: 0, y: 0 }, pinchStartDist = 0, pinchStartZoom = zoomScale;
 
@@ -3187,12 +3408,21 @@ function handlePointerEnd(e) {
     let hit = null, minD = e.pointerType === "touch" ? 22 : 16;
     for (const a of agents) { if (!isAgentVisible(a)) continue; const d = Math.hypot(a.x - w.x, (a.y - 6 - (a.ascendOffset || 0)) - w.y); if (d < minD) { minD = d; hit = a; } }
     if (hit) { triggerBubble(hit, hit.quotes[Math.floor(Math.random() * hit.quotes.length)], 5.2, true); openAgentDrawer(hit); return; }
+    if (santaSleigh.active && Math.hypot(santaSleigh.x - w.x, santaSleigh.y - w.y) < 26) {
+      const santa = agents.find(a => a.role === "santa"); if (santa) { openAgentDrawer(santa); return; }
+    }
     let hitTr = null, minTrD = e.pointerType === "touch" ? 13 : 9;
     for (const t of getTreasures()) { const d = Math.hypot(t.x - w.x, t.y - w.y); if (d < minTrD) { minTrD = d; hitTr = t; } }
     if (hitTr) {
       addFloatingEffect(hitTr.x, hitTr.y - 12, "🔍 숨은 낙서 발견!", "#fde047");
       for (let i = 0; i < 6; i++) particles.push({ x: hitTr.x + (Math.random() - 0.5) * 8, y: hitTr.y + (Math.random() - 0.5) * 6, vx: (Math.random() - 0.5) * 18, vy: -10 - Math.random() * 10, life: 0.9, color: hitTr.hintColor || "#fef08a" });
       openTreasureDrawer(hitTr); return;
+    }
+    for (const st of agents) {
+      if (st.role === "student" && st.deskGift) {
+        const dp = getStudentHomeDesk(st);
+        if (Math.hypot(dp.x - w.x, (dp.y - 10) - w.y) < 14) { openGiftDrawer(st); return; }
+      }
     }
     for (const [rKey, cb] of Object.entries(CHALKBOARDS)) { if (cb.enabled !== false && w.x >= cb.x && w.x <= cb.x + cb.w && w.y >= cb.y && w.y <= cb.y + cb.h + 10) { openChalkboardDrawer(rKey); return; } }
     const tt = getFurn("timetable_board");
@@ -3248,6 +3478,7 @@ function updateHUD() {
 async function boot() {
   try { const res = await fetch("./profiles.json", { cache: "no-store" }); if (res.ok) academyData = await res.json(); } catch (_) {}
   if (!Array.isArray(academyData.characters)) academyData.characters = [...DEFAULT_ACADEMY_DATA.characters];
+  if (!Array.isArray(academyData.customHolidays)) academyData.customHolidays = [];
   if (!Array.isArray(academyData.treasures)) academyData.treasures = JSON.parse(JSON.stringify(DEFAULT_ACADEMY_DATA.treasures));
   const furnMap = new Map((Array.isArray(academyData.furniture) ? academyData.furniture : []).map(f => [f.id, f]));
   academyData.furniture = DEFAULT_FURNITURE.map(def => {
