@@ -56,18 +56,14 @@
         {
           "room": "room3",
           "group": "고1A"
-        },
-        {
-          "room": "room2",
-          "group": "고2A",
-          "excludeIds": [
-            "stu_04",
-            "stu_06"
-          ]
         }
       ],
-      "studyRooms": [],
-      "fixedSelf": {},
+      "studyRooms": [
+        "room2"
+      ],
+      "fixedSelf": {
+        "stu_05": "room2"
+      },
       "selfStudy": {
         "mode": "random",
         "min": 2,
@@ -86,11 +82,7 @@
         },
         {
           "room": "room3",
-          "group": "중3B",
-          "excludeIds": [
-            "stu_12",
-            "stu_10"
-          ]
+          "group": "중3B"
         }
       ],
       "studyRooms": [
@@ -98,7 +90,7 @@
       ],
       "fixedSelf": {},
       "selfStudy": {
-        "mode": "none",
+        "mode": "random",
         "min": 2,
         "max": 4,
         "excludeIds": []
@@ -116,18 +108,14 @@
         {
           "room": "room3",
           "group": "고1A"
-        },
-        {
-          "room": "room2",
-          "group": "중3B",
-          "excludeIds": [
-            "stu_12",
-            "stu_13"
-          ]
         }
       ],
-      "studyRooms": [],
-      "fixedSelf": {},
+      "studyRooms": [
+        "room2"
+      ],
+      "fixedSelf": {
+        "stu_05": "room2"
+      },
       "selfStudy": {
         "mode": "random",
         "min": 2,
@@ -142,10 +130,7 @@
       "classes": [
         {
           "room": "room2",
-          "group": "고2A",
-          "excludeIds": [
-            "stu_05"
-          ]
+          "group": "고2A"
         },
         {
           "room": "room3",
@@ -155,9 +140,7 @@
       "studyRooms": [
         "room1"
       ],
-      "fixedSelf": {
-        "stu_07": "room1"
-      },
+      "fixedSelf": {},
       "selfStudy": {
         "mode": "random",
         "min": 2,
@@ -168,23 +151,19 @@
     "fri": {
       "name": "금요일",
       "short": "금",
-      "isClosed": true,
+      "isClosed": false,
       "classes": [
         {
           "room": "room3",
           "group": "고1A"
-        },
-        {
-          "room": "room2",
-          "group": "고2A"
         }
       ],
       "studyRooms": [
-        "room1"
+        "room1",
+        "room2"
       ],
       "fixedSelf": {
-        "stu_05": "room2",
-        "stu_03": "room1"
+        "stu_05": "room2"
       },
       "selfStudy": {
         "mode": "random",
@@ -225,14 +204,20 @@
       "classes": [
         {
           "room": "room3",
-          "group": "중3B"
+          "group": "중3B",
+          "excludeIds": [
+            "stu_13"
+          ]
         }
       ],
       "studyRooms": [
         "room1",
         "room2"
       ],
-      "fixedSelf": {},
+      "fixedSelf": {
+        "stu_04": "room2",
+        "stu_05": "room2"
+      },
       "selfStudy": {
         "mode": "random",
         "min": 2,
