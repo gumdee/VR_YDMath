@@ -272,7 +272,7 @@ const DEFAULT_FURNITURE = [
   { id: "board_r1", name: "1관 칠판", category: "room1", x: 30, y: 12, enabled: true },
   { id: "tdesk_r1", name: "1관 선생님책상", category: "room1", x: 154, y: 58, enabled: true },
   { id: "clock_r1", name: "1관 벽시계", category: "room1", x: 162, y: 19, enabled: true },
-  { id: "win_r1", name: "1관 창문", category: "room1", x: 10, y: 11, enabled: true },
+  { id: "win_r1", name: "1관 칠판뒤 창문", category: "room1", x: 12, y: 8, enabled: true },
   { id: "desk_r1_1", name: "1관 1번 책상", category: "desks_r1", x: 42, y: 96, enabled: true },
   { id: "desk_r1_2", name: "1관 2번 책상", category: "desks_r1", x: 42, y: 134, enabled: true },
   { id: "desk_r1_3", name: "1관 3번 책상", category: "desks_r1", x: 42, y: 172, enabled: true },
@@ -285,7 +285,7 @@ const DEFAULT_FURNITURE = [
   { id: "board_r2", name: "2관 칠판", category: "room2", x: 248, y: 12, enabled: true },
   { id: "tdesk_r2", name: "2관 선생님책상", category: "room2", x: 372, y: 58, enabled: true },
   { id: "clock_r2", name: "2관 벽시계", category: "room2", x: 380, y: 19, enabled: true },
-  { id: "win_r2", name: "2관 창문", category: "room2", x: 228, y: 11, enabled: true },
+  { id: "win_r2", name: "2관 칠판뒤 창문", category: "room2", x: 230, y: 8, enabled: true },
   { id: "desk_r2_1", name: "2관 1번 책상", category: "desks_r2", x: 260, y: 96, enabled: true },
   { id: "desk_r2_2", name: "2관 2번 책상", category: "desks_r2", x: 260, y: 134, enabled: true },
   { id: "desk_r2_3", name: "2관 3번 책상", category: "desks_r2", x: 260, y: 172, enabled: true },
@@ -298,8 +298,8 @@ const DEFAULT_FURNITURE = [
   { id: "board_r3", name: "3관 칠판", category: "room3", x: 466, y: 12, enabled: true },
   { id: "tdesk_r3", name: "3관 선생님책상", category: "room3", x: 590, y: 58, enabled: true },
   { id: "clock_r3", name: "3관 빨간벽시계", category: "room3", x: 598, y: 19, enabled: true },
-  { id: "win_r3_l", name: "3관 좌측 창문", category: "room3", x: 446, y: 11, enabled: true },
-  { id: "win_r3_r", name: "3관 우측 창문", category: "room3", x: 626, y: 11, enabled: true },
+  { id: "win_r3_l", name: "3관 칠판옆 창문", category: "room3", x: 446, y: 12, enabled: true },
+  { id: "win_r3_r", name: "3관 우측 통창", category: "room3", x: 653, y: 48, enabled: true },
   { id: "plant_r3", name: "3관 화분", category: "room3", x: 622, y: 212, enabled: true },
   { id: "desk_r3_1", name: "3관 1번 책상", category: "desks_r3", x: 478, y: 92, enabled: true },
   { id: "desk_r3_2", name: "3관 2번 책상", category: "desks_r3", x: 478, y: 128, enabled: true },
@@ -327,7 +327,6 @@ const DEFAULT_FURNITURE = [
   { id: "bookshelf_v", name: "세로 책장", category: "director", x: 444, y: 294, enabled: true },
   { id: "bookshelf_h", name: "가로 책장(트로피·지구본)", category: "director", x: 460, y: 392, enabled: true }
 ];
-
 const DEFAULT_ACADEMY_DATA = {
   updatedAt: "2026-12-09",
   academyName: "예들수학",
@@ -420,7 +419,6 @@ const HOLIDAY_VISITOR_QUOTES = {
   special_off: ["원장님 특별 휴무일! 오늘 하루는 에이~아임돠도 배터리 완충 중 🔋", "특별 휴무 잘 보내고 내일 웃으며 만나요~ ⛱️"],
   clean: ["삐용삐용! 특별 대청소의 날! 모와 청소부대 출동! 🚨", "책상 밑 분필가루까지 싹 다 닦아놓겠습니다! 🧹"]
 };
-
 function fmtYmd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 function addDaysYmd(ymd, delta) { const [y, m, d] = ymd.split("-").map(Number); return fmtYmd(new Date(y, m - 1, d + delta)); }
 function getDowYmd(ymd) { const [y, m, d] = ymd.split("-").map(Number); return new Date(y, m - 1, d).getDay(); }
@@ -889,7 +887,6 @@ function getCharacterSprite(char, poseKey) {
   }
   SPRITE_CACHE.set(key, off); return off;
 }
-
 const WORLD_W = 660, WORLD_H = 420;
 function isMobileScreen() { return window.innerWidth < 760; }
 let zoomScale = isMobileScreen() ? 2 : 3;
@@ -950,13 +947,11 @@ function getOwlPerch() {
 
 const NAV_CELL = 4, NAV_COLS = Math.ceil(WORLD_W / NAV_CELL), NAV_ROWS = Math.ceil(WORLD_H / NAV_CELL);
 let navGrid = new Uint8Array(NAV_COLS * NAV_ROWS);
-
 function markNavRect(rx, ry, rw, rh, val = 1) {
   const x0 = Math.max(0, Math.floor(rx / NAV_CELL)), y0 = Math.max(0, Math.floor(ry / NAV_CELL));
   const x1 = Math.min(NAV_COLS - 1, Math.floor((rx + rw - 0.01) / NAV_CELL)), y1 = Math.min(NAV_ROWS - 1, Math.floor((ry + rh - 0.01) / NAV_CELL));
   for (let gy = y0; gy <= y1; gy++) { const rowOff = gy * NAV_COLS; for (let gx = x0; gx <= x1; gx++) navGrid[rowOff + gx] = val; }
 }
-
 function buildNavGrid() {
   navGrid.fill(0);
   markNavRect(0, 0, 7, WORLD_H, 1); markNavRect(WORLD_W - 7, 0, 7, WORLD_H, 1); markNavRect(0, 0, WORLD_W, 47, 1);
@@ -966,7 +961,6 @@ function buildNavGrid() {
   markNavRect(222, 202, 91, 8, 1); markNavRect(347, 202, 94, 8, 1);
   markNavRect(440, 237, 214, 8, 1); markNavRect(196, 239, 246, 8, 1);
   markNavRect(434, 239, 9, 11, 1); markNavRect(434, 278, 9, 136, 1);
-
   for (const f of getFurnitureList()) {
     if (f.enabled === false) continue;
     const id = f.id;
@@ -992,7 +986,6 @@ function buildNavGrid() {
     else if (id === "bookshelf_h") markNavRect(f.x - 4, f.y - 10, 196, 30, 1);
   }
 }
-
 function isCellAllowedForAgent(gx, gy, agent) {
   if (gx < 0 || gx >= NAV_COLS || gy < 0 || gy >= NAV_ROWS) return false;
   if (navGrid[gy * NAV_COLS + gx] !== 0) return false;
@@ -1004,37 +997,30 @@ function isCellAllowedForAgent(gx, gy, agent) {
   if (wx >= 438 && wy <= 240 && r !== "room3") return false;
   return true;
 }
-
 function snapToWalkableCell(wx, wy, agent, maxRadius = 16) {
   const sx = Math.max(0, Math.min(NAV_COLS - 1, Math.floor(wx / NAV_CELL)));
   const sy = Math.max(0, Math.min(NAV_ROWS - 1, Math.floor(wy / NAV_CELL)));
   if (isCellAllowedForAgent(sx, sy, agent)) return { gx: sx, gy: sy };
   let best = null, bestD = Infinity;
   for (let r = 1; r <= maxRadius; r++) {
-    for (let dy = -r; dy <= r; dy++) {
-      for (let dx = -r; dx <= r; dx++) {
-        if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
-        const nx = sx + dx, ny = sy + dy;
-        if (!isCellAllowedForAgent(nx, ny, agent)) continue;
-        const d = dx * dx + dy * dy;
-        if (d < bestD) { bestD = d; best = { gx: nx, gy: ny }; }
-      }
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+      const nx = sx + dx, ny = sy + dy;
+      if (!isCellAllowedForAgent(nx, ny, agent)) continue;
+      const d = dx * dx + dy * dy; if (d < bestD) { bestD = d; best = { gx: nx, gy: ny }; }
     }
     if (best) return best;
   }
   return { gx: sx, gy: sy };
 }
-
 function hasGridLineOfSight(x0, y0, x1, y1, agent) {
   const dist = Math.hypot(x1 - x0, y1 - y0), steps = Math.max(1, Math.ceil(dist / 2));
   for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const gx = Math.floor((x0 + (x1 - x0) * t) / NAV_CELL), gy = Math.floor((y0 + (y1 - y0) * t) / NAV_CELL);
+    const t = i / steps, gx = Math.floor((x0 + (x1 - x0) * t) / NAV_CELL), gy = Math.floor((y0 + (y1 - y0) * t) / NAV_CELL);
     if (!isCellAllowedForAgent(gx, gy, agent)) return false;
   }
   return true;
 }
-
 function syncFurnitureLayout() {
   if (!syncFurnitureLayout._baseNodes) syncFurnitureLayout._baseNodes = JSON.parse(JSON.stringify(NAV_NODES));
   for (const [k, v] of Object.entries(syncFurnitureLayout._baseNodes)) NAV_NODES[k] = { x: v.x, y: v.y };
@@ -1062,15 +1048,11 @@ function syncFurnitureLayout() {
   buildNavGrid();
   for (const [k, pt] of Object.entries(NAV_NODES)) {
     if (k === "outside") continue;
-    const roleHint = k.startsWith("dir_") ? "director" : "robot";
-    const snapped = snapToWalkableCell(pt.x, pt.y, { role: roleHint }, 12);
-    if (!isCellAllowedForAgent(Math.floor(pt.x / NAV_CELL), Math.floor(pt.y / NAV_CELL), { role: roleHint })) {
-      pt.x = snapped.gx * NAV_CELL + 2; pt.y = snapped.gy * NAV_CELL + 2;
-    }
+    const roleHint = k.startsWith("dir_") ? "director" : "robot", snapped = snapToWalkableCell(pt.x, pt.y, { role: roleHint }, 12);
+    if (!isCellAllowedForAgent(Math.floor(pt.x / NAV_CELL), Math.floor(pt.y / NAV_CELL), { role: roleHint })) { pt.x = snapped.gx * NAV_CELL + 2; pt.y = snapped.gy * NAV_CELL + 2; }
   }
   bgDirty = true;
 }
-
 function findPath(sx, sy, tx, ty, agent = { role: "director" }) {
   if (agent && (agent.role === "ghost" || agent.role === "owl")) return [{ x: tx, y: ty }];
   if (hasGridLineOfSight(sx, sy, tx, ty, agent)) return [{ x: tx, y: ty }];
@@ -1079,7 +1061,6 @@ function findPath(sx, sy, tx, ty, agent = { role: "director" }) {
   const goalWorldX = isCellAllowedForAgent(Math.floor(tx / NAV_CELL), Math.floor(ty / NAV_CELL), agent) ? tx : (gCell.gx * NAV_CELL + 2);
   const goalWorldY = isCellAllowedForAgent(Math.floor(tx / NAV_CELL), Math.floor(ty / NAV_CELL), agent) ? ty : (gCell.gy * NAV_CELL + 2);
   if (startIdx === goalIdx) return [{ x: goalWorldX, y: goalWorldY }];
-
   const total = NAV_COLS * NAV_ROWS, gScore = new Float32Array(total).fill(Infinity), cameFrom = new Int32Array(total).fill(-1), closed = new Uint8Array(total), heap = [];
   const pushHeap = (idx, f) => {
     heap.push({ idx, f }); let i = heap.length - 1;
@@ -1169,6 +1150,64 @@ let selectedAgentId = null, drawerMode = null, discoveredTreasureIds = new Set()
 let selectedSession = getInitialSessionKey(), allAttendMode = false, br31Override = false, newsletterOverride = null;
 let holidayOverrideKey = null, holidayOverrideSub = false;
 const santaSleigh = { active: false, phase: "fly_patrol", x: -46, y: 58, bobPhase: 0, targetX: 148, targetY: 66 };
+const LS_BLINDS = "yd_blinds_v1";
+let windowBlinds = { win_r1: 0, win_r2: 0, win_r3_l: 0, win_r3_r: 0 };
+let weatherOverride = "auto", timeOfDayOverride = "auto", activeWindowDrawerId = "win_r3_r";
+let liveWeatherState = { kind: "sunny", temp: null, loaded: false };
+const WEATHER_META = {
+  sunny: { icon: "☀️", label: "맑음" }, cloudy: { icon: "⛅", label: "흐림" },
+  rain: { icon: "🌧️", label: "비" }, snow: { icon: "❄️", label: "눈" }
+};
+const DAYPHASE_META = { day: { icon: "☀️", label: "낮" }, sunset: { icon: "🌇", label: "노을" }, night: { icon: "🌙", label: "밤" } };
+const BLIND_LABELS = ["열림 (0%)", "1단계 (1/3 내림)", "2단계 (2/3 내림)", "3단계 (완전 닫힘)"];
+function loadWindowBlinds() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_BLINDS) || "{}");
+    for (const k of ["win_r1", "win_r2", "win_r3_l", "win_r3_r"]) {
+      if ([0, 1, 2, 3].includes(saved[k])) windowBlinds[k] = saved[k];
+    }
+  } catch (_) {}
+}
+function saveWindowBlinds() { try { localStorage.setItem(LS_BLINDS, JSON.stringify(windowBlinds)); } catch (_) {} }
+function setWindowBlind(wId, stage) {
+  windowBlinds[wId] = Math.max(0, Math.min(3, Math.round(stage)));
+  saveWindowBlinds();
+}
+async function fetchLiveWeather() {
+  try {
+    const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=weather_code,temperature_2m&timezone=Asia%2FSeoul");
+    if (!res.ok) return;
+    const data = await res.json();
+    const cur = data && data.current;
+    if (!cur) return;
+    const code = Number(cur.weather_code);
+    let kind = "sunny";
+    if ([71, 73, 75, 77, 85, 86].includes(code)) kind = "snow";
+    else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) kind = "rain";
+    else if ([2, 3, 45, 48].includes(code)) kind = "cloudy";
+    liveWeatherState = { kind, temp: Number.isFinite(Number(cur.temperature_2m)) ? Math.round(Number(cur.temperature_2m)) : null, loaded: true };
+  } catch (_) {}
+}
+function getEffectiveDayPhase() {
+  if (timeOfDayOverride !== "auto") return timeOfDayOverride;
+  const hol = getActiveHoliday();
+  if (hol && hol.key === "newyear") return "sunset";
+  if (isSundayDarkClean()) return "night";
+  const h = new Date().getHours();
+  if (h >= 7 && h < 17) return "day";
+  if ((h >= 6 && h < 7) || (h >= 17 && h < 19)) return "sunset";
+  return "night";
+}
+function getEffectiveWeather() { return weatherOverride !== "auto" ? weatherOverride : (liveWeatherState.kind || "sunny"); }
+function getWindowRect(wId) {
+  const f = getFurn(wId);
+  if (!f) return null;
+  if (wId === "win_r1") return { id: wId, label: "1강의실 칠판뒤 창문", x: f.x, y: f.y, w: 110, h: 38, kind: "wide", enabled: f.enabled !== false };
+  if (wId === "win_r2") return { id: wId, label: "2강의실 칠판뒤 창문", x: f.x, y: f.y, w: 110, h: 38, kind: "wide", enabled: f.enabled !== false };
+  if (wId === "win_r3_l") return { id: wId, label: "3강의실 앞 창문", x: f.x, y: f.y, w: 18, h: 30, kind: "tall", enabled: f.enabled !== false };
+  if (wId === "win_r3_r") return { id: wId, label: "3강의실 우측 통창", x: f.x >= 650 ? 650 : f.x, y: f.y, w: 10, h: 188, kind: "full", enabled: f.enabled !== false };
+  return null;
+}
 function isNewsletterDay() { if (newsletterOverride !== null) return newsletterOverride; const d = new Date().getDate(); return d >= 16 && d <= 18; }
 const OWL_DEF = {
   id: "owl_01", name: "부엉이", gender: "F", role: "owl", hairStyle: "owl",
@@ -1187,8 +1226,7 @@ function getSessionsConfig() {
   const src = academyData && academyData.sessions && typeof academyData.sessions === "object" ? academyData.sessions : SESSION_CONFIGS;
   const out = {};
   for (const [k, def] of Object.entries(SESSION_CONFIGS)) {
-    const cur = src[k] || {};
-    const isClosed = typeof cur.isClosed === "boolean" ? cur.isClosed : !!def.isClosed;
+    const cur = src[k] || {}, isClosed = typeof cur.isClosed === "boolean" ? cur.isClosed : !!def.isClosed;
     const curSS = cur.selfStudy && typeof cur.selfStudy === "object" ? cur.selfStudy : {};
     const mode = ["random", "all", "none"].includes(curSS.mode) ? curSS.mode : (isClosed ? "none" : "random");
     const minVal = Math.max(0, Math.min(28, Number.isFinite(Number(curSS.min)) ? Math.round(Number(curSS.min)) : 2));
@@ -1386,7 +1424,6 @@ function applySessionSchedule(sessionKey, animateArrival = true) {
   document.getElementById("dayChip").textContent = allAttendMode ? `전원 등원 모드${brText}${nlText}` : `${cfg.name} (${cfg.classes.length ? cfg.classes.map(c => c.group).join("·") : "자습"} / ${studyTxt})${brText}${nlText}`;
   updatePhaseUI(true);
 }
-
 const ID_TO_INITIAL_MAP = { director: "원장님", stu_01: "ES", stu_02: "GY", stu_03: "JH", stu_04: "SJ", stu_05: "ED", stu_06: "YS", stu_07: "DY", stu_08: "SI", stu_09: "SY", stu_10: "GJ", stu_11: "HJ", stu_12: "JY", stu_13: "TM", grad_01: "MS", grad_02: "JW", grad_03: "HS", ghost_01: "JG", ghost_02: "HG", robot_01: "에이~아임돠" };
 const LEGACY_ID_NORM = { eunsu: "stu_01", gayoung: "stu_02", juha: "stu_03", seojeong: "stu_04", esther: "stu_05", yeoseon: "stu_06", doyun: "stu_07", sein: "stu_08", seungyeon: "stu_09", gyojun: "stu_10", hyojeong: "stu_11", jeyeon: "stu_12", taemin: "stu_13", grad1: "grad_01", grad2: "grad_02", grad3: "grad_03", ghost1: "ghost_01", ghost2: "ghost_02" };
 function withVocative(name) {
@@ -1859,7 +1896,6 @@ function requestDirectorHelp(student) {
     dir.path = findPath(dir.x, dir.y, student.x, student.y + 14, dir);
   }
 }
-
 function updateRobotArrived(a) {
   if (a.targetAfterWalk === "holiday_gift") {
     const st = agents.find(o => o.id === a.targetStudentId), hol = getActiveHoliday();
@@ -1951,8 +1987,7 @@ function updateRobotIdle(a) {
       }
     }
     a.robotMode = "walle"; a.speedBoost = 0.9;
-    const spots = ["corr_mid", "lobby_desk_front", "r1_aisle", "r2_aisle", "r3_aisle", "dir_table"];
-    const pick = NAV_NODES[spots[Math.floor(Math.random() * spots.length)]];
+    const spots = ["corr_mid", "lobby_desk_front", "r1_aisle", "r2_aisle", "r3_aisle", "dir_table"], pick = NAV_NODES[spots[Math.floor(Math.random() * spots.length)]];
     a.state = "walking"; a.targetAfterWalk = "wandering"; a.path = findPath(a.x, a.y, pick.x, pick.y, a);
     if (a.bubbleCooldown <= 0) { const qPool = HOLIDAY_VISITOR_QUOTES[hol.key] || [hol.quote]; triggerBubble(a, qPool[Math.floor(Math.random() * qPool.length)], 4.4); a.bubbleCooldown = 6.5; }
     return;
@@ -2005,8 +2040,7 @@ function updateRobotIdle(a) {
     if (dir) { a.robotMode = "report"; a.speedBoost = 1.25; a.state = "walking"; a.targetAfterWalk = "robot_report"; a.path = findPath(a.x, a.y, dir.x + 14, dir.y + 6, a); return; }
   }
   if (workingCount > 0) {
-    a.robotMode = "walle"; a.speedBoost = 1.0; const pSpots = ["corr_r1", "corr_r2", "corr_r3", "lobby_desk_front"];
-    const pick = NAV_NODES[pSpots[Math.floor(Math.random() * pSpots.length)]];
+    a.robotMode = "walle"; a.speedBoost = 1.0; const pSpots = ["corr_r1", "corr_r2", "corr_r3", "lobby_desk_front"], pick = NAV_NODES[pSpots[Math.floor(Math.random() * pSpots.length)]];
     a.state = "walking"; a.targetAfterWalk = "wandering"; a.path = findPath(a.x, a.y, pick.x, pick.y, a);
     if (a.bubbleCooldown <= 0) { triggerBubble(a, a.quotes[Math.floor(Math.random() * a.quotes.length)], 4.2); a.bubbleCooldown = 6.5; }
     return;
@@ -2027,7 +2061,6 @@ function updateCleanerArrived(a) {
   }
   a.state = "wandering"; a.timer = 1.1 + Math.random() * 1.3;
 }
-
 function updateCleanerIdle(a) {
   const mo = agents.find(o => o.role === "robot");
   if (a.bubbleCooldown <= 0) { triggerBubble(a, a.quotes[Math.floor(Math.random() * a.quotes.length)], 3.8); a.bubbleCooldown = 7 + Math.random() * 6; }
@@ -2040,8 +2073,7 @@ function updateCleanerIdle(a) {
     a.state = "walking"; a.targetAfterWalk = "clean_spot"; a.speedBoost = 1.25;
     a.path = findPath(a.x, a.y, Math.max(18, Math.min(640, mo.x + ox)), Math.max(48, Math.min(395, mo.y + oy)), a);
   } else {
-    const spots = ["r1_aisle", "r1_aisle2", "r2_aisle", "r2_aisle2", "r3_aisle", "r3_aisle2", "lobby_desk_front"];
-    const pick = NAV_NODES[spots[Math.floor(Math.random() * spots.length)]];
+    const spots = ["r1_aisle", "r1_aisle2", "r2_aisle", "r2_aisle2", "r3_aisle", "r3_aisle2", "lobby_desk_front"], pick = NAV_NODES[spots[Math.floor(Math.random() * spots.length)]];
     a.state = "walking"; a.targetAfterWalk = "clean_spot"; a.speedBoost = 1.05;
     a.path = findPath(a.x, a.y, pick.x + (Math.random()-0.5)*14, pick.y + (Math.random()-0.5)*10, a);
   }
@@ -2051,7 +2083,6 @@ function updateSantaAndSleigh(sDt) {
   const hol = getActiveHoliday(), santa = agents.find(a => a.role === "santa");
   if (!hol || hol.key !== "christmas" || allAttendMode || !santa) { santaSleigh.active = false; return; }
   santaSleigh.active = true; santaSleigh.bobPhase += sDt * 3.2;
-
   if (santaSleigh.phase === "fly_in") {
     const dx = santaSleigh.targetX - santaSleigh.x, dy = santaSleigh.targetY - santaSleigh.y, dist = Math.hypot(dx, dy);
     if (dist <= 68 * sDt + 2) {
@@ -2059,43 +2090,33 @@ function updateSantaAndSleigh(sDt) {
       santa.x = santaSleigh.x; santa.y = santaSleigh.y + 16; santa.state = "wandering"; santa.path = []; santa.timer = 0.6;
       addFloatingEffect(santa.x, santa.y - 20, "🦌 루돌프 6마리 착륙!", "#fde047");
     } else {
-      santaSleigh.x += (dx / dist) * 68 * sDt; santaSleigh.y += (dy / dist) * 68 * sDt;
-      santa.x = santaSleigh.x; santa.y = santaSleigh.y + 6; santa.state = "santa_riding";
+      santaSleigh.x += (dx / dist) * 68 * sDt; santaSleigh.y += (dy / dist) * 68 * sDt; santa.x = santaSleigh.x; santa.y = santaSleigh.y + 6; santa.state = "santa_riding";
       if (Math.random() < sDt * 12) particles.push({ x: santaSleigh.x - 16, y: santaSleigh.y + 4, vx: -14, vy: 4 + Math.random() * 6, life: 0.9, color: Math.random() < 0.5 ? "#fde047" : "#ffffff" });
     }
     return;
   }
-
   if (santaSleigh.phase === "fly_patrol") {
     santaSleigh.x += 58 * sDt; santa.x = santaSleigh.x; santa.y = santaSleigh.y + 6; santa.state = "santa_riding";
     if (Math.random() < sDt * 14) particles.push({ x: santaSleigh.x - 16, y: santaSleigh.y + 4, vx: -12, vy: 6 + Math.random() * 6, life: 1.0, color: Math.random() < 0.5 ? "#fde047" : "#ffffff" });
     if (santaSleigh.x > WORLD_W + 84) {
       santaSleigh.x = -76; santaSleigh.y = 58 + Math.random() * 34;
-      const more = agents.some(s => isDiligentStudent(s) && s.deskGift !== "christmas");
-      if (more) { santaSleigh.phase = "fly_in"; santaSleigh.targetX = 148; santaSleigh.targetY = 66; }
+      if (agents.some(s => isDiligentStudent(s) && s.deskGift !== "christmas")) { santaSleigh.phase = "fly_in"; santaSleigh.targetX = 148; santaSleigh.targetY = 66; }
     }
     return;
   }
-
   if (santa.state === "santa_riding") { santa.state = "wandering"; santa.timer = 0.5; santa.y = santaSleigh.y + 16; }
-  if (!santa.path || !santa.path.length) {
-    santa.timer -= sDt;
-    if (santa.timer <= 0) { santa.timer = 999; dispatchSantaNext(false); }
-  }
+  if (!santa.path || !santa.path.length) { santa.timer -= sDt; if (santa.timer <= 0) { santa.timer = 999; dispatchSantaNext(false); } }
 }
 
 function updateHolidayAmbient(sDt) {
-  const hol = getActiveHoliday();
-  if (!hol) return;
-  holidayEffectCooldown -= sDt;
-  if (holidayEffectCooldown > 0) return;
+  const hol = getActiveHoliday(); if (!hol) return;
+  holidayEffectCooldown -= sDt; if (holidayEffectCooldown > 0) return;
   if (hol.key === "christmas") {
     holidayEffectCooldown = 0.25;
     particles.push({ x: Math.random() * WORLD_W, y: 6, vx: (Math.random() - 0.5) * 8, vy: 12 + Math.random() * 10, life: 3.4, color: Math.random() < 0.8 ? "#ffffff" : "#bae6fd" });
   } else if (hol.key === "liberation") {
     holidayEffectCooldown = 0.85;
-    const fx = 60 + Math.random() * 540, fy = 36 + Math.random() * 80;
-    const fCol = ["#ef4444", "#3b82f6", "#fde047", "#f472b6"][Math.floor(Math.random() * 4)];
+    const fx = 60 + Math.random() * 540, fy = 36 + Math.random() * 80, fCol = ["#ef4444", "#3b82f6", "#fde047", "#f472b6"][Math.floor(Math.random() * 4)];
     for (let i = 0; i < 8; i++) { const ang = (Math.PI * 2 * i) / 8; particles.push({ x: fx, y: fy, vx: Math.cos(ang) * 20, vy: Math.sin(ang) * 20, life: 0.9, color: fCol }); }
   } else if (hol.key === "children") {
     holidayEffectCooldown = 0.6;
@@ -2132,8 +2153,7 @@ function updateSimulation(dt) {
 
     if (!preArrivalTriggered && phaseRealTimer <= 5.5 && (academyPhase === "lecture" || academyPhase === "break")) {
       preArrivalTriggered = true;
-      const nextIsTest = academyPhase === "lecture";
-      const nextLecRoom = academyPhase === "break" && activeLectureRooms.length ? activeLectureRooms[(lectureIdx + 1) % activeLectureRooms.length] : null;
+      const nextIsTest = academyPhase === "lecture", nextLecRoom = academyPhase === "break" && activeLectureRooms.length ? activeLectureRooms[(lectureIdx + 1) % activeLectureRooms.length] : null;
       for (const a of agents) {
         if (a.role === "student" && a.present && !a.absent && (nextIsTest || (a.activeRoom || a.room) === nextLecRoom)) {
           if (Math.hypot(a.x - a.homeX, a.y - a.homeY) > 8 && a.state !== "leaving_home" && a.state !== "conv_outside" && a.state !== "restroom_outside") {
@@ -2229,9 +2249,8 @@ function updateSimulation(dt) {
                 for (let k = 0; k < 5; k++) particles.push({ x: st.x + (Math.random()-0.5)*10, y: st.y - 12, vx: (Math.random()-0.5)*16, vy: -8 - Math.random()*8, life: 0.9, color: k % 2 === 0 ? "#fde047" : "#ef4444" });
               }
               a.state = "wandering"; a.timer = 0.85;
-            } else if (a.targetAfterWalk === "santa_board_sleigh") {
-              a.state = "santa_riding"; santaSleigh.phase = "fly_patrol";
-            } else { a.state = "wandering"; a.timer = 0.85; }
+            } else if (a.targetAfterWalk === "santa_board_sleigh") { a.state = "santa_riding"; santaSleigh.phase = "fly_patrol"; }
+            else { a.state = "wandering"; a.timer = 0.85; }
             a.targetAfterWalk = null; continue;
           }
           if (a.role === "robot") updateRobotArrived(a);
@@ -2376,56 +2395,33 @@ function drawDeskGiftPixel(kind, x, y, seed = 0) {
     const boxCols = [["#dc2626", "#facc15"], ["#16a34a", "#ef4444"], ["#2563eb", "#fde047"]], pair = boxCols[seed % 3];
     pxBox(x, y, 7, 6, pair[0], "#1c1411"); pxRect(x + 3, y + 1, 1, 4, pair[1]); pxRect(x + 1, y + 2, 5, 1, pair[1]);
     pxRect(x + 2, y - 1, 1, 1, pair[1]); pxRect(x + 4, y - 1, 1, 1, pair[1]);
-  } else if (kind === "seollal") {
-    pxBox(x, y, 6, 6, "#f43f5e", "#4c0519"); pxRect(x + 1, y + 1, 4, 1, "#fde047"); pxRect(x + 2, y + 3, 2, 2, "#fef08a");
-  } else if (kind === "chuseok") {
-    pxBox(x, y + 1, 7, 4, "#f8fafc", "#475569"); pxRect(x + 1, y + 2, 2, 2, "#4ade80"); pxRect(x + 4, y + 2, 2, 2, "#fbcfe8");
-  } else if (kind === "children") {
-    const bC = ["#f43f5e", "#38bdf8", "#facc15"][seed % 3];
-    pxBox(x + 1, y - 2, 5, 5, bC, "#1e293b"); pxRect(x + 3, y + 3, 1, 3, "#e2e8f0");
-  }
+  } else if (kind === "seollal") { pxBox(x, y, 6, 6, "#f43f5e", "#4c0519"); pxRect(x + 1, y + 1, 4, 1, "#fde047"); pxRect(x + 2, y + 3, 2, 2, "#fef08a"); }
+  else if (kind === "chuseok") { pxBox(x, y + 1, 7, 4, "#f8fafc", "#475569"); pxRect(x + 1, y + 2, 2, 2, "#4ade80"); pxRect(x + 4, y + 2, 2, 2, "#fbcfe8"); }
+  else if (kind === "children") { const bC = ["#f43f5e", "#38bdf8", "#facc15"][seed % 3]; pxBox(x + 1, y - 2, 5, 5, bC, "#1e293b"); pxRect(x + 3, y + 3, 1, 3, "#e2e8f0"); }
 }
 function drawPixelTaegeuk(x, y, halfMast = false) {
   pxRect(x, y, 1, 15, "#cbd5e1"); pxRect(x - 1, y - 1, 3, 1, "#facc15");
-  const fy = halfMast ? y + 5 : y + 1;
-  pxBox(x + 1, fy, 11, 7, "#ffffff", "#1e293b");
+  const fy = halfMast ? y + 5 : y + 1; pxBox(x + 1, fy, 11, 7, "#ffffff", "#1e293b");
   pxRect(x + 5, fy + 2, 3, 1, "#dc2626"); pxRect(x + 5, fy + 3, 3, 1, "#2563eb");
   pxRect(x + 2, fy + 1, 1, 1, "#111827"); pxRect(x + 9, fy + 1, 1, 1, "#111827");
   pxRect(x + 2, fy + 5, 1, 1, "#111827"); pxRect(x + 9, fy + 5, 1, 1, "#111827");
 }
 function drawRudolphSleigh(x, y, bobPhase) {
   const bob = Math.round(Math.sin(bobPhase) * 1.5), rx = Math.round(x), ry = Math.round(y + bob);
-  const isMoving = santaSleigh.phase === "fly_in" || santaSleigh.phase === "fly_patrol";
-  const baseTick = Math.floor(performance.now() / 135);
-
-  // 둥근 나무 러너 (앞뒤 곡선)
+  const isMoving = santaSleigh.phase === "fly_in" || santaSleigh.phase === "fly_patrol", baseTick = Math.floor(performance.now() / 135);
   pxRect(rx - 20, ry + 7, 24, 2, "#9a3412"); pxRect(rx - 19, ry + 7, 22, 1, "#ea580c");
   pxRect(rx - 22, ry + 5, 3, 2, "#ea580c"); pxRect(rx + 3, ry + 5, 3, 2, "#ea580c"); pxRect(rx + 5, ry + 4, 2, 1, "#9a3412");
   pxRect(rx - 16, ry + 5, 2, 2, "#9a3412"); pxRect(rx - 4, ry + 5, 2, 2, "#9a3412");
-  // 빨간 썰매 본체
   pxBox(rx - 19, ry, 23, 5, "#dc2626", "#450a0a"); pxRect(rx - 18, ry + 1, 21, 1, "#ef4444");
-  // 썰매 위 알록달록 선물 상자 4개 (초록·파랑·빨강·노랑)
   pxBox(rx - 17, ry - 7, 7, 7, "#16a34a", "#14532d"); pxRect(rx - 14, ry - 6, 1, 5, "#ef4444"); pxRect(rx - 16, ry - 4, 5, 1, "#ef4444");
   pxBox(rx - 5, ry - 6, 7, 6, "#2563eb", "#172554"); pxRect(rx - 2, ry - 5, 1, 4, "#facc15"); pxRect(rx - 4, ry - 3, 5, 1, "#facc15");
   pxBox(rx - 11, ry - 5, 6, 5, "#ef4444", "#450a0a"); pxRect(rx - 8, ry - 4, 1, 3, "#fde047");
   pxBox(rx - 14, ry - 11, 7, 5, "#facc15", "#713f12"); pxRect(rx - 11, ry - 10, 1, 3, "#dc2626"); pxRect(rx - 12, ry - 12, 3, 1, "#dc2626");
-
-  // 2열 3쌍 금색 고삐
-  pctx.strokeStyle = "#fde047"; pctx.lineWidth = 1;
-  pctx.beginPath();
-  pctx.moveTo(rx + 3, ry + 1); pctx.lineTo(rx + 42, ry - 8);
-  pctx.moveTo(rx + 3, ry + 2); pctx.lineTo(rx + 45, ry);
-  pctx.stroke();
-
-  // 루돌프 6마리 편대 (윗줄 3마리 → 아랫줄 3마리 순서로 그려 원근감 표현)
-  const team = [
-    { dx: 8,  dy: -16, col: 0 }, { dx: 21, dy: -16, col: 1 }, { dx: 34, dy: -16, col: 2 },
-    { dx: 11, dy: -8,  col: 0 }, { dx: 24, dy: -8,  col: 1 }, { dx: 37, dy: -8,  col: 2 }
-  ];
+  pctx.strokeStyle = "#fde047"; pctx.lineWidth = 1; pctx.beginPath(); pctx.moveTo(rx + 3, ry + 1); pctx.lineTo(rx + 42, ry - 8); pctx.moveTo(rx + 3, ry + 2); pctx.lineTo(rx + 45, ry); pctx.stroke();
+  const team = [{ dx: 8, dy: -16, col: 0 }, { dx: 21, dy: -16, col: 1 }, { dx: 34, dy: -16, col: 2 }, { dx: 11, dy: -8, col: 0 }, { dx: 24, dy: -8, col: 1 }, { dx: 37, dy: -8, col: 2 }];
   const teamAgent = { id: "rudolph_01", role: "rudolph" };
   for (const r of team) {
-    const isRun1 = (baseTick + r.col) % 2 === 0;
-    const pose = isMoving ? (isRun1 ? "rudolph_run1" : "rudolph_run2") : "rudolph";
+    const isRun1 = (baseTick + r.col) % 2 === 0, pose = isMoving ? (isRun1 ? "rudolph_run1" : "rudolph_run2") : "rudolph";
     pctx.drawImage(getCharacterSprite(teamAgent, pose), rx + r.dx, ry + r.dy);
     if (r.col === 2 && Math.floor(bobPhase * 3) % 2 === 0) {
       if (isMoving) pxRect(rx + r.dx + 14, ry + r.dy + (isRun1 ? 5 : 6), 2, 2, "#fca5a5");
@@ -2451,29 +2447,308 @@ function drawPixelBrickWall(x, y, w, h) {
   }
   pxRect(x, y + h - 2, w, 2, "#3f2a1d");
 }
-function drawPixelWindow(x, y) {
-  const night = isSundayDarkClean(), hol = getActiveHoliday();
-  pxBox(x, y, 22, 16, night ? "#0f172a" : "#7dd3fc", "#3e2719"); pxRect(x + 1, y + 1, 20, 2, night ? "#1e293b" : "#bae6fd");
-  if (night) {
-    if (hol && hol.key === "chuseok") {
-      pxRect(x + 7, y + 3, 7, 7, "#fef08a"); pxRect(x + 8, y + 2, 5, 9, "#fef08a"); pxRect(x + 6, y + 4, 9, 5, "#facc15");
-      pxRect(x + 9, y + 5, 2, 2, "#f59e0b");
-    } else if (hol && hol.key === "newyear") {
-      pxRect(x + 2, y + 10, 18, 5, "#ea580c"); pxRect(x + 6, y + 7, 10, 6, "#facc15"); pxRect(x + 8, y + 5, 6, 4, "#fef9c3");
-    } else {
-      pxRect(x + 5, y + 3, 2, 1, "#fef08a"); pxRect(x + 4, y + 4, 1, 2, "#fef08a"); pxRect(x + 5, y + 6, 2, 1, "#fef08a");
-      pxRect(x + 14, y + 4, 1, 1, "#ffffff"); pxRect(x + 17, y + 5, 1, 1, "#fef9c3"); pxRect(x + 15, y + 10, 1, 1, "#e2e8f0"); pxRect(x + 5, y + 11, 1, 1, "#cbd5e1");
-    }
-  } else {
-    pxRect(x + 4, y + 3, 3, 2, "#f0f9ff"); pxRect(x + 14, y + 4, 3, 2, "#f0f9ff"); pxRect(x + 2, y + 12, 18, 3, "#15803d");
-    pxRect(x + 3, y + 10, 6, 3, "#22c55e"); pxRect(x + 12, y + 11, 7, 3, "#22c55e"); pxRect(x + 5, y + 10, 2, 1, "#4ade80"); pxRect(x + 14, y + 11, 2, 1, "#4ade80");
+
+function drawDynamicWindowRect(wr, nowMs, nowTick) {
+  if (!wr || !wr.enabled) return;
+  const { x, y, w, h, kind, id } = wr;
+  const dayPhase = getEffectiveDayPhase(), weather = getEffectiveWeather(), hol = getActiveHoliday();
+  const isFull = kind === "full";
+  pxBox(x, y, w, h, "#1e293b", "#3e2719");
+  const ix = x + (isFull ? 1 : 2), iy = y + 2, iw = w - (isFull ? 2 : 4), ih = h - 4;
+  if (iw <= 0 || ih <= 0) return;
+
+  let skyTop = "#38bdf8", skyMid = "#7dd3fc", skyBot = "#bae6fd";
+  if (dayPhase === "night") {
+    skyTop = "#090d1a"; skyMid = "#0f172a"; skyBot = "#1e293b";
+  } else if (dayPhase === "sunset") {
+    skyTop = weather === "rain" ? "#4c1d95" : "#6d28d9";
+    skyMid = weather === "rain" ? "#9a3412" : "#ea580c";
+    skyBot = weather === "rain" ? "#d97706" : "#fbbf24";
+  } else if (weather === "cloudy") {
+    skyTop = "#64748b"; skyMid = "#94a3b8"; skyBot = "#cbd5e1";
+  } else if (weather === "rain") {
+    skyTop = "#334155"; skyMid = "#475569"; skyBot = "#64748b";
+  } else if (weather === "snow") {
+    skyTop = "#94a3b8"; skyMid = "#cbd5e1"; skyBot = "#e2e8f0";
   }
-  pxRect(x + 10, y + 2, 2, 12, "#6f4a32"); pxRect(x + 2, y + 7, 18, 2, "#6f4a32");
-  if (!night) { pctx.fillStyle = "rgba(255, 247, 205, 0.14)"; pctx.beginPath(); pctx.moveTo(x + 2, y + 18); pctx.lineTo(x + 20, y + 18); pctx.lineTo(x + 28, y + 62); pctx.lineTo(x - 6, y + 62); pctx.closePath(); pctx.fill(); }
-  pxRect(x - 1, y + 16, 24, 2, "#5a3c28"); pxRect(x - 1, y - 2, 24, 1, "#4a3222");
-  pxRect(x + 1, y + 1, 3, 13, "#f1e8d6"); pxRect(x + 2, y + 1, 1, 13, "#d6cbb5");
-  pxRect(x + 18, y + 1, 3, 13, "#f1e8d6"); pxRect(x + 19, y + 1, 1, 13, "#d6cbb5");
+
+  pctx.save();
+  pctx.beginPath(); pctx.rect(ix, iy, iw, ih); pctx.clip();
+  const h1 = Math.max(1, Math.floor(ih * 0.38)), h2 = Math.max(1, Math.floor(ih * 0.34));
+  pxRect(ix, iy, iw, h1, skyTop);
+  pxRect(ix, iy + h1, iw, h2, skyMid);
+  pxRect(ix, iy + h1 + h2, iw, ih - h1 - h2, skyBot);
+
+  if (dayPhase === "day" && weather === "sunny") {
+    const sx = ix + (isFull ? 2 : 4), sy = iy + (isFull ? 12 : 4);
+    pxRect(sx, sy, 4, 4, "#fde047");
+    pxRect(sx + 1, sy + 1, 2, 2, "#fef9c3");
+  } else if (dayPhase === "sunset" && weather !== "rain") {
+    const sy = iy + ih - Math.max(6, Math.floor(ih * 0.28));
+    pxRect(ix + (isFull ? 1 : 3), sy, isFull ? 6 : 6, 4, "#fef08a");
+  } else if (dayPhase === "night") {
+    if (weather === "sunny" || (hol && hol.key === "chuseok")) {
+      const mx = ix + (isFull ? 2 : 4), my = iy + (isFull ? 14 : 4);
+      pxRect(mx, my, 4, 4, "#fef08a");
+      if (!hol || hol.key !== "chuseok") pxRect(mx + 2, my + 1, 2, 2, skyTop);
+    }
+    const starStep = isFull ? 16 : 7;
+    for (let si = 0; si < (isFull ? 12 : 6); si++) {
+      const stx = ix + ((si * 13 + 3) % Math.max(2, iw - 1)), sty = iy + ((si * starStep + 2) % Math.max(3, ih - 4));
+      if ((nowTick + si) % 5 !== 0) pxRect(stx, sty, 1, 1, si % 2 === 0 ? "#ffffff" : "#fef9c3");
+    }
+  }
+
+  if (weather === "cloudy" || weather === "rain" || weather === "snow") {
+    const cCol = weather === "rain" ? "#64748b" : dayPhase === "night" ? "#475569" : "#f8fafc";
+    const drift = Math.floor(nowMs / 240), cCnt = isFull ? 4 : (kind === "wide" ? 3 : 1);
+    for (let ci = 0; ci < cCnt; ci++) {
+      const cx = isFull ? ix : ix + ((drift + ci * 14) % Math.max(6, iw + 8)) - 6;
+      const cy = isFull ? iy + 6 + ci * 42 : iy + 3 + (ci % 2) * 7;
+      pxRect(cx, cy, isFull ? iw : 8, 3, cCol);
+      if (!isFull) pxRect(cx + 2, cy - 1, 4, 1, cCol);
+    }
+  }
+  if (weather === "rain") {
+    const rSpeed = Math.floor(nowMs / 45), cnt = isFull ? 22 : (kind === "wide" ? 16 : 6);
+    for (let ri = 0; ri < cnt; ri++) {
+      const rx = ix + ((ri * 7 + (rSpeed >> 1)) % Math.max(2, iw));
+      const ry = iy + ((ri * 11 + rSpeed * 2) % Math.max(4, ih));
+      pxRect(rx, ry, 1, 3, ri % 2 === 0 ? "#7dd3fc" : "#bae6fd");
+    }
+  } else if (weather === "snow") {
+    const sSpeed = Math.floor(nowMs / 110), cnt = isFull ? 24 : (kind === "wide" ? 14 : 6);
+    for (let si = 0; si < cnt; si++) {
+      const sx = ix + ((si * 9 + Math.round(Math.sin(nowMs / 600 + si) * 2)) % Math.max(2, iw));
+      const sy = iy + ((si * 13 + sSpeed) % Math.max(4, ih));
+      pxRect(sx, sy, 1, 1, si % 2 === 0 ? "#ffffff" : "#e0f2fe");
+    }
+  }
+
+  if (kind === "wide") {
+    pxRect(ix + 16, iy, 2, ih, "#6f4a32");
+    pxRect(ix, iy + Math.floor(ih / 2), iw, 2, "#6f4a32");
+  } else if (kind === "tall") {
+    pxRect(ix, iy + Math.floor(ih / 2), iw, 2, "#6f4a32");
+  } else if (kind === "full") {
+    for (let my = iy + 46; my < iy + ih - 6; my += 46) pxRect(ix, my, iw, 2, "#6f4a32");
+  }
+
+  pxRect(ix, iy, iw, 2, "#5c4938");
+  const stage = windowBlinds[id] || 0;
+  const blindH = Math.round(ih * (stage / 3));
+  if (blindH > 0) {
+    pxRect(ix, iy, iw, blindH, "#f8fafc");
+    for (let sy = iy + 2; sy < iy + blindH - 2; sy += 3) pxRect(ix, sy, iw, 1, "#64748b");
+    pxRect(ix, iy + blindH - 2, iw, 2, "#78350f");
+    if (blindH < ih - 2) pxRect(ix + 2, iy + blindH, 1, Math.min(4, ih - blindH), "#cbd5e1");
+  }
+  pctx.restore();
 }
+
+function drawRoom3Sunlight(wr, nowMs, nowTick) {
+  if (!wr || !wr.enabled) return;
+  const stage = windowBlinds.win_r3_r || 0;
+  const dayPhase = getEffectiveDayPhase(), weather = getEffectiveWeather();
+  if (dayPhase === "night" && weather !== "sunny") return;
+
+  pctx.save();
+  pctx.beginPath(); pctx.rect(443, 50, wr.x - 443, 188); pctx.clip();
+
+  if (stage >= 3) {
+    if (dayPhase !== "night" && weather === "sunny") {
+      pctx.fillStyle = "rgba(254, 240, 138, 0.14)";
+      pctx.fillRect(wr.x - 2, wr.y + 2, 2, wr.h - 4);
+    }
+    pctx.restore(); return;
+  }
+
+  const beams = [
+    { leftX: 530, rightX: wr.x, topL: 92, topR: 52 },
+    { leftX: 554, rightX: 634,  topL: 96, topR: 66 },
+    { leftX: 578, rightX: 618,  topL: 100, topR: 82 }
+  ];
+  const bm = beams[stage] || beams[0], botY = 238;
+
+  let outerCol = "rgba(254, 240, 138, 0.27)", innerCol = "rgba(255, 251, 235, 0.20)", isBright = true;
+  if (dayPhase === "sunset") {
+    outerCol = weather === "rain" ? "rgba(234, 88, 12, 0.12)" : "rgba(251, 146, 60, 0.25)";
+    innerCol = "rgba(254, 215, 170, 0.17)";
+    isBright = weather === "sunny";
+  } else if (dayPhase === "night") {
+    outerCol = "rgba(186, 230, 253, 0.12)"; innerCol = "rgba(224, 242, 254, 0.08)"; isBright = false;
+  } else if (weather === "cloudy") {
+    outerCol = "rgba(226, 232, 240, 0.14)"; innerCol = "rgba(248, 250, 252, 0.10)"; isBright = false;
+  } else if (weather === "rain" || weather === "snow") {
+    outerCol = "rgba(148, 163, 184, 0.10)"; innerCol = "rgba(203, 213, 225, 0.06)"; isBright = false;
+  }
+
+  pctx.fillStyle = outerCol;
+  pctx.beginPath();
+  pctx.moveTo(bm.rightX, bm.topR); pctx.lineTo(bm.rightX, botY);
+  pctx.lineTo(bm.leftX, botY); pctx.lineTo(bm.leftX, bm.topL);
+  pctx.closePath(); pctx.fill();
+
+  pctx.fillStyle = innerCol;
+  const bw = bm.rightX - bm.leftX, inL = bm.leftX + Math.round(bw * 0.18), inR = bm.rightX - Math.round(bw * 0.14);
+  if (inR > inL + 4) {
+    const tL = bm.topR + Math.round((bm.topL - bm.topR) * ((bm.rightX - inL) / bw));
+    const tR = bm.topR + Math.round((bm.topL - bm.topR) * ((bm.rightX - inR) / bw));
+    pctx.beginPath();
+    pctx.moveTo(inR, tR); pctx.lineTo(inR, botY);
+    pctx.lineTo(inL, botY); pctx.lineTo(inL, tL);
+    pctx.closePath(); pctx.fill();
+  }
+
+  if (isBright) {
+    const drift = Math.floor(nowMs / 320), spanW = Math.max(8, bw - 6);
+    for (let i = 0; i < 6; i++) {
+      const mx = bm.leftX + 3 + ((i * 19 + drift) % spanW);
+      const topAtX = bm.topR + Math.round((bm.topL - bm.topR) * ((bm.rightX - mx) / bw));
+      const my = topAtX + 8 + ((i * 23 + (drift >> 1)) % Math.max(12, botY - topAtX - 14));
+      pxRect(mx, my, 1, 1, (nowTick + i) % 2 === 0 ? "#fef9c3" : "#fde047");
+    }
+  }
+  pctx.restore();
+}
+
+function drawRoom3Sunlight(wr, nowMs, nowTick) {
+  if (!wr || !wr.enabled) return;
+  const stage = windowBlinds.win_r3_r || 0;
+  const dayPhase = getEffectiveDayPhase(), weather = getEffectiveWeather();
+  if (dayPhase === "night" && weather !== "sunny") return;
+
+  const winTop = wr.y + 2, winBot = wr.y + wr.h - 2;
+  const openRatio = Math.max(0, (3 - stage) / 3);
+  const fullReachX = 532;
+  const reachX = Math.round(wr.x - (wr.x - fullReachX) * openRatio);
+  const slantY = Math.round(14 * openRatio);
+
+  pctx.save();
+  pctx.beginPath(); pctx.rect(443, 50, 211, 188); pctx.clip();
+
+  if (stage > 0 && reachX > fullReachX) {
+    pctx.fillStyle = "rgba(15, 23, 42, 0.09)";
+    pctx.beginPath();
+    pctx.moveTo(reachX, winTop + slantY); pctx.lineTo(reachX, Math.min(238, winBot + slantY));
+    pctx.lineTo(fullReachX, Math.min(238, winBot + 14)); pctx.lineTo(fullReachX, winTop + 14);
+    pctx.closePath(); pctx.fill();
+  }
+
+  if (stage >= 3 || openRatio <= 0) {
+    if (dayPhase !== "night" && weather === "sunny") {
+      pctx.fillStyle = "rgba(254, 240, 138, 0.14)";
+      pctx.fillRect(wr.x - 2, winTop, 2, winBot - winTop);
+    }
+    pctx.restore(); return;
+  }
+
+  let outerCol = "rgba(254, 240, 138, 0.27)", innerCol = "rgba(255, 251, 235, 0.20)", isBright = true;
+  if (dayPhase === "sunset") {
+    outerCol = weather === "rain" ? "rgba(234, 88, 12, 0.12)" : "rgba(251, 146, 60, 0.25)";
+    innerCol = "rgba(254, 215, 170, 0.17)";
+    isBright = weather === "sunny";
+  } else if (dayPhase === "night") {
+    outerCol = "rgba(186, 230, 253, 0.12)"; innerCol = "rgba(224, 242, 254, 0.08)"; isBright = false;
+  } else if (weather === "cloudy") {
+    outerCol = "rgba(226, 232, 240, 0.14)"; innerCol = "rgba(248, 250, 252, 0.10)"; isBright = false;
+  } else if (weather === "rain" || weather === "snow") {
+    outerCol = "rgba(148, 163, 184, 0.10)"; innerCol = "rgba(203, 213, 225, 0.06)"; isBright = false;
+  }
+
+  pctx.fillStyle = outerCol;
+  pctx.beginPath();
+  pctx.moveTo(wr.x, winTop); pctx.lineTo(wr.x, winBot);
+  pctx.lineTo(reachX, Math.min(238, winBot + slantY)); pctx.lineTo(reachX, Math.min(238, winTop + slantY));
+  pctx.closePath(); pctx.fill();
+
+  pctx.fillStyle = innerCol;
+  const span = winBot - winTop;
+  const s1 = winTop + Math.round(span * 0.14), s2 = winTop + Math.round(span * 0.66);
+  const shaftReach = Math.round(reachX + (wr.x - reachX) * 0.15);
+  pctx.beginPath();
+  pctx.moveTo(wr.x, s1); pctx.lineTo(wr.x, s2);
+  pctx.lineTo(shaftReach, Math.min(238, s2 + slantY)); pctx.lineTo(shaftReach, Math.min(238, s1 + slantY));
+  pctx.closePath(); pctx.fill();
+
+  if (isBright) {
+    const drift = Math.floor(nowMs / 320), beamW = Math.max(8, wr.x - reachX - 6);
+    for (let i = 0; i < 6; i++) {
+      const mx = reachX + 4 + ((i * 19 + drift) % beamW), my = winTop + 8 + ((i * 23 + (drift >> 1)) % Math.max(10, span - 12));
+      pxRect(mx, my, 1, 1, (nowTick + i) % 2 === 0 ? "#fef9c3" : "#fde047");
+    }
+  }
+  pctx.restore();
+}
+
+function drawRoom3Sunlight(wr, nowMs, nowTick) {
+  if (!wr || !wr.enabled) return;
+  const stage = windowBlinds.win_r3_r || 0;
+  const dayPhase = getEffectiveDayPhase(), weather = getEffectiveWeather();
+  if (dayPhase === "night" && weather !== "sunny") return;
+
+  const winTop = wr.y + 2, winBot = wr.y + wr.h - 2;
+  const blindH = Math.round((winBot - winTop) * (stage / 3));
+  const openTop = winTop + blindH, openBot = winBot;
+
+  pctx.save();
+  pctx.beginPath(); pctx.rect(443, 50, 211, 188); pctx.clip();
+
+  if (stage > 0 && blindH > 0) {
+    pctx.fillStyle = "rgba(15, 23, 42, 0.11)";
+    pctx.beginPath();
+    pctx.moveTo(wr.x, winTop); pctx.lineTo(wr.x, openTop);
+    pctx.lineTo(548, Math.min(237, openTop + 12)); pctx.lineTo(548, winTop + 12);
+    pctx.closePath(); pctx.fill();
+  }
+
+  if (stage >= 3 || openTop >= openBot) {
+    if (dayPhase !== "night" && weather === "sunny") {
+      pctx.fillStyle = "rgba(254, 240, 138, 0.14)";
+      pctx.fillRect(wr.x - 2, winTop, 2, winBot - winTop);
+    }
+    pctx.restore(); return;
+  }
+
+  let outerCol = "rgba(254, 240, 138, 0.27)", innerCol = "rgba(255, 251, 235, 0.20)", isBright = true;
+  if (dayPhase === "sunset") {
+    outerCol = weather === "rain" ? "rgba(234, 88, 12, 0.12)" : "rgba(251, 146, 60, 0.25)";
+    innerCol = "rgba(254, 215, 170, 0.17)";
+    isBright = weather === "sunny";
+  } else if (dayPhase === "night") {
+    outerCol = "rgba(186, 230, 253, 0.12)"; innerCol = "rgba(224, 242, 254, 0.08)"; isBright = false;
+  } else if (weather === "cloudy") {
+    outerCol = "rgba(226, 232, 240, 0.14)"; innerCol = "rgba(248, 250, 252, 0.10)"; isBright = false;
+  } else if (weather === "rain" || weather === "snow") {
+    outerCol = "rgba(148, 163, 184, 0.10)"; innerCol = "rgba(203, 213, 225, 0.06)"; isBright = false;
+  }
+
+  const reachX = 532, slantY = 14;
+  pctx.fillStyle = outerCol;
+  pctx.beginPath();
+  pctx.moveTo(wr.x, openTop); pctx.lineTo(wr.x, openBot);
+  pctx.lineTo(reachX, Math.min(238, openBot + slantY)); pctx.lineTo(reachX, Math.min(238, openTop + slantY));
+  pctx.closePath(); pctx.fill();
+
+  pctx.fillStyle = innerCol;
+  const span = openBot - openTop;
+  if (span > 16) {
+    const s1 = openTop + Math.round(span * 0.14), s2 = openTop + Math.round(span * 0.66);
+    pctx.beginPath();
+    pctx.moveTo(wr.x, s1); pctx.lineTo(wr.x, s2);
+    pctx.lineTo(reachX + 18, Math.min(238, s2 + slantY)); pctx.lineTo(reachX + 18, Math.min(238, s1 + slantY));
+    pctx.closePath(); pctx.fill();
+  }
+  if (isBright) {
+    const drift = Math.floor(nowMs / 320);
+    for (let i = 0; i < 6; i++) {
+      const mx = reachX + 14 + ((i * 19 + drift) % 98), my = openTop + 8 + ((i * 23 + (drift >> 1)) % Math.max(10, span - 12));
+      pxRect(mx, my, 1, 1, (nowTick + i) % 2 === 0 ? "#fef9c3" : "#fde047");
+    }
+  }
+  pctx.restore();
+}
+
 function drawPixelFloor(x, y, w, h, isClassroom) {
   if (isClassroom) {
     pxRect(x, y, w, h, "#6e7958");
@@ -2496,11 +2771,9 @@ function drawStaticDesk(d, rKey) {
   pxRect(x - 12, y - 14, 24, 2, "#e5b27b"); pxRect(x - 12, y - 4, 24, 2, "#8f5b31");
   pxBox(x - 6, y - 13, 12, 8, "#f8fafc", "#1e293b"); pxRect(x, y - 12, 1, 6, "#94a3b8");
   pxRect(x - 4, y - 11, 3, 1, "#64748b"); pxRect(x - 4, y - 9, 3, 1, "#3b82f6"); pxRect(x + 2, y - 11, 3, 1, "#ef4444");
-  pxBox(x + 7, y - 14, 5, 4, "#fef08a", "#52525b");
-  drawTinyNum(num, x - 11, y - 13, "#3f2e21");
+  pxBox(x + 7, y - 14, 5, 4, "#fef08a", "#52525b"); drawTinyNum(num, x - 11, y - 13, "#3f2e21");
   pxBox(x - 6, y + 2, 12, 7, "#835535", "#1a120e"); pxRect(x - 5, y + 3, 10, 2, "#a8724a");
-  const caseColors = ["#3b82f6", "#ec4899", "#10b981", "#8b5cf6", "#f59e0b"];
-  const pc = caseColors[(num + rKey.length) % caseColors.length];
+  const caseColors = ["#3b82f6", "#ec4899", "#10b981", "#8b5cf6", "#f59e0b"], pc = caseColors[(num + rKey.length) % caseColors.length];
   pxBox(x - 12, y - 7, 5, 3, pc, "#1e293b"); pxRect(x - 11, y - 6, 2, 1, "#f8fafc");
   pxRect(x + 8, y - 7, 3, 2, "#ffffff"); pxRect(x + 10, y - 7, 1, 2, "#2563eb"); pxRect(x - 5, y + 9, 10, 2, "rgba(0,0,0,0.22)");
 }
@@ -2603,16 +2876,13 @@ function drawDoorV(x, y, h) { pxBox(x, y, 8, h, "#8c5630", "#231814"); pxRect(x 
 function bakeStaticWorld() {
   pxRect(0, 0, WORLD_W, WORLD_H, "#26201a");
   const rooms = [
-    { key: "room1", num: 1, rx: 6, ry: 6, rw: 212, rh: 200, doorX: 57, doorY: 196, winIds: ["win_r1"], clockId: "clock_r1", tdeskId: "tdesk_r1" },
-    { key: "room2", num: 2, rx: 224, ry: 6, rw: 212, rh: 200, doorX: 300, doorY: 196, winIds: ["win_r2"], clockId: "clock_r2", tdeskId: "tdesk_r2" },
-    { key: "room3", num: 3, rx: 442, ry: 6, rw: 212, rh: 234, doorX: 425, doorY: 207, winIds: ["win_r3_l", "win_r3_r"], clockId: "clock_r3", tdeskId: "tdesk_r3" }
+    { key: "room1", num: 1, rx: 6, ry: 6, rw: 212, rh: 200, doorX: 57, doorY: 196, tdeskId: "tdesk_r1" },
+    { key: "room2", num: 2, rx: 224, ry: 6, rw: 212, rh: 200, doorX: 300, doorY: 196, tdeskId: "tdesk_r2" },
+    { key: "room3", num: 3, rx: 442, ry: 6, rw: 212, rh: 234, doorX: 425, doorY: 207, tdeskId: "tdesk_r3" }
   ];
   for (const rm of rooms) {
     drawPixelFloor(rm.rx, rm.ry + 44, rm.rw, rm.rh - 44, true);
     drawPixelBrickWall(rm.rx, rm.ry, rm.rw, 44);
-    for (const wId of rm.winIds) { const wf = getFurn(wId); if (wf && wf.enabled !== false) drawPixelWindow(wf.x, wf.y); }
-    const cf = getFurn(rm.clockId); if (cf && cf.enabled !== false) drawClock(cf.x, cf.y, rm.num === 3 ? "#dc2626" : "#4b382a");
-    if (CHALKBOARDS[rm.key] && CHALKBOARDS[rm.key].enabled !== false) drawStaticChalkboard(CHALKBOARDS[rm.key]);
     const tdf = getFurn(rm.tdeskId); if (tdf && tdf.enabled !== false) drawTeacherDesk(tdf.x, tdf.y);
     pxBox(rm.rx + rm.rw - 38, rm.ry + 26, 30, 8, "#f8fafc", "#334155"); pxRect(rm.rx + rm.rw - 35, rm.ry + 30, 24, 2, "#94a3b8");
     pxBox(rm.rx + 137, 13, 12, 15, "#fffbeb", "#4b382a");
@@ -2766,7 +3036,6 @@ function bakeStaticWorld() {
   }
   bgCtx.drawImage(pixCanvas, 0, 0); bgDirty = false;
 }
-
 function drawHolidayPropsOnBuffer(nowTick) {
   const hol = getActiveHoliday();
   if (!hol) return;
@@ -2808,9 +3077,27 @@ function drawHolidayPropsOnBuffer(nowTick) {
 function drawWorldPixelArt() {
   if (bgDirty) bakeStaticWorld();
   pctx.drawImage(bgCanvas, 0, 0);
-  for (const [rKey, cb] of Object.entries(CHALKBOARDS)) drawDynamicChalkboard(cb, rKey);
-
   const nowMs = performance.now(), nowTick = Math.floor(nowMs / 160), sundayMode = isSundayDarkClean();
+
+  drawRoom3Sunlight(getWindowRect("win_r3_r"), nowMs, nowTick);
+  for (const wId of ["win_r1", "win_r2", "win_r3_l", "win_r3_r"]) drawDynamicWindowRect(getWindowRect(wId), nowMs, nowTick);
+
+  for (const [rKey, cb] of Object.entries(CHALKBOARDS)) {
+    if (cb.enabled === false) continue;
+    drawStaticChalkboard(cb);
+    drawDynamicChalkboard(cb, rKey);
+  }
+
+  const nowDate = new Date(), secAng = (nowDate.getSeconds() / 60) * Math.PI * 2 - Math.PI / 2, minAng = (nowDate.getMinutes() / 60) * Math.PI * 2 - Math.PI / 2;
+  for (const [cId, rimC] of [["clock_r1", "#4b382a"], ["clock_r2", "#4b382a"], ["clock_r3", "#dc2626"]]) {
+    const cf = getFurn(cId); if (!cf || cf.enabled === false) continue;
+    drawClock(cf.x, cf.y, rimC);
+    pxRect(cf.x - 2, cf.y - 2, 5, 5, "#f8fafc");
+    pxRect(cf.x + Math.round(Math.cos(minAng) * 2), cf.y + Math.round(Math.sin(minAng) * 2), 1, 1, "#1e293b");
+    pxRect(cf.x + Math.round(Math.cos(secAng) * 2), cf.y + Math.round(Math.sin(secAng) * 2), 1, 1, "#dc2626");
+    pxRect(cf.x, cf.y, 1, 1, "#111827");
+  }
+
   const curCfg = getSessionsConfig()[selectedSession], tt = getFurn("timetable_board");
   if (curCfg && tt && tt.enabled !== false) {
     const clsColor = { "중3A": "#ea580c", "고2A": "#db2777", "고1A": "#16a34a", "중3B": "#64748b" };
@@ -2824,15 +3111,6 @@ function drawWorldPixelArt() {
       pxRect(tt.x + 4 + idx * 12, tt.y + 7, 10, 5, col);
     });
     if (Math.floor(nowMs / 550) % 2 === 0) pxRect(tt.x + 70, tt.y + 2, 2, 2, "#ef4444");
-  }
-
-  const nowDate = new Date(), secAng = (nowDate.getSeconds() / 60) * Math.PI * 2 - Math.PI / 2, minAng = (nowDate.getMinutes() / 60) * Math.PI * 2 - Math.PI / 2;
-  for (const cId of ["clock_r1", "clock_r2", "clock_r3"]) {
-    const cf = getFurn(cId); if (!cf || cf.enabled === false) continue;
-    pxRect(cf.x - 2, cf.y - 2, 5, 5, "#f8fafc");
-    pxRect(cf.x + Math.round(Math.cos(minAng) * 2), cf.y + Math.round(Math.sin(minAng) * 2), 1, 1, "#1e293b");
-    pxRect(cf.x + Math.round(Math.cos(secAng) * 2), cf.y + Math.round(Math.sin(secAng) * 2), 1, 1, "#dc2626");
-    pxRect(cf.x, cf.y, 1, 1, "#111827");
   }
 
   const idesk = getFurn("info_desk");
@@ -2954,20 +3232,30 @@ function drawSundayDarknessAndLights() {
   const sk = getFurn("stamp_kiosk"); if (sk && sk.enabled !== false) punchCircle(sk.x + 13, sk.y + 8, 14, 0.5);
   const dd = getFurn("director_desk"); if (dd && dd.enabled !== false) punchCircle(dd.x + 53, dd.y + 10, 15, 0.5);
 
+  const wrFull = getWindowRect("win_r3_r"), dayPh = getEffectiveDayPhase();
+  if (wrFull && wrFull.enabled && (windowBlinds.win_r3_r || 0) < 3) {
+    const stg = windowBlinds.win_r3_r || 0;
+    const beams = [
+      { leftX: 530, rightX: wrFull.x, topL: 92, topR: 52 },
+      { leftX: 554, rightX: 634,      topL: 96, topR: 66 },
+      { leftX: 578, rightX: 618,      topL: 100, topR: 82 }
+    ];
+    const bm = beams[stg] || beams[0];
+    lctx.fillStyle = `rgba(0,0,0,${dayPh === "night" ? 0.25 : 0.48})`;
+    lctx.beginPath(); lctx.moveTo(bm.rightX, bm.topR); lctx.lineTo(bm.rightX, 238);
+    lctx.lineTo(bm.leftX, 238); lctx.lineTo(bm.leftX, bm.topL); lctx.closePath(); lctx.fill();
+  }
+
   if (hol) {
     if (hol.key === "christmas") {
       punchCircle(76, 258, 28, 0.75);
       const pf = getFurn("plant_r3"); if (pf && pf.enabled !== false) punchCircle(pf.x + 13, pf.y - 6, 24, 0.75);
-      if (santaSleigh.active) {
-        punchCircle(santaSleigh.x - 2, santaSleigh.y, 40, 0.55);
-        punchCircle(santaSleigh.x + 28, santaSleigh.y - 2, 38, 0.78);
-        punchCircle(santaSleigh.x + 48, santaSleigh.y - 2, 22, 0.65);
-      }
+      if (santaSleigh.active) { punchCircle(santaSleigh.x - 2, santaSleigh.y, 40, 0.55); punchCircle(santaSleigh.x + 28, santaSleigh.y - 2, 38, 0.78); punchCircle(santaSleigh.x + 48, santaSleigh.y - 2, 22, 0.65); }
       for (const s of agents) if (s.role === "student" && s.deskGift === "christmas") { const dp = getStudentHomeDesk(s); punchCircle(dp.x, dp.y - 10, 16, 0.55); }
     } else if (hol.key === "vacation") punchCircle(200, 308, 36, 0.78);
     else if (hol.key === "buddha") [[86,216],[156,216],[246,216],[316,216],[396,216],[520,216]].forEach(([lx,ly]) => punchCircle(lx, ly, 36, 0.78));
     else if (hol.key === "memorial") [[168,64],[386,64],[604,64],[280,276]].forEach(([cx,cy]) => punchCircle(cx + 1, cy - 1, 24, 0.8));
-    else if (hol.key === "chuseok") ["win_r1","win_r2","win_r3_l","win_r3_r"].forEach(wId => { const wf = getFurn(wId); if (wf && wf.enabled !== false) punchCircle(wf.x + 11, wf.y + 8, 38, 0.75); });
+    else if (hol.key === "chuseok") ["win_r1","win_r2","win_r3_l","win_r3_r"].forEach(wId => { const wr = getWindowRect(wId); if (wr && wr.enabled) punchCircle(wr.x + 11, wr.y + 12, 38, 0.75); });
   }
 
   const sirenTick = Math.floor(performance.now() / 160), visible = agents.filter(isAgentVisible);
@@ -3153,6 +3441,40 @@ function render() {
 function screenToWorld(sx, sy) { const scale = getPixelScale(); return { x: (sx - canvas.clientWidth / 2) / scale + camera.x, y: (sy - canvas.clientHeight / 2) / scale + camera.y }; }
 function closeDrawer() { selectedAgentId = null; drawerMode = null; document.getElementById("infoDrawer").classList.remove("open"); }
 
+function openWindowDrawer(wId = activeWindowDrawerId) {
+  selectedAgentId = null; drawerMode = "window"; activeWindowDrawerId = wId;
+  const wr = getWindowRect(wId) || getWindowRect("win_r3_r");
+  const curStage = windowBlinds[wr.id] || 0, curW = getEffectiveWeather(), curD = getEffectiveDayPhase();
+  const wm = WEATHER_META[curW] || WEATHER_META.sunny, dm = DAYPHASE_META[curD] || DAYPHASE_META.day;
+  const tempTxt = (weatherOverride === "auto" && liveWeatherState.loaded && liveWeatherState.temp !== null) ? ` ${liveWeatherState.temp}°C` : "";
+  document.getElementById("drawerTitle").textContent = `🪟 ${wr.label} · 블라인드/날씨`;
+  document.getElementById("drawerMeta").innerHTML = `현재 블라인드: <b>${BLIND_LABELS[curStage]}</b><br>창밖 상태: <b>${dm.icon} ${dm.label}</b> (${timeOfDayOverride === "auto" ? "실시간" : "체험"}) · <b>${wm.icon} ${wm.label}${tempTxt}</b> (${weatherOverride === "auto" ? (liveWeatherState.loaded ? "실시간" : "기본") : "체험"})`;
+  document.getElementById("drawerQuote").textContent = wr.id === "win_r3_r"
+    ? (curStage >= 3 ? "통창 블라인드를 완전히 내려 햇살을 100% 가렸습니다." : `통창 블라인드 ${curStage}단계! ${curD === "day" && curW === "sunny" ? "따스한 햇살이 3강의실 바닥으로 들어옵니다." : "창밖 날씨와 빛이 바닥에 반영됩니다."}`)
+    : "원하는 창문의 블라인드 3단계 높이와 창밖 날씨·밤낮을 조절할 수 있어요.";
+  document.getElementById("drawerTags").innerHTML = `<span class="tag">${wm.icon} ${wm.label}</span><span class="tag">${dm.icon} ${dm.label}</span><span class="tag">블라인드 ${curStage}/3단계</span>`;
+
+  const actEl = document.getElementById("drawerActions"); actEl.innerHTML = "";
+  [["win_r1","1관 창"], ["win_r2","2관 창"], ["win_r3_l","3관 옆"], ["win_r3_r","3관 통창"]].forEach(([id, lbl]) => {
+    const info = getWindowRect(id); if (!info || !info.enabled) return;
+    const b = document.createElement("button"); b.className = "action-btn" + (wr.id === id ? " amber" : ""); b.style.minWidth = "68px";
+    b.textContent = `${lbl}(${windowBlinds[id] || 0})`; b.onclick = () => openWindowDrawer(id); actEl.appendChild(b);
+  });
+  ["열림 0%", "1단계 1/3", "2단계 2/3", "3단계 닫힘"].forEach((lbl, stg) => {
+    const b = document.createElement("button"); b.className = "action-btn" + (curStage === stg ? " cyan" : ""); b.style.minWidth = "72px";
+    b.textContent = lbl; b.onclick = () => { setWindowBlind(wr.id, stg); addFloatingEffect(wr.x + 6, wr.y + 12, `🪟 ${lbl}`, "#fde047"); openWindowDrawer(wr.id); }; actEl.appendChild(b);
+  });
+  [["auto","🌐자동"], ["sunny","☀️맑음"], ["cloudy","⛅흐림"], ["rain","🌧️비"], ["snow","❄️눈"]].forEach(([wk, lbl]) => {
+    const b = document.createElement("button"); b.className = "action-btn" + (weatherOverride === wk ? " purple" : ""); b.style.minWidth = "56px";
+    b.textContent = lbl; b.onclick = () => { weatherOverride = wk; openWindowDrawer(wr.id); }; actEl.appendChild(b);
+  });
+  [["auto","🕒자동"], ["day","☀️낮"], ["sunset","🌇노을"], ["night","🌙밤"]].forEach(([dk, lbl]) => {
+    const b = document.createElement("button"); b.className = "action-btn" + (timeOfDayOverride === dk ? " red" : ""); b.style.minWidth = "56px";
+    b.textContent = lbl; b.onclick = () => { timeOfDayOverride = dk; openWindowDrawer(wr.id); }; actEl.appendChild(b);
+  });
+  document.getElementById("infoDrawer").classList.add("open");
+}
+
 function openTimetableDrawer() {
   selectedAgentId = null; drawerMode = "timetable";
   const sessionsMap = getSessionsConfig(), dayOrder = ["mon", "tue", "wed", "thu", "fri", "sat_am", "sat_pm", "sun"], hol = getActiveHoliday();
@@ -3179,21 +3501,18 @@ function openTimetableDrawer() {
 
   document.getElementById("holidayPreviewSelect").onchange = e => {
     holidayOverrideKey = e.target.value || null; allAttendMode = false;
-    applySessionSchedule(selectedSession, true);
-    if (!isSundayDarkClean() && academyPhase === "qna") startQnaMode();
-    openTimetableDrawer();
+    applySessionSchedule(selectedSession, true); if (!isSundayDarkClean() && academyPhase === "qna") startQnaMode(); openTimetableDrawer();
   };
   document.getElementById("holidaySubCheck").onchange = e => {
-    holidayOverrideSub = e.target.checked;
-    if (holidayOverrideKey) { applySessionSchedule(selectedSession, false); openTimetableDrawer(); }
+    holidayOverrideSub = e.target.checked; if (holidayOverrideKey) { applySessionSchedule(selectedSession, false); openTimetableDrawer(); }
   };
 
   document.getElementById("drawerTags").innerHTML = hol ? `<span class="tag">${hol.icon} ${hol.name}${hol.isSubstitute ? " 대체공휴일" : hol.isCustom ? " (자체휴원)" : ""} 휴원중</span>` : "";
   const actEl = document.getElementById("drawerActions"); actEl.innerHTML = "";
-
+  const bWin = document.createElement("button"); bWin.className = "action-btn cyan"; bWin.textContent = "🪟 창문·블라인드·날씨"; bWin.onclick = () => openWindowDrawer("win_r3_r");
   const bSanta = document.createElement("button"); bSanta.className = "action-btn red"; bSanta.textContent = "🎅 크리스마스 산타·루돌프 체험";
   bSanta.onclick = () => { holidayOverrideKey = "christmas"; holidayOverrideSub = false; allAttendMode = false; applySessionSchedule(selectedSession, true); openTimetableDrawer(); };
-  actEl.appendChild(bSanta);
+  actEl.append(bWin, bSanta);
 
   dayOrder.forEach(sKey => {
     const b = document.createElement("button"); b.className = "action-btn" + (!allAttendMode && !holidayOverrideKey && selectedSession === sKey ? " amber" : ""); b.style.minWidth = "56px";
@@ -3427,6 +3746,11 @@ function handlePointerEnd(e) {
     for (const [rKey, cb] of Object.entries(CHALKBOARDS)) { if (cb.enabled !== false && w.x >= cb.x && w.x <= cb.x + cb.w && w.y >= cb.y && w.y <= cb.y + cb.h + 10) { openChalkboardDrawer(rKey); return; } }
     const tt = getFurn("timetable_board");
     if (tt && tt.enabled !== false && w.x >= tt.x - 2 && w.x <= tt.x + 78 && w.y >= tt.y - 4 && w.y <= tt.y + 18) { openTimetableDrawer(); return; }
+    for (const wId of ["win_r3_r", "win_r3_l", "win_r1", "win_r2"]) {
+      const wr = getWindowRect(wId); if (!wr || !wr.enabled) continue;
+      const padL = wr.kind === "full" ? 10 : 2, padR = wr.kind === "full" ? 8 : 2;
+      if (w.x >= wr.x - padL && w.x <= wr.x + wr.w + padR && w.y >= wr.y - 2 && w.y <= wr.y + wr.h + 2) { openWindowDrawer(wId); return; }
+    }
     closeDrawer();
   }
 }
@@ -3480,14 +3804,22 @@ async function boot() {
   if (!Array.isArray(academyData.characters)) academyData.characters = [...DEFAULT_ACADEMY_DATA.characters];
   if (!Array.isArray(academyData.customHolidays)) academyData.customHolidays = [];
   if (!Array.isArray(academyData.treasures)) academyData.treasures = JSON.parse(JSON.stringify(DEFAULT_ACADEMY_DATA.treasures));
+  const LEGACY_WIN_UPGRADES = {
+    win_r1: { oldX: 10, oldY: 11, x: 12, y: 8 },
+    win_r2: { oldX: 228, oldY: 11, x: 230, y: 8 },
+    win_r3_l: { oldX: 446, oldY: 11, x: 446, y: 12 },
+    win_r3_r: { oldX: 626, oldY: 11, x: 653, y: 48 }
+  };
   const furnMap = new Map((Array.isArray(academyData.furniture) ? academyData.furniture : []).map(f => [f.id, f]));
   academyData.furniture = DEFAULT_FURNITURE.map(def => {
     const cur = furnMap.get(def.id);
     if (!cur) return { ...def };
+    const upg = LEGACY_WIN_UPGRADES[def.id];
+    const isOldDefault = upg && Number(cur.x) === upg.oldX && Number(cur.y) === upg.oldY;
     return {
       id: def.id, name: def.name, category: def.category,
-      x: Number.isFinite(Number(cur.x)) ? clampCoord(Number(cur.x), 4, 650) : def.x,
-      y: Number.isFinite(Number(cur.y)) ? clampCoord(Number(cur.y), 4, 414) : def.y,
+      x: isOldDefault ? upg.x : (Number.isFinite(Number(cur.x)) ? clampCoord(Number(cur.x), 4, 655) : def.x),
+      y: isOldDefault ? upg.y : (Number.isFinite(Number(cur.y)) ? clampCoord(Number(cur.y), 4, 414) : def.y),
       enabled: cur.enabled !== false
     };
   });
@@ -3495,6 +3827,8 @@ async function boot() {
     const defRobot = DEFAULT_ACADEMY_DATA.characters.find(c => c.role === "robot");
     if (defRobot) academyData.characters.push(JSON.parse(JSON.stringify(defRobot)));
   }
+  loadWindowBlinds();
+  fetchLiveWeather(); setInterval(fetchLiveWeather, 1800000);
   syncFurnitureLayout();
   initAgents();
   applySessionSchedule(selectedSession, true);

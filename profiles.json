@@ -155,7 +155,9 @@
       "studyRooms": [
         "room1"
       ],
-      "fixedSelf": {},
+      "fixedSelf": {
+        "stu_07": "room1"
+      },
       "selfStudy": {
         "mode": "random",
         "min": 2,
@@ -281,10 +283,10 @@
     },
     {
       "id": "win_r1",
-      "name": "1관 창문",
+      "name": "1관 칠판뒤 창문",
       "category": "room1",
-      "x": 10,
-      "y": 11,
+      "x": 12,
+      "y": 8,
       "enabled": true
     },
     {
@@ -385,10 +387,10 @@
     },
     {
       "id": "win_r2",
-      "name": "2관 창문",
+      "name": "2관 칠판뒤 창문",
       "category": "room2",
-      "x": 228,
-      "y": 11,
+      "x": 230,
+      "y": 8,
       "enabled": true
     },
     {
@@ -489,18 +491,18 @@
     },
     {
       "id": "win_r3_l",
-      "name": "3관 좌측 창문",
+      "name": "3관 칠판옆 창문",
       "category": "room3",
       "x": 446,
-      "y": 11,
+      "y": 12,
       "enabled": true
     },
     {
       "id": "win_r3_r",
-      "name": "3관 우측 창문",
+      "name": "3관 우측 통창",
       "category": "room3",
-      "x": 626,
-      "y": 11,
+      "x": 653,
+      "y": 48,
       "enabled": false
     },
     {
@@ -921,6 +923,7 @@
         "9n"
       ],
       "allowRandomSelf": false,
+      "askReply": "PA×PB는 PC×PD랑 똑같다",
       "quotes": [
         "공수1 복습, 공수2 진도 핵심 정리하는 중!",
         "쌤~ 오늘 목표 문제집 끝까지 풀게요!",
@@ -935,8 +938,7 @@
         "너무 부담스러워요, 여기 조금 안 보이거든요",
         "선생님, 반비례 그래프랑 정비례 그래프가 있는데...",
         "이거를 증명하는 방법을..."
-      ],
-      "askReply": "PA×PB는 PC×PD랑 똑같다"
+      ]
     },
     {
       "id": "stu_02",
