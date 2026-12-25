@@ -183,12 +183,17 @@
         },
         {
           "room": "room2",
-          "group": "고2A"
+          "group": "고2A",
+          "excludeIds": [
+            "stu_05"
+          ]
+        },
+        {
+          "room": "room3",
+          "group": "고1A"
         }
       ],
-      "studyRooms": [
-        "room3"
-      ],
+      "studyRooms": [],
       "fixedSelf": {},
       "selfStudy": {
         "mode": "random",
@@ -215,7 +220,6 @@
         "room2"
       ],
       "fixedSelf": {
-        "stu_04": "room2",
         "stu_05": "room2"
       },
       "selfStudy": {
