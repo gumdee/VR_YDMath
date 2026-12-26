@@ -213,14 +213,17 @@
           "excludeIds": [
             "stu_13"
           ]
+        },
+        {
+          "room": "room2",
+          "group": "중3A"
         }
       ],
       "studyRooms": [
-        "room1",
-        "room2"
+        "room1"
       ],
       "fixedSelf": {
-        "stu_05": "room2"
+        "stu_08": "room1"
       },
       "selfStudy": {
         "mode": "random",
@@ -786,6 +789,7 @@
       ],
       "askReply": "쌤~ 대칭성 쓰면 교점이 바로 나오거든요!",
       "allowRandomSelf": false,
+      "hasCold": true,
       "quotes": [
         "앗 문제를 잘못 읽었어요!",
         "선생님 제가요~",
