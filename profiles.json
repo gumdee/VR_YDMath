@@ -216,7 +216,10 @@
         },
         {
           "room": "room2",
-          "group": "중3A"
+          "group": "고2A",
+          "excludeIds": [
+            "stu_06"
+          ]
         }
       ],
       "studyRooms": [
