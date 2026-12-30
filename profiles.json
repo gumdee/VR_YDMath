@@ -143,7 +143,11 @@
       "classes": [
         {
           "room": "room2",
-          "group": "고2A"
+          "group": "고2A",
+          "excludeIds": [
+            "stu_06",
+            "stu_05"
+          ]
         },
         {
           "room": "room3",
@@ -153,7 +157,10 @@
       "studyRooms": [
         "room1"
       ],
-      "fixedSelf": {},
+      "fixedSelf": {
+        "stu_02": "room1",
+        "stu_08": "room1"
+      },
       "selfStudy": {
         "mode": "random",
         "min": 2,
@@ -938,6 +945,7 @@
         "핵심 개념 정리"
       ],
       "allowRandomSelf": false,
+      "askReply": "PA×PB는 PC×PD랑 똑같다",
       "quotes": [
         "공수1 복습, 공수2 진도 핵심 정리하는 중!",
         "쌤~ 오늘 목표 문제집 끝까지 풀게요!",
@@ -954,8 +962,7 @@
         "이거를 증명하는 방법을...",
         "임의의 실수가 모든 실수랑 같은 말이에요?",
         "시험에서 어떤을 모든으로 안 바꿔서 틀리는 경우도 많아요?"
-      ],
-      "askReply": "PA×PB는 PC×PD랑 똑같다"
+      ]
     },
     {
       "id": "stu_02",
