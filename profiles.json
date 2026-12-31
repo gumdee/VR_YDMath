@@ -518,7 +518,7 @@
       "category": "room3",
       "x": 653,
       "y": 48,
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "plant_r3",
