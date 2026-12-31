@@ -151,7 +151,10 @@
         },
         {
           "room": "room3",
-          "group": "중3B"
+          "group": "중3B",
+          "excludeIds": [
+            "stu_12"
+          ]
         }
       ],
       "studyRooms": [
@@ -205,12 +208,17 @@
           "room": "room2",
           "group": "고2A",
           "excludeIds": [
-            "stu_05"
+            "stu_05",
+            "stu_04",
+            "stu_06"
           ]
         },
         {
           "room": "room3",
-          "group": "고1A"
+          "group": "고1A",
+          "excludeIds": [
+            "stu_08"
+          ]
         }
       ],
       "studyRooms": [],
@@ -231,14 +239,18 @@
           "room": "room3",
           "group": "중3B",
           "excludeIds": [
-            "stu_13"
+            "stu_13",
+            "stu_12",
+            "stu_11"
           ]
         },
         {
           "room": "room2",
-          "group": "고2A",
+          "group": "중2A",
           "excludeIds": [
-            "stu_06"
+            "stu_06",
+            "stu_04",
+            "stu_05"
           ]
         }
       ],
@@ -950,6 +962,7 @@
         "D \\le 0"
       ],
       "allowRandomSelf": false,
+      "askReply": "PA×PB는 PC×PD랑 똑같다",
       "quotes": [
         "공수1 복습, 공수2 진도 핵심 정리하는 중!",
         "쌤~ 오늘 목표 문제집 끝까지 풀게요!",
@@ -969,8 +982,7 @@
         "선생님 이게 뭔 말이에요?",
         "한 변의 길이는 6cm고... DP의 길이를 구했거든요?",
         "다 맞았어요"
-      ],
-      "askReply": "PA×PB는 PC×PD랑 똑같다"
+      ]
     },
     {
       "id": "stu_02",
@@ -1368,6 +1380,33 @@
         "이거 저희 모의고사 문제도 있던데요",
         "24번에 등차수열이 있는데...",
         "4랑 8 사이에 절댓값으로 a, b, c 들어가 있는데..."
+      ]
+    },
+    {
+      "id": "stu_custom_mybbg48w",
+      "name": "JY",
+      "gender": "M",
+      "role": "student",
+      "hairStyle": "m_short",
+      "startDate": "2026-12-30",
+      "room": "room2",
+      "deskIndex": 0,
+      "classGroup": "중2A",
+      "school": "중2",
+      "colors": {
+        "hair": "#2b211e",
+        "shirt": "#3b7dd4",
+        "pants": "#1e293b",
+        "skin": "#f6cfa9"
+      },
+      "subject": "중2A 수학 학습",
+      "habit": "성실히 문제 풀이 중",
+      "boardFormula": [
+        "핵심 개념",
+        "문제 풀이"
+      ],
+      "quotes": [
+        "선생님, 오늘도 열심히 풀어볼게요!"
       ]
     },
     {
